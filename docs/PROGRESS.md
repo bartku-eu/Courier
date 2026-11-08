@@ -15,3 +15,7 @@ Repo: prywatne baciany/Courier, branch main. CLI gh nie jest zalogowane; zwykła
 Audyt NuGet online nie był dostępny (NU1900). Do końcowego przywracania użyto lokalnego cache z wyłączonym audytem wyłącznie w poleceniu; nie jest to pozytywny wynik audytu bezpieczeństwa.
 
 Następny krok: ocena wyglądu przez użytkownika i uzupełnienie braków etapu 1; prawdziwe I/O dopiero po akceptacji.
+
+## Aktualizacja 0.1.0-preview.2
+
+Belka i karty wzorowane na D:/PROJECTS/Termsy/UI.png oraz implementacji belki Termsy. Niebieski akcent, skalowane ikony wektorowe, AcrylicBlur/Blur z fallbackiem. Przeciąganie wolnej belki i zamiana kart myszą sprawdzone w uruchomionym UI; Debian przeniesiony przed Start. Build bez ostrzeżeń i błędów; testy 5/5. Pełna macierz DPI i dotyk nadal nieprzetestowane. Publikacja GitHub nadal oczekuje na odrębną zgodę z poprzedniej rozmowy; brak próby obejścia blokady.
