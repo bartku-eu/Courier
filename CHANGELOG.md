@@ -15,3 +15,10 @@
 - Ikony wektorowe zamiast znaków czcionki w belce i listach.
 - Przesuwanie okna przez wolną belkę oraz logo; niezależne przeciąganie kart.
 - Test zachowania aktywnej karty i historii przy zmianie kolejności.
+
+## 0.1.0-preview.3 — 2026-11-08
+
+- Kolorowe ikony okna: minimalizacja niebieska, maksymalizacja zielona, zamknięcie czerwone.
+- Symetryczna zębatka ustawień i wyrównanie przycisku nowej karty z przyciskami okna.
+- Aktywna karta z wklęsłymi dolnymi łukami w stylu Edge.
+- Paski przewijania ukryte w spoczynku, pokazywane przy krawędzi lub podczas przewijania, z płynnym wygaszaniem.

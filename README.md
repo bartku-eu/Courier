@@ -1,6 +1,6 @@
 # Courier
 
-Wielokartowy menedżer plików lokalnych i SFTP. Wersja 0.1.0-preview.1 to prototyp wizualny etapu 1, inspirowany UI.png, z dołączonym logo i ikoną.
+Wielokartowy menedżer plików lokalnych i SFTP. Wersja 0.1.0-preview.3 to prototyp wizualny etapu 1, inspirowany UI.png, z dołączonym logo i ikoną.
 
 Wszystkie lokalizacje, pliki i transfery są oznaczonym demo. Aplikacja nie łączy się z serwerami i nie wykonuje operacji na plikach użytkownika. Formularz nie zapisuje haseł.
 

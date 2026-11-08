@@ -19,3 +19,7 @@ Następny krok: ocena wyglądu przez użytkownika i uzupełnienie braków etapu 
 ## Aktualizacja 0.1.0-preview.2
 
 Belka i karty wzorowane na D:/PROJECTS/Termsy/UI.png oraz implementacji belki Termsy. Niebieski akcent, skalowane ikony wektorowe, AcrylicBlur/Blur z fallbackiem. Przeciąganie wolnej belki i zamiana kart myszą sprawdzone w uruchomionym UI; Debian przeniesiony przed Start. Build bez ostrzeżeń i błędów; testy 5/5. Pełna macierz DPI i dotyk nadal nieprzetestowane. Publikacja GitHub nadal oczekuje na odrębną zgodę z poprzedniej rozmowy; brak próby obejścia blokady.
+
+## Aktualizacja 0.1.0-preview.3
+
+Poprawione ikony systemowe i ustawień, wspólna oś pionowa przycisku + oraz przycisków okna. Aktywne karty mają dolne wklęsłe łuki. TransientScrollBars obsługuje paski w całym oknie, także wewnętrzne listy i formularze. Pasek pojawia się przy kursorze w odległości do 10 jednostek od toru lub podczas przewijania; znika po 950 ms z przejściem 160 ms. Sprawdzono w działającej aplikacji domyślne ukrycie, pojawienie przy krawędzi i ukrycie po przewijaniu.
