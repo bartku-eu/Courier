@@ -61,8 +61,14 @@ public partial class MainWindow {
   var path=new TextBox{CornerRadius=new CornerRadius(8),BorderBrush=Line,Background=Surface,Text=panel.Path,Margin=new Thickness(6,0),MinWidth=50};path.KeyDown+=(_,e)=>{if(e.Key==Key.Enter){e.Handled=true;_ = BrowseAsync(panel,path.Text??panel.Path);}};Grid.SetColumn(path,1);nav.Children.Add(path);
   var pick=PaneIcon("folder",T("Wybierz folder","Choose folder"),()=>_ = PickFolderAsync(panel));Grid.SetColumn(pick,2);nav.Children.Add(pick);var split=PaneIcon(vm.Current.Split?"single":"split",vm.Current.Split?T("Jeden panel","Single pane"):T("Dwa panele","Split view"),()=>{vm.ToggleSplit();Render();});Grid.SetColumn(split,3);nav.Children.Add(split);wrap.Children.Add(nav);
   var filters=new Grid{ColumnDefinitions=new ColumnDefinitions("120,*,Auto"),Margin=new Thickness(0,0,0,8)};
-  var drives=new ComboBox{CornerRadius=new CornerRadius(8),BorderBrush=Line,Background=Surface,HorizontalAlignment=HorizontalAlignment.Stretch,ItemsSource=System.IO.DriveInfo.GetDrives().Select(d=>d.Name).ToArray()};drives.SelectionChanged+=(_,_)=>{if(drives.SelectedItem is string d)_ = BrowseAsync(panel,d);};filters.Children.Add(drives);
-  var filter=new TextBox{MinWidth=0,Text=panel.Filter,Watermark=T("Szukaj w folderze…","Search folder…"),Margin=new Thickness(6,0)};Grid.SetColumn(filter,1);filters.Children.Add(filter);
+  var driveNames=System.IO.DriveInfo.GetDrives().Select(d=>d.Name).ToList();
+  var currentRoot=System.IO.Path.GetPathRoot(panel.Path);
+  if(!string.IsNullOrEmpty(currentRoot)&&!driveNames.Any(d=>string.Equals(d,currentRoot,LocalFileProvider.Comparison)))driveNames.Add(currentRoot);
+  var selectedDrive=driveNames.FirstOrDefault(d=>string.Equals(d,currentRoot,LocalFileProvider.Comparison));
+  var drives=new ComboBox{CornerRadius=new CornerRadius(9),BorderBrush=Line,Background=Surface,MinHeight=32,VerticalContentAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Stretch,ItemsSource=driveNames,SelectedItem=selectedDrive};
+  ToolTip.SetTip(drives,T("Dysk bieżącego folderu — wybierz, aby otworzyć katalog główny","Current folder drive — select to open its root"));
+  drives.SelectionChanged+=(_,_)=>{if(drives.SelectedItem is string d&&!string.Equals(d,panel.Path,LocalFileProvider.Comparison))_ = BrowseAsync(panel,d);};filters.Children.Add(drives);
+  var filter=new TextBox{CornerRadius=new CornerRadius(9),Background=Brush.Parse(dark?"#263344":"#FFFFFF"),BorderBrush=Brush.Parse(dark?"#3B4B60":"#D4E0EE"),Padding=new Thickness(10,5),MinHeight=32,FontSize=13,VerticalContentAlignment=VerticalAlignment.Center,MinWidth=0,Text=panel.Filter,Watermark=T("Szukaj w folderze…","Search folder…"),Margin=new Thickness(8,0)};Grid.SetColumn(filter,1);filters.Children.Add(filter);
   var hidden=new CheckBox{Margin=new Thickness(8,0,0,0),Content=T("Ukryte","Hidden"),IsChecked=panel.ShowHidden};Grid.SetColumn(hidden,2);filters.Children.Add(hidden);Grid.SetRow(filters,1);wrap.Children.Add(filters);
   var ops=new WrapPanel{Orientation=Orientation.Horizontal};
   void Add(string icon,string label,string cmd){var button=PaneIcon(icon,label,()=>_ = ExecuteAsync(cmd,panel));button.Width=48;button.Height=34;ops.Children.Add(button);}

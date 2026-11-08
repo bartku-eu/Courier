@@ -33,3 +33,7 @@ Ukończono zmiany w dwóch krokach kompilowanych osobno: rolka zamyka kartę, ko
 ## Odstępy paska poleceń
 
 Pola ikon operacji poszerzone z 32 do 48 jednostek (50%). Dodano pionowe separatory grup, dolną linię paska narzędzi i delikatnie zabarwiony nagłówek kolumn z odstępem od listy. Lokalna kompilacja Desktop bez błędów i ostrzeżeń; bez paczek i releases.
+
+## Wyszukiwanie i dyski
+
+Pole wyszukiwania ma jaśniejsze tło, promień 9 i większy odstęp od wyboru dysku. ComboBox wskazuje dysk bieżącego folderu; dla ścieżek UNC dodaje odpowiedni katalog główny. Wstępne ustawienie zaznaczenia nie wywołuje nawigacji. Lokalna kompilacja bez błędów i ostrzeżeń; brak paczek i releases.
