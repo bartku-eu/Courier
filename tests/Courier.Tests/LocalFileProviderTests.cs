@@ -1,0 +1,30 @@
+using Courier.Core;
+using Xunit;
+public sealed class LocalFileProviderTests:IDisposable {
+ readonly string root=Path.Combine(Path.GetTempPath(),"Courier-tests-"+Guid.NewGuid().ToString("N"));readonly LocalFileProvider files=new();
+ public LocalFileProviderTests(){Directory.CreateDirectory(root);}
+ string Dir(string name){var p=Path.Combine(root,name);Directory.CreateDirectory(p);return p;}
+ string FileAt(string folder,string name,string contents="payload"){var p=Path.Combine(folder,name);File.WriteAllText(p,contents);return p;}
+ [Fact] public async Task ListingReturnsActualMetadata(){var p=FileAt(root,"file.txt","abc");Dir("folder");var entries=await files.ListAsync(root);Assert.Equal(2,entries.Count);Assert.Equal(3,entries.Single(e=>e.Name=="file.txt").Size);Assert.True(entries.Single(e=>e.Name=="folder").IsDirectory);}
+ [Fact] public async Task CreateRenameRejectsConflictsAndTraversal(){await files.CreateDirectoryAsync(root,"one");await files.RenameAsync(Path.Combine(root,"one"),"two");Assert.True(Directory.Exists(Path.Combine(root,"two")));await Assert.ThrowsAsync<IOException>(()=>files.CreateDirectoryAsync(root,"../escape"));await Assert.ThrowsAsync<IOException>(()=>files.CreateDirectoryAsync(root,"two"));}
+ [Fact] public async Task CopiesNestedFolderWithoutChangingSource(){var source=Dir("source");var sub=Path.Combine(source,"nested");Directory.CreateDirectory(sub);FileAt(sub,"data","hello");var target=Dir("target");Assert.True(await files.TransferAsync(source,target,false,ConflictChoice.Cancel));Assert.Equal("hello",File.ReadAllText(Path.Combine(target,"source","nested","data")));Assert.True(File.Exists(Path.Combine(sub,"data")));}
+ [Fact] public async Task SkipRenameAndOverwriteHaveDistinctResults(){var source=FileAt(Dir("source"),"data.txt","new");var target=Dir("target");FileAt(target,"data.txt","old");Assert.False(await files.TransferAsync(source,target,false,ConflictChoice.Skip));Assert.Equal("old",File.ReadAllText(Path.Combine(target,"data.txt")));await files.TransferAsync(source,target,false,ConflictChoice.Rename);Assert.Equal("new",File.ReadAllText(Path.Combine(target,"data (2).txt")));await files.TransferAsync(source,target,false,ConflictChoice.Overwrite);Assert.Equal("new",File.ReadAllText(Path.Combine(target,"data.txt")));}
+ [Fact] public async Task CancelledCopyKeepsOriginalDestination(){var source=FileAt(Dir("source"),"data","new");var target=Dir("target");FileAt(target,"data","old");using var ct=new CancellationTokenSource();ct.Cancel();await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>files.TransferAsync(source,target,false,ConflictChoice.Overwrite,ct.Token));Assert.Equal("old",File.ReadAllText(Path.Combine(target,"data")));Assert.Empty(Directory.GetFileSystemEntries(target,"*.partial"));}
+ [Fact] public async Task FailureDoesNotLeavePartialDirectory(){var source=Dir("source");FileAt(source,"a","a");var blocked=FileAt(source,"locked","b");var target=Dir("target");using(var locked=new FileStream(blocked,FileMode.Open,FileAccess.Read,FileShare.None))await Assert.ThrowsAnyAsync<IOException>(()=>files.TransferAsync(source,target,false,ConflictChoice.Cancel));Assert.Empty(Directory.GetFileSystemEntries(target));Assert.True(File.Exists(blocked));}
+ [Fact] public async Task RejectsSelfAndDescendantTargets(){var source=Dir("source");var nested=Path.Combine(source,"nested");Directory.CreateDirectory(nested);await Assert.ThrowsAsync<IOException>(()=>files.TransferAsync(source,nested,false,ConflictChoice.Cancel));await Assert.ThrowsAsync<IOException>(()=>files.TransferAsync(source,root,false,ConflictChoice.Overwrite));}
+ [Fact] public async Task MoveCommitsDestinationAndRemovesSource(){var source=FileAt(Dir("source"),"data","contents");var target=Dir("target");await files.TransferAsync(source,target,true,ConflictChoice.Cancel);Assert.False(File.Exists(source));Assert.Equal("contents",File.ReadAllText(Path.Combine(target,"data")));}
+ [Fact] public async Task CancelConflictNeverOverwrites(){var source=FileAt(Dir("source"),"data","new");var target=Dir("target");FileAt(target,"data","old");await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>files.TransferAsync(source,target,false,ConflictChoice.Cancel));Assert.Equal("old",File.ReadAllText(Path.Combine(target,"data")));}
+ [Fact] public async Task SameFolderCopyCanChooseNewName(){var file=FileAt(root,"same.txt","same");await files.TransferAsync(file,root,false,ConflictChoice.Rename);Assert.Equal("same",File.ReadAllText(Path.Combine(root,"same (2).txt")));}
+ [Fact] public async Task CopyPreservesModificationTime(){var file=FileAt(Dir("source"),"time.txt");var stamp=new DateTime(2020,1,2,3,4,5,DateTimeKind.Utc);File.SetLastWriteTimeUtc(file,stamp);var target=Dir("target");await files.TransferAsync(file,target,false,ConflictChoice.Cancel);Assert.Equal(stamp,File.GetLastWriteTimeUtc(Path.Combine(target,"time.txt")));}
+ [Fact] public async Task RenameSupportsCaseChange(){var file=FileAt(root,"lower.txt");await files.RenameAsync(file,"LOWER.txt");Assert.Contains(Directory.GetFiles(root),p=>Path.GetFileName(p)=="LOWER.txt");}
+ [Fact] public async Task JunctionIsRejectedBeforeCopying(){
+  if(!OperatingSystem.IsWindows())return;
+  var actual=Dir("actual");FileAt(actual,"keep.txt","unchanged");var link=Path.Combine(root,"junction");var target=Dir("target");
+  var start=new System.Diagnostics.ProcessStartInfo("cmd.exe"){CreateNoWindow=true,UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true};
+  foreach(var arg in new[]{"/d","/c","mklink","/J",link,actual})start.ArgumentList.Add(arg);
+  using(var process=System.Diagnostics.Process.Start(start)!){await process.WaitForExitAsync();Assert.Equal(0,process.ExitCode);}
+  try{await Assert.ThrowsAsync<IOException>(()=>files.ListAsync(link));await Assert.ThrowsAsync<IOException>(()=>files.TransferAsync(link,target,false,ConflictChoice.Cancel));Assert.Empty(Directory.GetFileSystemEntries(target));Assert.Equal("unchanged",File.ReadAllText(Path.Combine(actual,"keep.txt")));}
+  finally{Directory.Delete(link);}
+ }
+ public void Dispose(){if(Directory.Exists(root))Directory.Delete(root,true);}
+}

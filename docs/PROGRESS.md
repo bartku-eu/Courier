@@ -1,25 +1,27 @@
-# Postęp — 0.1.0-preview.1
+# Stan projektu — 2026-11-08
 
-2026-11-08. Wykonano podstawy etapu 0 i pierwszy interaktywny prototyp etapu 1. Nie rozpoczęto etapu 2.
+## Etap 2 · 0.2.0-preview.1
 
-Build Release: sukces, 0 błędów i ostrzeżeń w końcowym buildzie. Publish Windows x64 framework-dependent: sukces. Testy: 4/4 przeszły (xUnit). Faktycznie uruchomiono aplikację na dostępnym Windows x64 i obejrzano Start oraz eksplorator. Nie wykonano pełnego testu DPI, dotyku ani wszystkich ekranów; nie potwierdzono konkretnej edycji Windows 11.
+Wdrożono rzeczywisty LocalFileProvider za interfejsem IFileProvider w nowym projekcie Courier.Core. Warstwa nie zależy od Avalonia.
 
-Paczka: artifacts/Courier-0.1.0-preview.1-win-x64-framework-dependent.zip. Nie zawiera runtime .NET.
+Działa listowanie dysków i folderów, pasek ścieżki, wstecz/dalej/w górę/odśwież, wybór folderu, filtrowanie, sortowanie kolumn, ukryte pliki, zaznaczenie i menu kontekstowe. Stan lewego i prawego panelu jest niezależny. Zamknięcie Split zachowuje cały aktywny stan panelu.
 
-Działa prototyp kart, lokalizacji demo, niezależnych historii paneli, Split, formularza z walidacją, motywów i demonstracyjnych transferów. Brak rzeczywistych połączeń, transferów i trwałego zapisu.
+Operacje: nowy folder, kopiowanie/przenoszenie plików i katalogów, zmiana nazwy, kosz Windows. Schowek Ctrl+C/X/V jest wewnętrzny. Konflikt nazw wymaga jawnego wyboru; folder nie jest nadpisywany ani scalany. Przenoszenie i usuwanie wymagają potwierdzenia.
 
-Ograniczenia: odwzorowanie makiety przybliżone; ikony plików zastępcze; lokalizacja angielska częściowa i obecnie w kodzie; część ustawień to kontrolki poglądowe; brak pełnej listy lokalizacji CRUD; wybór i sortowanie nie są jeszcze osobnym trwałym stanem każdego panelu; brak testu pełnego UI i DPI. Refaktoryzacja widoków i pełne zasoby językowe wymagane przed rozwojem funkcji.
+Kopiowanie strumieniowe do unikalnego .partial w katalogu docelowym, dopiero potem zatwierdzenie celu; sprzątanie po anulowaniu lub błędzie. Przenoszenie na jednym dysku używa File.Move/Directory.Move. Między dyskami: kopia, weryfikacja metadanych źródła i kosz; jeśli końcowy krok się nie powiedzie, kopia w celu zostaje. Brak atomowości całej partii i brak wznowienia. Dowiązania i operacje przez nie są blokowane. Zamykanie okna w trakcie operacji najpierw ją anuluje i pozwala dokończyć sprzątanie.
 
-Repo: prywatne baciany/Courier, branch main. CLI gh nie jest zalogowane; zwykła próba połączenia Git nie powiodła się. Historia lokalna i wynik ponowienia publikacji są raportowane w rozmowie. CI przygotowane, nie uruchomione.
+## Weryfikacja
 
-Audyt NuGet online nie był dostępny (NU1900). Do końcowego przywracania użyto lokalnego cache z wyłączonym audytem wyłącznie w poleceniu; nie jest to pozytywny wynik audytu bezpieczeństwa.
+- Windows x64: kompilacja .NET 10 Release bez błędów i ostrzeżeń. Nie generowano paczek ani publish.
+- 18 testów: model kart i paneli, listowanie/metadane, tworzenie i zmiana nazw, kopiowanie zagnieżdżonych katalogów, konflikty, anulowanie, sprzątanie po blokadzie pliku, blokada celu w źródle, przenoszenie, zachowanie dat i zmiana wielkości liter i blokada dowiązania junction.
+- Faktyczny test UI: uruchomienie, wejście po ścieżce do izolowanego artifacts/stage2-smoke/source, Split, niezależny cel destination, zaznaczenie pliku i kopiowanie między panelami. Treść kopii odczytana i zgodna.
+- Kosza Windows, przenoszenia między różnymi dyskami, uprawnień odmowy dostępu, DPI i dotyku nie sprawdzano w integracyjnym UI. Nie wykonano operacji niszczących na danych użytkownika.
+- Zależności przywrócone z lokalnego cache; audyt podatności online nie jest potwierdzony.
 
-Następny krok: ocena wyglądu przez użytkownika i uzupełnienie braków etapu 1; prawdziwe I/O dopiero po akceptacji.
+## Ograniczenia i dalsza praca
 
-## Aktualizacja 0.1.0-preview.2
+SFTP nie jest aktywne, dashboard nie pokazuje fałszywych połączeń. Operacje lokalne są rzeczywiste. Brak trwałego zapisu lokalizacji i preferencji (etap 3), pełnej kolejki z prędkością/progresem bajtowym (etap 5), integracji schowka systemowego i drag-and-drop plików. Język angielski jest częściowy.
 
-Belka i karty wzorowane na D:/PROJECTS/Termsy/UI.png oraz implementacji belki Termsy. Niebieski akcent, skalowane ikony wektorowe, AcrylicBlur/Blur z fallbackiem. Przeciąganie wolnej belki i zamiana kart myszą sprawdzone w uruchomionym UI; Debian przeniesiony przed Start. Build bez ostrzeżeń i błędów; testy 5/5. Pełna macierz DPI i dotyk nadal nieprzetestowane. Publikacja GitHub nadal oczekuje na odrębną zgodę z poprzedniej rozmowy; brak próby obejścia blokady.
+Repo lokalne: main. Wysyłanie do baciany/Courier pozostaje wstrzymane po poprzedniej odmowie automatycznej kontroli — brak nowej zgody na push. Bez paczek ZIP i bez releases do ukończenia projektu; CI ograniczone do build/test.
 
-## Aktualizacja 0.1.0-preview.3
-
-Poprawione ikony systemowe i ustawień, wspólna oś pionowa przycisku + oraz przycisków okna. Aktywne karty mają dolne wklęsłe łuki. TransientScrollBars obsługuje paski w całym oknie, także wewnętrzne listy i formularze. Pasek pojawia się przy kursorze w odległości do 10 jednostek od toru lub podczas przewijania; znika po 950 ms z przejściem 160 ms. Sprawdzono w działającej aplikacji domyślne ukrycie, pojawienie przy krawędzi i ukrycie po przewijaniu.
+Po ocenie etapu 2 następny jest etap 3: trwałe lokalizacje, ulubione, historia i preferencje.

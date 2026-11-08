@@ -1,11 +1,15 @@
 # Architektura
 
-Etap 1: jeden projekt Desktop, model stanu ShellViewModel, TabState i PanelState oddzielony od kontrolek Avalonia. Widoki są budowane w C#, bez generowania XAML. To uproszczony fundament MVVM; DI i warstwa providerów zostaną dodane wraz z rzeczywistym I/O.
+- Courier.Core: IFileProvider, FileEntry, LocalFileProvider, walidacja ścieżek i operacje asynchroniczne; brak zależności UI.
+- Courier.Desktop: ShellViewModel, niezależne PanelState/TabState, FileExplorer jako widok i koordynator dialogów, MainWindow i osobny WindowChrome.
+- Courier.Tests: testy na izolowanych katalogach tymczasowych oraz testy stanu kart.
 
-Każda karta ma własne dwa stany paneli i historie nawigacji. Wyłączenie Split zachowuje aktywny panel. Zamknięcie ostatniej karty odtwarza Start.
+Operacje dyskowe wykonują się poza wątkiem UI. Wyniki listowania mają numer generacji, aby starsza odpowiedź nie zastąpiła nowej ścieżki. Anulowanie przy zamykaniu okna przerywa I/O; zamknięcie podczas operacji czeka na anulowanie i wymaga ponownego użycia przycisku zamknięcia.
 
-Przyszłe IFileProvider: asynchroniczne listowanie i operacje ze strumieniami i CancellationToken. LocalFileProvider i SftpFileProvider poza widokami. SSH.NET wymaga osobnej weryfikacji wersji i licencji przed etapem 4; nie jest zależnością prototypu.
+Kopia jest zatwierdzana z tymczasowego pliku/katalogu docelowego. Bezpieczeństwo dowiązań: odrzucamy reparse points w źródle, celu, przodkach i drzewie kopiowanym. Nie zastępuje to systemowych ACL ani ochrony przed wrogim procesem zmieniającym ścieżki równolegle.
 
-Preferencje: docelowo wersjonowany JSON z atomowym zapisem w AppData/XDG. Sekrety wyłącznie w magazynie systemowym, bez plaintext fallbacku. Zaufanie do kluczy hosta wymaga świadomej decyzji przy pierwszym połączeniu.
+Kosz: Microsoft.VisualBasic.FileIO z RecycleOption.SendToRecycleBin, systemowe dodatkowe potwierdzenia i zgłaszanie anulowania. Na innych platformach jawny brak implementacji kosza, bez trwałego fallbacku.
 
-Avalonia 11.3.22 jest przypięta dla powtarzalnego prototypu. Źródło pakietu i licencji: https://www.nuget.org/packages/Avalonia/11.3.22 .
+Przenoszenie na jednym dysku jest systemową zmianą ścieżki. Przenoszenie między dyskami używa zatwierdzonej kopii i kosza źródła po sprawdzeniu metadanych; błąd pozostawia źródło i cel. Cała partia nie jest transakcyjna.
+
+Przyszłe etapy: wersjonowany JSON w AppData/XDG z atomowym zapisem; SftpFileProvider i magazyny sekretów bez plaintext; pełna kolejka transferów. SSH.NET nie jest jeszcze zależnością i wymaga osobnej weryfikacji.

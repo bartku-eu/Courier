@@ -1,7 +1,7 @@
-name: Windows preview
+name: Local-stage checks
 on: [push, workflow_dispatch]
 jobs:
-  preview:
+  checks:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -11,8 +11,4 @@ jobs:
       - run: dotnet restore
       - run: dotnet build -c Release --no-restore
       - run: dotnet test -c Release --no-build
-      - run: dotnet publish src/Courier.Desktop -c Release -r win-x64 --self-contained false -o artifacts/Courier-0.1.0-preview.3-win-x64-framework-dependent
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Courier-0.1.0-preview.3-win-x64-framework-dependent
-          path: artifacts/Courier-0.1.0-preview.3-win-x64-framework-dependent
+# No publishing, archives or release artifacts during development.

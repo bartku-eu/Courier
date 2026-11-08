@@ -22,3 +22,12 @@
 - Symetryczna zębatka ustawień i wyrównanie przycisku nowej karty z przyciskami okna.
 - Aktywna karta z wklęsłymi dolnymi łukami w stylu Edge.
 - Paski przewijania ukryte w spoczynku, pokazywane przy krawędzi lub podczas przewijania, z płynnym wygaszaniem.
+
+## 0.2.0-preview.1 — 2026-11-08
+
+- Prawdziwy eksplorator lokalny i nowy moduł Courier.Core.
+- Dwa niezależne panele, historia, filtrowanie, sortowanie i zaznaczenie.
+- Tworzenie, kopiowanie, przenoszenie, zmiana nazw i kosz Windows z potwierdzeniami.
+- Konflikty nazw, anulowanie i sprzątanie plików tymczasowych.
+- 18 testów i test UI kopiowania między panelami.
+- Wyłączone publikowanie artefaktów w CI; brak ZIP-ów i releases.
