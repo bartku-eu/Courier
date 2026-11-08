@@ -29,3 +29,7 @@ Po ocenie etapu 2 następny jest etap 3: trwałe lokalizacje, ulubione, historia
 ## Kompaktowy eksplorator
 
 Ukończono zmiany w dwóch krokach kompilowanych osobno: rolka zamyka kartę, kompaktowe ikony zastępują opisy operacji i nawigacji, Split przeniesiony do panelu, przezroczysty separator, zaokrąglone pola i ComboBox. Menu Nowy oferuje folder i pusty plik z dowolną poprawną nazwą i rozszerzeniem; brak edytora. 19/19 testów przeszło, w tym utworzenie pliku i blokada nadpisania/traversal. W uruchomionym UI obejrzano paski i menu Nowy oraz skutecznie zamknięto dodatkową kartę środkowym przyciskiem. Bez paczek i releases.
+
+## Odstępy paska poleceń
+
+Pola ikon operacji poszerzone z 32 do 48 jednostek (50%). Dodano pionowe separatory grup, dolną linię paska narzędzi i delikatnie zabarwiony nagłówek kolumn z odstępem od listy. Lokalna kompilacja Desktop bez błędów i ostrzeżeń; bez paczek i releases.

@@ -65,15 +65,16 @@ public partial class MainWindow {
   var filter=new TextBox{MinWidth=0,Text=panel.Filter,Watermark=T("Szukaj w folderze…","Search folder…"),Margin=new Thickness(6,0)};Grid.SetColumn(filter,1);filters.Children.Add(filter);
   var hidden=new CheckBox{Margin=new Thickness(8,0,0,0),Content=T("Ukryte","Hidden"),IsChecked=panel.ShowHidden};Grid.SetColumn(hidden,2);filters.Children.Add(hidden);Grid.SetRow(filters,1);wrap.Children.Add(filters);
   var ops=new WrapPanel{Orientation=Orientation.Horizontal};
-  void Add(string icon,string label,string cmd)=>ops.Children.Add(PaneIcon(icon,label,()=>_ = ExecuteAsync(cmd,panel)));
-  var newButton=Btn("",()=>{});newButton.MinHeight=30;newButton.Height=30;newButton.Padding=new Thickness(8,0);newButton.BorderThickness=new Thickness(0);
+  void Add(string icon,string label,string cmd){var button=PaneIcon(icon,label,()=>_ = ExecuteAsync(cmd,panel));button.Width=48;button.Height=34;ops.Children.Add(button);}
+  void Separator()=>ops.Children.Add(new Border{Width=1,Height=20,Background=Line,Margin=new Thickness(8,7),VerticalAlignment=VerticalAlignment.Center});
+  var newButton=Btn("",()=>{});newButton.MinHeight=34;newButton.Height=34;newButton.Padding=new Thickness(8,0);newButton.BorderThickness=new Thickness(0);
   var newContent=new StackPanel{Orientation=Orientation.Horizontal,Spacing=7};newContent.Children.Add(Glyph("plus",16,Accent));newContent.Children.Add(Text(T("Nowy","New"),13));newContent.Children.Add(Glyph("chevron",12,Muted));newButton.Content=newContent;
-  var newMenu=new MenuFlyout();foreach(var (label,icon,command) in new[]{(T("Nowy folder","New folder"),"folder","new"),(T("Nowy plik","New file"),"file","new-file")}){var item=new MenuItem{Header=label,Icon=Glyph(icon,18,Accent)};item.Click+=(_,_)=>_ = ExecuteAsync(command,panel);newMenu.Items.Add(item);}newButton.Flyout=newMenu;ops.Children.Add(newButton);
+  var newMenu=new MenuFlyout();foreach(var (label,icon,command) in new[]{(T("Nowy folder","New folder"),"folder","new"),(T("Nowy plik","New file"),"file","new-file")}){var item=new MenuItem{Header=label,Icon=Glyph(icon,18,Accent)};item.Click+=(_,_)=>_ = ExecuteAsync(command,panel);newMenu.Items.Add(item);}newButton.Flyout=newMenu;ops.Children.Add(newButton);Separator();
   Add("cut",T("Wytnij (Ctrl+X)","Cut (Ctrl+X)"),"cut");Add("copy",T("Kopiuj (Ctrl+C)","Copy (Ctrl+C)"),"copy");Add("paste",T("Wklej (Ctrl+V)","Paste (Ctrl+V)"),"paste");Add("rename",T("Zmień nazwę (F2)","Rename (F2)"),"rename");Add("delete",T("Do kosza (Delete)","Recycle (Delete)"),"delete");
-  if(vm.Current.Split){Add("copy-other",T("Kopiuj do drugiego panelu","Copy to other pane"),"other-copy");Add("move-other",T("Przenieś do drugiego panelu","Move to other pane"),"other-move");}Grid.SetRow(ops,2);wrap.Children.Add(ops);
+  if(vm.Current.Split){Separator();Add("copy-other",T("Kopiuj do drugiego panelu","Copy to other pane"),"other-copy");Add("move-other",T("Przenieś do drugiego panelu","Move to other pane"),"other-move");}var commandBar=new Border{Child=ops,Padding=new Thickness(0,3,0,6),Margin=new Thickness(0,1,0,6),BorderBrush=Line,BorderThickness=new Thickness(0,0,0,1)};Grid.SetRow(commandBar,2);wrap.Children.Add(commandBar);
   var message=Text(panel.Error??"",12,Brushes.Orange);message.TextWrapping=TextWrapping.Wrap;message.Margin=new Thickness(0,4);message.IsVisible=panel.Error!=null;Grid.SetRow(message,3);wrap.Children.Add(message);
   const string columns="28,*,80,90,140";
-  var header=new Grid{ColumnDefinitions=new ColumnDefinitions(columns)};
+  var header=new Grid{ColumnDefinitions=new ColumnDefinitions(columns),Height=34,Background=Brush.Parse(dark?"#172332":"#EDF3FA"),Margin=new Thickness(0,2,0,5)};
   var list=new ListBox{Background=Brushes.Transparent,SelectionMode=SelectionMode.Multiple};
   var status=Text("",12,Muted);status.Margin=new Thickness(0,10,0,0);Grid.SetRow(status,5);wrap.Children.Add(status);
   bool filling=false;
