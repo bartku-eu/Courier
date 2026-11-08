@@ -31,3 +31,12 @@
 - Konflikty nazw, anulowanie i sprzątanie plików tymczasowych.
 - 18 testów i test UI kopiowania między panelami.
 - Wyłączone publikowanie artefaktów w CI; brak ZIP-ów i releases.
+
+## Usprawnienia eksploratora — 2026-11-08
+
+- Zamykanie kart środkowym przyciskiem myszy.
+- Kompaktowe paski ikon z podpowiedziami; usunięty osobny pasek Start/Split.
+- Przełącznik Split w panelach, przezroczysty uchwyt zmiany ich szerokości.
+- Zaokrąglone pola i listy rozwijane.
+- Menu + Nowy: folder lub pusty plik o własnej nazwie i rozszerzeniu, bez edytora.
+- Tworzenie pliku przez CreateNew zapobiega nadpisaniu istniejącego pliku.

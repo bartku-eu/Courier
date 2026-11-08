@@ -25,3 +25,7 @@ SFTP nie jest aktywne, dashboard nie pokazuje fałszywych połączeń. Operacje 
 Repo lokalne: main. Wysyłanie do baciany/Courier pozostaje wstrzymane po poprzedniej odmowie automatycznej kontroli — brak nowej zgody na push. Bez paczek ZIP i bez releases do ukończenia projektu; CI ograniczone do build/test.
 
 Po ocenie etapu 2 następny jest etap 3: trwałe lokalizacje, ulubione, historia i preferencje.
+
+## Kompaktowy eksplorator
+
+Ukończono zmiany w dwóch krokach kompilowanych osobno: rolka zamyka kartę, kompaktowe ikony zastępują opisy operacji i nawigacji, Split przeniesiony do panelu, przezroczysty separator, zaokrąglone pola i ComboBox. Menu Nowy oferuje folder i pusty plik z dowolną poprawną nazwą i rozszerzeniem; brak edytora. 19/19 testów przeszło, w tym utworzenie pliku i blokada nadpisania/traversal. W uruchomionym UI obejrzano paski i menu Nowy oraz skutecznie zamknięto dodatkową kartę środkowym przyciskiem. Bez paczek i releases.

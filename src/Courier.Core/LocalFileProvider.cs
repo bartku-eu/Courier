@@ -5,6 +5,7 @@ public enum ConflictChoice { Cancel, Skip, Rename, Overwrite }
 public interface IFileProvider {
  Task<IReadOnlyList<FileEntry>> ListAsync(string path,CancellationToken cancellationToken=default);
  Task CreateDirectoryAsync(string parent,string name,CancellationToken cancellationToken=default);
+ Task CreateFileAsync(string parent,string name,CancellationToken cancellationToken=default);
  Task RenameAsync(string source,string name,CancellationToken cancellationToken=default);
  Task<bool> TransferAsync(string source,string destinationDirectory,bool move,ConflictChoice conflict,CancellationToken cancellationToken=default);
  Task RecycleAsync(string path,CancellationToken cancellationToken=default);
@@ -33,6 +34,10 @@ public sealed class LocalFileProvider:IFileProvider {
  },cancellationToken);
  public Task CreateDirectoryAsync(string parent,string name,CancellationToken cancellationToken=default)=>Task.Run(()=>{
   cancellationToken.ThrowIfCancellationRequested();GuardPath(parent);var target=ChildPath(parent,name);if(Exists(target))throw new IOException("Ta nazwa już istnieje.");Directory.CreateDirectory(target);
+ },cancellationToken);
+ public Task CreateFileAsync(string parent,string name,CancellationToken cancellationToken=default)=>Task.Run(()=>{
+  cancellationToken.ThrowIfCancellationRequested();GuardPath(parent);var target=ChildPath(parent,name);GuardPath(target);
+  using var stream=new FileStream(target,FileMode.CreateNew,FileAccess.Write,FileShare.None);
  },cancellationToken);
  public Task RenameAsync(string source,string name,CancellationToken cancellationToken=default)=>Task.Run(()=>{
   cancellationToken.ThrowIfCancellationRequested();GuardPath(source);var parent=Path.GetDirectoryName(Normalize(source))??throw new IOException("Nie można zmienić nazwy katalogu głównego.");var target=ChildPath(parent,name);GuardPath(target);

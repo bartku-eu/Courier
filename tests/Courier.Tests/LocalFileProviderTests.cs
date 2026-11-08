@@ -26,5 +26,6 @@ public sealed class LocalFileProviderTests:IDisposable {
   try{await Assert.ThrowsAsync<IOException>(()=>files.ListAsync(link));await Assert.ThrowsAsync<IOException>(()=>files.TransferAsync(link,target,false,ConflictChoice.Cancel));Assert.Empty(Directory.GetFileSystemEntries(target));Assert.Equal("unchanged",File.ReadAllText(Path.Combine(actual,"keep.txt")));}
   finally{Directory.Delete(link);}
  }
+ [Fact] public async Task CreateEmptyFileRespectsNameAndNeverOverwrites(){await files.CreateFileAsync(root,"notes.custom");var target=Path.Combine(root,"notes.custom");Assert.Equal(0,new FileInfo(target).Length);File.WriteAllText(target,"keep");await Assert.ThrowsAsync<IOException>(()=>files.CreateFileAsync(root,"notes.custom"));Assert.Equal("keep",File.ReadAllText(target));await Assert.ThrowsAsync<IOException>(()=>files.CreateFileAsync(root,"../outside.txt"));}
  public void Dispose(){if(Directory.Exists(root))Directory.Delete(root,true);}
 }
