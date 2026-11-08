@@ -1,0 +1,17 @@
+# Postęp — 0.1.0-preview.1
+
+2026-11-08. Wykonano podstawy etapu 0 i pierwszy interaktywny prototyp etapu 1. Nie rozpoczęto etapu 2.
+
+Build Release: sukces, 0 błędów i ostrzeżeń w końcowym buildzie. Publish Windows x64 framework-dependent: sukces. Testy: 4/4 przeszły (xUnit). Faktycznie uruchomiono aplikację na dostępnym Windows x64 i obejrzano Start oraz eksplorator. Nie wykonano pełnego testu DPI, dotyku ani wszystkich ekranów; nie potwierdzono konkretnej edycji Windows 11.
+
+Paczka: artifacts/Courier-0.1.0-preview.1-win-x64-framework-dependent.zip. Nie zawiera runtime .NET.
+
+Działa prototyp kart, lokalizacji demo, niezależnych historii paneli, Split, formularza z walidacją, motywów i demonstracyjnych transferów. Brak rzeczywistych połączeń, transferów i trwałego zapisu.
+
+Ograniczenia: odwzorowanie makiety przybliżone; ikony plików zastępcze; lokalizacja angielska częściowa i obecnie w kodzie; część ustawień to kontrolki poglądowe; brak pełnej listy lokalizacji CRUD; wybór i sortowanie nie są jeszcze osobnym trwałym stanem każdego panelu; brak testu pełnego UI i DPI. Refaktoryzacja widoków i pełne zasoby językowe wymagane przed rozwojem funkcji.
+
+Repo: prywatne baciany/Courier, branch main. CLI gh nie jest zalogowane; zwykła próba połączenia Git nie powiodła się. Historia lokalna i wynik ponowienia publikacji są raportowane w rozmowie. CI przygotowane, nie uruchomione.
+
+Audyt NuGet online nie był dostępny (NU1900). Do końcowego przywracania użyto lokalnego cache z wyłączonym audytem wyłącznie w poleceniu; nie jest to pozytywny wynik audytu bezpieczeństwa.
+
+Następny krok: ocena wyglądu przez użytkownika i uzupełnienie braków etapu 1; prawdziwe I/O dopiero po akceptacji.
