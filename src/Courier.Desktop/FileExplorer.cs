@@ -24,8 +24,8 @@ public partial class MainWindow {
  async Task OpenLocalAsync(string path){if(operationCancellation!=null)return;UseLocal(vm.Current.Left);vm.Open(System.IO.Path.GetFileName(path.TrimEnd(System.IO.Path.DirectorySeparatorChar)));vm.Current.Split=splitDefault;ConfigureNewTab();await BrowseAsync(vm.Current.Left,path);}
  Control Explorer(){
   panelFrames.Clear();
-  var panels=new Grid{ColumnDefinitions=new ColumnDefinitions(vm.Current.Split?"*,8,*":"*")};panels.Children.Add(FilePanel(vm.Current.Left,0));
-  if(vm.Current.Split){var splitter=new GridSplitter{Width=8,HorizontalAlignment=HorizontalAlignment.Stretch,Background=Brushes.Transparent};ToolTip.SetTip(splitter,T("Zmień szerokość paneli","Resize panes"));Grid.SetColumn(splitter,1);panels.Children.Add(splitter);var right=FilePanel(vm.Current.Right,1);Grid.SetColumn(right,2);panels.Children.Add(right);}
+  var panels=new Grid{ColumnDefinitions=new ColumnDefinitions(vm.Current.Split?"*,20,*":"*")};panels.Children.Add(FilePanel(vm.Current.Left,0));
+  if(vm.Current.Split){var splitter=new GridSplitter{Width=20,HorizontalAlignment=HorizontalAlignment.Stretch,Background=Brushes.Transparent};ToolTip.SetTip(splitter,T("Zmień szerokość paneli","Resize panes"));Grid.SetColumn(splitter,1);panels.Children.Add(splitter);var right=FilePanel(vm.Current.Right,1);Grid.SetColumn(right,2);panels.Children.Add(right);}
   return panels;
  }
  Button PaneIcon(string icon,string label,Action action){var button=ChromeButton(icon,label,action,32);button.Height=30;return button;}
