@@ -1,39 +1,38 @@
-# Stan projektu — 2026-11-08
+# Courier — stan projektu 2026-11-14
 
-## Etap 2 · 0.2.0-preview.1
+## Etap 3 · 0.3.0-preview.1 — gotowy do oceny
 
-Wdrożono rzeczywisty LocalFileProvider za interfejsem IFileProvider w nowym projekcie Courier.Core. Warstwa nie zależy od Avalonia.
+Etap 2 został zaakceptowany przez użytkownika. Etap 3 dodaje zapisane lokalizacje, ulubione, historię ostatnio otwieranych folderów i trwałe preferencje.
 
-Działa listowanie dysków i folderów, pasek ścieżki, wstecz/dalej/w górę/odśwież, wybór folderu, filtrowanie, sortowanie kolumn, ukryte pliki, zaznaczenie i menu kontekstowe. Stan lewego i prawego panelu jest niezależny. Zamknięcie Split zachowuje cały aktywny stan panelu.
+### Działa
 
-Operacje: nowy folder, kopiowanie/przenoszenie plików i katalogów, zmiana nazwy, kosz Windows. Schowek Ctrl+C/X/V jest wewnętrzny. Konflikt nazw wymaga jawnego wyboru; folder nie jest nadpisywany ani scalany. Przenoszenie i usuwanie wymagają potwierdzenia.
+- Dashboard Start z wyszukiwaniem zapisanych lokalizacji, ulubionymi i ostatnio otwieranymi folderami.
+- Osobna karta wszystkich lokalizacji: wyszukiwanie po nazwie/ścieżce/hoście, otwieranie, edycja, duplikacja, usuwanie wpisu z potwierdzeniem, ulubione. Usuwanie wpisu nie usuwa plików.
+- Formularz folderu lokalnego: nazwa, pełna ścieżka, systemowy wybór folderu, sprawdzenie dostępności, ulubione.
+- Formularz SFTP: nazwa, host/IP, port 22, użytkownik, metoda uwierzytelniania, opcjonalna ścieżka klucza i folder startowy. Wyraźnie nieaktywne połączenie. Brak pól zapisywania hasła i passphrase.
+- Preferencje: język PL/EN, jasny/ciemny/systemowy motyw, domyślny Split, domyślnie ukryte pliki, potwierdzenie kosza i konflikty nazw. Wyłączenie potwierdzenia kosza oraz włączenie automatycznego nadpisywania wymaga świadomej decyzji w ustawieniach. Przenoszenie nadal jest potwierdzane.
+- Ustawienia i lista lokalizacji otwierają własne karty; nie zastępują przypadkowo karty plików o takiej samej nazwie.
+- JSON w katalogu ApplicationData/Courier/state.json (Windows: %APPDATA%/Courier). Wersja schematu 2; migracja schematu 1 w pamięci i zapis przy kolejnej zmianie.
+- Zapis do pliku tymczasowego w tym samym katalogu, flush, atomowe zastąpienie i kopia .bak. Odczyt kopii po uszkodzeniu pliku głównego, zachowanie uszkodzonego pliku osobno. Nieznany nowszy format blokuje zapis.
+- Blokada zapisu oraz sprawdzanie ostatnio odczytanej zawartości chronią przed utratą zmian po otwarciu dwóch instancji. Po wykryciu cudzej zmiany należy ponownie uruchomić starsze okno.
+- Historia deduplikowana i ograniczona do 20 wpisów. Hasła i passphrase nie występują w modelu zapisu.
 
-Kopiowanie strumieniowe do unikalnego .partial w katalogu docelowym, dopiero potem zatwierdzenie celu; sprzątanie po anulowaniu lub błędzie. Przenoszenie na jednym dysku używa File.Move/Directory.Move. Między dyskami: kopia, weryfikacja metadanych źródła i kosz; jeśli końcowy krok się nie powiedzie, kopia w celu zostaje. Brak atomowości całej partii i brak wznowienia. Dowiązania i operacje przez nie są blokowane. Zamykanie okna w trakcie operacji najpierw ją anuluje i pozwala dokończyć sprzątanie.
+### Sprawdzone
 
-## Weryfikacja
+- .NET 10 SDK 10.0.303 (dostępny w obecnym środowisku); global.json dopuszcza nowsze feature bands .NET 10.
+- Restore z NuGet, kompilacja Release Windows x64 bez błędów i ostrzeżeń.
+- 38/38 testów: 19 wcześniejszych oraz 19 przypadków konfiguracji (domyślne wartości, round-trip, kopia zapasowa, odzyskiwanie, blokada przy uszkodzeniu lub nowszej wersji, migracja, deduplikacja historii, CRUD modelu, walidacja SFTP, brak pól sekretów, anulowanie, współbieżny zapis, zduplikowane identyfikatory i ochrona przed nieaktualną instancją).
+- Rzeczywisty test UI w osobnym profilu artifacts/stage3-smoke: dodanie lokalizacji lokalnej do ulubionych, otwarcie jej, zapis historii, zmiana motywu na jasny, zamknięcie i ponowne uruchomienie. Lokalizacja, historia i motyw wróciły poprawnie.
+- Obejrzano formularze lokalny i SFTP w jasnym/ciemnym interfejsie; formularz SFTP pokazuje port 22 i informację o braku aktywnego połączenia.
 
-- Windows x64: kompilacja .NET 10 Release bez błędów i ostrzeżeń. Nie generowano paczek ani publish.
-- 18 testów: model kart i paneli, listowanie/metadane, tworzenie i zmiana nazw, kopiowanie zagnieżdżonych katalogów, konflikty, anulowanie, sprzątanie po blokadzie pliku, blokada celu w źródle, przenoszenie, zachowanie dat i zmiana wielkości liter i blokada dowiązania junction.
-- Faktyczny test UI: uruchomienie, wejście po ścieżce do izolowanego artifacts/stage2-smoke/source, Split, niezależny cel destination, zaznaczenie pliku i kopiowanie między panelami. Treść kopii odczytana i zgodna.
-- Kosza Windows, przenoszenia między różnymi dyskami, uprawnień odmowy dostępu, DPI i dotyku nie sprawdzano w integracyjnym UI. Nie wykonano operacji niszczących na danych użytkownika.
-- Zależności przywrócone z lokalnego cache; audyt podatności online nie jest potwierdzony.
+### Ograniczenia
 
-## Ograniczenia i dalsza praca
+SFTP nadal nie wykonuje połączeń. Nie ma magazynu haseł ani kluczy hosta — to etap 4. Pełna kolejka transferów i jej ustawienia pozostają etapem 5. Angielska wersja części dawnych komunikatów operacji lokalnych jest niepełna. Nie wykonano pełnych testów dotyku, DPI 100–200%, Linux ani wszystkich scenariuszy braku miejsca/uprawnień. Blokady między instancjami sprawdzono testem magazynu, nie dwoma równocześnie obsługiwanymi oknami UI.
 
-SFTP nie jest aktywne, dashboard nie pokazuje fałszywych połączeń. Operacje lokalne są rzeczywiste. Brak trwałego zapisu lokalizacji i preferencji (etap 3), pełnej kolejki z prędkością/progresem bajtowym (etap 5), integracji schowka systemowego i drag-and-drop plików. Język angielski jest częściowy.
+### Zasady budowania
 
-Repo lokalne: main. Wysyłanie do baciany/Courier pozostaje wstrzymane po poprzedniej odmowie automatycznej kontroli — brak nowej zgody na push. Bez paczek ZIP i bez releases do ukończenia projektu; CI ograniczone do build/test.
+Brak ZIP-ów, publish i releases do ukończenia projektu. Wyłącznie lokalny build, testy i uruchomienie. CI nadal tylko restore/build/test. Testowy przełącznik --data-dir wskazuje odrębny katalog profilu; domyślny profil użytkownika nie zawiera danych smoke testu.
 
-Po ocenie etapu 2 następny jest etap 3: trwałe lokalizacje, ulubione, historia i preferencje.
+Historia Git zapisywana lokalnie na main. Push do baciany/Courier pozostaje wstrzymany po wcześniejszej odmowie automatycznej kontroli; nie obchodzono blokady.
 
-## Kompaktowy eksplorator
-
-Ukończono zmiany w dwóch krokach kompilowanych osobno: rolka zamyka kartę, kompaktowe ikony zastępują opisy operacji i nawigacji, Split przeniesiony do panelu, przezroczysty separator, zaokrąglone pola i ComboBox. Menu Nowy oferuje folder i pusty plik z dowolną poprawną nazwą i rozszerzeniem; brak edytora. 19/19 testów przeszło, w tym utworzenie pliku i blokada nadpisania/traversal. W uruchomionym UI obejrzano paski i menu Nowy oraz skutecznie zamknięto dodatkową kartę środkowym przyciskiem. Bez paczek i releases.
-
-## Odstępy paska poleceń
-
-Pola ikon operacji poszerzone z 32 do 48 jednostek (50%). Dodano pionowe separatory grup, dolną linię paska narzędzi i delikatnie zabarwiony nagłówek kolumn z odstępem od listy. Lokalna kompilacja Desktop bez błędów i ostrzeżeń; bez paczek i releases.
-
-## Wyszukiwanie i dyski
-
-Pole wyszukiwania ma jaśniejsze tło, promień 9 i większy odstęp od wyboru dysku. ComboBox wskazuje dysk bieżącego folderu; dla ścieżek UNC dodaje odpowiedni katalog główny. Wstępne ustawienie zaznaczenia nie wywołuje nawigacji. Lokalna kompilacja bez błędów i ostrzeżeń; brak paczek i releases.
+Następny etap, po akceptacji: rzeczywiste SFTP z bezpiecznym uwierzytelnianiem i weryfikacją klucza hosta.

@@ -13,6 +13,7 @@ public class PanelState {
  public void GoForward(){if(Forward.Count>0){Back.Push(Path);Path=Forward.Pop();Loaded=false;Selected.Clear();}}
 }
 public class TabState {
+ public string View {get;set;}="Files";
  public string Title {get;set;}="Start";public bool IsStart {get;set;}=true;public bool Split {get;set;}public int Active {get;set;}
  public PanelState Left {get;set;}=new();public PanelState Right {get;set;}=new();
 }
@@ -22,7 +23,7 @@ public class ShellViewModel:INotifyPropertyChanged {
  public void Select(TabState tab){Current=tab;PropertyChanged?.Invoke(this,new(nameof(Current)));}
  public void Add(){var tab=new TabState();Tabs.Add(tab);Select(tab);}
  public void Close(TabState tab){var index=Tabs.IndexOf(tab);Tabs.Remove(tab);if(Tabs.Count==0)Tabs.Add(new());if(Current==tab)Select(Tabs[Math.Clamp(index,0,Tabs.Count-1)]);}
- public void Open(string name){Current.IsStart=false;Current.Title=name;Current.Left.Location=name;}
+ public void Open(string name){Current.View="Files";Current.IsStart=false;Current.Title=name;Current.Left.Location=name;}
  public void MoveTab(TabState tab,int destination){var source=Tabs.IndexOf(tab);if(source<0)return;Tabs.RemoveAt(source);Tabs.Insert(Math.Clamp(destination,0,Tabs.Count),tab);}
  public void ToggleSplit(){if(Current.Split&&Current.Active==1)Current.Left=Current.Right;if(Current.Split)Current.Right=new();Current.Split=!Current.Split;Current.Active=0;}
 }

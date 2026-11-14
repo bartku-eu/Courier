@@ -1,15 +1,21 @@
 # Architektura
 
-- Courier.Core: IFileProvider, FileEntry, LocalFileProvider, walidacja ścieżek i operacje asynchroniczne; brak zależności UI.
-- Courier.Desktop: ShellViewModel, niezależne PanelState/TabState, FileExplorer jako widok i koordynator dialogów, MainWindow i osobny WindowChrome.
-- Courier.Tests: testy na izolowanych katalogach tymczasowych oraz testy stanu kart.
+- Courier.Core: IFileProvider, LocalFileProvider, modele konfiguracji ApplicationState/UserPreferences/SavedLocation oraz StateStore. Brak zależności od Avalonia.
+- Courier.Desktop: MainWindow, ShellViewModel i niezależne stany paneli, FileExplorer, SavedLocations, PreferencesPage, osobny WindowChrome. Provider i magazyn są przekazywane konstruktorem z composition root App.
+- Courier.Tests: izolowane testy operacji lokalnych, nawigacji i magazynu konfiguracji.
 
-Operacje dyskowe wykonują się poza wątkiem UI. Wyniki listowania mają numer generacji, aby starsza odpowiedź nie zastąpiła nowej ścieżki. Anulowanie przy zamykaniu okna przerywa I/O; zamknięcie podczas operacji czeka na anulowanie i wymaga ponownego użycia przycisku zamknięcia.
+## Konfiguracja
 
-Kopia jest zatwierdzana z tymczasowego pliku/katalogu docelowego. Bezpieczeństwo dowiązań: odrzucamy reparse points w źródle, celu, przodkach i drzewie kopiowanym. Nie zastępuje to systemowych ACL ani ochrony przed wrogim procesem zmieniającym ścieżki równolegle.
+StateStore przechowuje JSON w ApplicationData/Courier/state.json. Schemat 2 obejmuje lokalizacje, preferencje i ostatnie foldery. Schemat 1 migruje przy odczycie, a przy następnej zmianie zapisuje się jako wersja 2. Enumy są tekstowe. Walidacja obejmuje wersję, identyfikatory, zakresy, ścieżki i profile SFTP. Nie istnieją właściwości na hasła i passphrase.
 
-Kosz: Microsoft.VisualBasic.FileIO z RecycleOption.SendToRecycleBin, systemowe dodatkowe potwierdzenia i zgłaszanie anulowania. Na innych platformach jawny brak implementacji kosza, bez trwałego fallbacku.
+Zapis wykonywany poza wątkiem UI: pojedyncza kolejka aktualizacji stanu, niezmieniane poprzednie snapshoty, plik tymczasowy na tym samym woluminie, flush i File.Replace/Move. Kopia .bak zachowuje poprzedni stan. Odczyt uszkodzonych danych próbuje kopii; oryginał jest zachowany. Nieznany nowszy format lub brak sprawnej kopii blokuje zapis, zamiast przywracać domyślne dane na dysku. Błędy są widoczne w stopce. Zapis ma blokadę plikową i kontrolę zawartości odczytanej przez daną instancję; cudzych zmian nie nadpisuje.
 
-Przenoszenie na jednym dysku jest systemową zmianą ścieżki. Przenoszenie między dyskami używa zatwierdzonej kopii i kosza źródła po sprawdzeniu metadanych; błąd pozostawia źródło i cel. Cała partia nie jest transakcyjna.
+Ustawienia stosowane są po załadowaniu. Domyślny Split i ukryte pliki dotyczą nowych widoków; istniejące panele zachowują niezależny stan. Ustawienia i pełna lista lokalizacji mają jawny typ widoku karty, niezależny od jej tytułu.
 
-Przyszłe etapy: wersjonowany JSON w AppData/XDG z atomowym zapisem; SftpFileProvider i magazyny sekretów bez plaintext; pełna kolejka transferów. SSH.NET nie jest jeszcze zależnością i wymaga osobnej weryfikacji.
+## Operacje lokalne
+
+I/O poza wątkiem UI, generacje wyników listowania, anulowanie oraz kopiowanie strumieniowe przez plik .partial. Zamykanie okna w trakcie operacji najpierw ją anuluje. Na jednym dysku systemowa zmiana ścieżki; między dyskami zatwierdzona kopia i kosz źródła po sprawdzeniu metadanych. Cała partia nie jest transakcyjna. Dowiązania/reparse points są blokowane. Kosz Windows przez Microsoft.VisualBasic.FileIO; brak cichego trwałego fallbacku na innych platformach.
+
+## SFTP — kolejny etap
+
+Profile SFTP są wyłącznie konfiguracją: brak DNS, sesji, logowania i transferów. Prywatny klucz jest wskazywany ścieżką, jego zawartość nie jest kopiowana do JSON. Implementacja SftpFileProvider, magazyn sekretów, fingerprint i sprawdzenie licencji/biblioteki będą wdrażane osobno w etapie 4.

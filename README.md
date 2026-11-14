@@ -1,6 +1,6 @@
 # Courier
 
-Wielokartowy menedżer plików lokalnych i docelowo SFTP. Obecna wersja lokalna: **0.2.0-preview.1**, etap 2. C#/.NET 10, Avalonia 11.3.22, Windows x64.
+Wielokartowy menedżer plików lokalnych i docelowo SFTP. Obecna wersja lokalna: **0.3.0-preview.1**, etap 3. C#/.NET 10, Avalonia 11.3.22, Windows x64.
 
 ## Uruchomienie lokalne
 
@@ -23,8 +23,14 @@ Usunięcie i przeniesienie wymagają potwierdzenia. Kosz jest dostępny na Windo
 
 ## Stan i ograniczenia
 
-SFTP, trwałe lokalizacje i preferencje oraz pełna kolejka transferów są kolejnymi etapami. Wykonywana jest jedna operacja na raz. Zakończone elementy partii pozostają na miejscu po anulowaniu; nie ma obietnicy wznowienia ani wycofania całej partii. Przeniesienie w obrębie dysku używa systemowej zmiany ścieżki. Między dyskami: kopia tymczasowa, zatwierdzenie celu, weryfikacja metadanych źródła, kosz źródła; błąd końcowej fazy pozostawia kopię i źródło oraz zgłasza błąd. Nie jest to transakcja obejmująca zewnętrzne zmiany plików.
+Trwałe lokalizacje, ulubione, historia folderów i preferencje są dostępne. Profile lokalne i SFTP można dodawać, edytować, duplikować i usuwać z listy lokalizacji. Profile SFTP pozostają nieaktywne do etapu 4; nie są przechowywane hasła ani passphrase. Pełna kolejka transferów pozostaje kolejnym etapem. Wykonywana jest jedna operacja na raz. Zakończone elementy partii pozostają na miejscu po anulowaniu; nie ma obietnicy wznowienia ani wycofania całej partii. Przeniesienie w obrębie dysku używa systemowej zmiany ścieżki. Między dyskami: kopia tymczasowa, zatwierdzenie celu, weryfikacja metadanych źródła, kosz źródła; błąd końcowej fazy pozostawia kopię i źródło oraz zgłasza błąd. Nie jest to transakcja obejmująca zewnętrzne zmiany plików.
 
 Rozwijamy wyłącznie lokalny build Windows. Zgodnie z decyzją użytkownika nie tworzymy ZIP-ów, artefaktów wydawniczych ani releases do ukończenia projektu. CI wyłącznie kompiluje i testuje.
 
 Szczegółowy raport: [docs/PROGRESS.md](docs/PROGRESS.md).
+
+## Dane użytkownika
+
+Konfiguracja: `%APPDATA%/Courier/state.json` na Windows (ApplicationData/XDG na innych platformach). Zapis atomowy z kopią `.bak`, migracją formatu i ochroną przed nadpisaniem nowszych danych. W razie wykrycia zmian z innej instancji starsze okno wymaga ponownego uruchomienia.
+
+Do izolowanych testów można uruchomić `Courier.Desktop.exe --data-dir D:/PROJECTS/Courier/artifacts/stage3-smoke`. Nie używać tego profilu do danych produkcyjnych.

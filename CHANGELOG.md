@@ -40,3 +40,13 @@
 - Zaokrąglone pola i listy rozwijane.
 - Menu + Nowy: folder lub pusty plik o własnej nazwie i rozszerzeniu, bez edytora.
 - Tworzenie pliku przez CreateNew zapobiega nadpisaniu istniejącego pliku.
+
+## 0.3.0-preview.1 — 2026-11-14 (lokalny etap 3)
+
+- Zapisane lokalizacje lokalne i SFTP, ulubione, edycja, duplikacja i usuwanie wpisów.
+- Wyszukiwanie i pełna lista lokalizacji w osobnej karcie; historia ostatnich folderów.
+- Trwałe preferencje języka, motywu, Split, ukrytych plików, potwierdzenia kosza i konfliktów.
+- Atomowy JSON, wersjonowanie/migracja, kopia zapasowa, odzyskiwanie i ochrona przed cudzymi zmianami.
+- Formularze SFTP bez aktywnego połączenia i bez zapisywania sekretów.
+- 38 testów oraz smoke UI z ponownym uruchomieniem w izolowanym profilu.
+- SDK .NET 10.0.303 z roll-forward do nowszego feature band .NET 10; brak paczek i releases.

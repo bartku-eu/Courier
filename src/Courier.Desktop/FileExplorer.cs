@@ -17,22 +17,10 @@ public partial class MainWindow {
  readonly Dictionary<PanelState,Border> panelFrames=new();
  PanelState ActivePanel=>vm.Current.Active==1&&vm.Current.Split?vm.Current.Right:vm.Current.Left;
  async Task PickFolderAsync(PanelState? panel=null){
-  try {var chosen=await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions{Title=T("Wybierz folder lokalny","Choose a local folder"),AllowMultiple=false});var path=chosen.FirstOrDefault()?.TryGetLocalPath();if(path!=null){if(panel==null){vm.Open(System.IO.Path.GetFileName(path));vm.Current.Split=splitDefault;panel=vm.Current.Left;}await BrowseAsync(panel,path);}}
+  try {var chosen=await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions{Title=T("Wybierz folder lokalny","Choose a local folder"),AllowMultiple=false});var path=chosen.FirstOrDefault()?.TryGetLocalPath();if(path!=null){if(panel==null){vm.Open(System.IO.Path.GetFileName(path));vm.Current.Split=splitDefault;ConfigureNewTab();panel=vm.Current.Left;}await BrowseAsync(panel,path);}}
   catch(Exception ex){await MessageAsync(ex.Message);}
  }
- async Task OpenLocalAsync(string path){vm.Open(System.IO.Path.GetFileName(path.TrimEnd(System.IO.Path.DirectorySeparatorChar)));vm.Current.Split=splitDefault;await BrowseAsync(vm.Current.Left,path);}
- Control Dashboard(){
-  var content=new StackPanel{Spacing=22,MaxWidth=940,Margin=new Thickness(22,18)};
-  var hero=new StackPanel{Orientation=Orientation.Horizontal,Spacing=18};hero.Children.Add(Logo(68));hero.Children.Add(Stack(Text("Courier",36),Text(T("Twoje pliki. Lokalnie i zdalnie.","Your files. Local and remote."),17,Muted)));content.Children.Add(hero);
-  content.Children.Add(Btn(T("＋ Otwórz folder lokalny…","＋ Open local folder…"),()=>_ = PickFolderAsync(),true));
-  content.Children.Add(Text(T("Lokalne foldery","Local folders"),18));
-  foreach(var (label,path) in new[]{(T("Folder użytkownika","Home folder"),Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)),(T("Dokumenty","Documents"),Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)),(T("Folder aplikacji","Application folder"),AppContext.BaseDirectory)}){
-   if(string.IsNullOrWhiteSpace(path))continue;var row=new Grid{ColumnDefinitions=new ColumnDefinitions("42,*,Auto")};row.Children.Add(Glyph("folder",24,Accent));var info=Stack(Text(label,17),Text(path,12,Muted));Grid.SetColumn(info,1);row.Children.Add(info);var open=Btn(T("Otwórz","Open"),()=>_ = OpenLocalAsync(path));Grid.SetColumn(open,2);row.Children.Add(open);content.Children.Add(Card(row));
-  }
-  content.Children.Add(Text(T("Dyski — wybierz dysk w panelu lub wpisz ścieżkę","Drives — choose in the panel or enter a path"),14,Muted));
-  content.Children.Add(Text(T("SFTP będzie dostępne w etapie 4. Brak połączeń demonstracyjnych.","SFTP arrives in stage 4. No simulated connections."),13,Muted));
-  return new ScrollViewer{Content=content};
- }
+ async Task OpenLocalAsync(string path){vm.Open(System.IO.Path.GetFileName(path.TrimEnd(System.IO.Path.DirectorySeparatorChar)));vm.Current.Split=splitDefault;ConfigureNewTab();await BrowseAsync(vm.Current.Left,path);}
  Control Explorer(){
   panelFrames.Clear();
   var panels=new Grid{ColumnDefinitions=new ColumnDefinitions(vm.Current.Split?"*,8,*":"*")};panels.Children.Add(FilePanel(vm.Current.Left,0));
@@ -46,7 +34,7 @@ public partial class MainWindow {
    var normalized=LocalFileProvider.Normalize(path);var entries=await files.ListAsync(normalized,lifetime.Token);
    if(lifetime.IsCancellationRequested||version!=panel.LoadVersion)return;
    if(history<0)panel.GoBack();else if(history>0)panel.GoForward();else if(normalized!=panel.Path)panel.Navigate(normalized);
-   panel.Path=normalized;if(vm.Current.Left==panel&&!vm.Current.IsStart&&vm.Current.Title is not ("Ustawienia" or "Settings"))vm.Current.Title=System.IO.Path.GetFileName(normalized) is {Length:>0} folder?folder:normalized;panel.Entries=entries;panel.Error=null;panel.Loaded=true;
+   var remember=panel.Path!=normalized||!panel.Loaded&&panel.Entries.Count==0;panel.Path=normalized;if(vm.Current.Left==panel&&!vm.Current.IsStart&&vm.Current.View=="Files")vm.Current.Title=System.IO.Path.GetFileName(normalized) is {Length:>0} folder?folder:normalized;panel.Entries=entries;panel.Error=null;panel.Loaded=true;if(remember&&stateInitialized)await UpdateStateAsync(s=>s.Remember(normalized,DateTimeOffset.UtcNow),false);
   }catch(OperationCanceledException){return;}catch(Exception ex){if(version!=panel.LoadVersion)return;panel.Error=ex.Message;panel.Loaded=true;}
   if(!lifetime.IsCancellationRequested)Render();
  }
@@ -59,7 +47,7 @@ public partial class MainWindow {
   var forward=PaneIcon("forward",T("Dalej","Forward"),()=>{if(panel.Forward.TryPeek(out var p))_ = BrowseAsync(panel,p,1);});forward.IsEnabled=panel.Forward.Count>0;arrows.Children.Add(forward);
   arrows.Children.Add(PaneIcon("up",T("W górę","Up"),()=>{var parent=System.IO.Path.GetDirectoryName(panel.Path);if(parent!=null)_ = BrowseAsync(panel,parent);}));arrows.Children.Add(PaneIcon("refresh",T("Odśwież","Refresh"),()=>_ = BrowseAsync(panel,panel.Path)));nav.Children.Add(arrows);
   var path=new TextBox{CornerRadius=new CornerRadius(8),BorderBrush=Line,Background=Surface,Text=panel.Path,Margin=new Thickness(6,0),MinWidth=50};path.KeyDown+=(_,e)=>{if(e.Key==Key.Enter){e.Handled=true;_ = BrowseAsync(panel,path.Text??panel.Path);}};Grid.SetColumn(path,1);nav.Children.Add(path);
-  var pick=PaneIcon("folder",T("Wybierz folder","Choose folder"),()=>_ = PickFolderAsync(panel));Grid.SetColumn(pick,2);nav.Children.Add(pick);var split=PaneIcon(vm.Current.Split?"single":"split",vm.Current.Split?T("Jeden panel","Single pane"):T("Dwa panele","Split view"),()=>{vm.ToggleSplit();Render();});Grid.SetColumn(split,3);nav.Children.Add(split);wrap.Children.Add(nav);
+  var pick=PaneIcon("folder",T("Wybierz folder","Choose folder"),()=>_ = PickFolderAsync(panel));Grid.SetColumn(pick,2);nav.Children.Add(pick);var split=PaneIcon(vm.Current.Split?"single":"split",vm.Current.Split?T("Jeden panel","Single pane"):T("Dwa panele","Split view"),ToggleSplitView);Grid.SetColumn(split,3);nav.Children.Add(split);wrap.Children.Add(nav);
   var filters=new Grid{ColumnDefinitions=new ColumnDefinitions("120,*,Auto"),Margin=new Thickness(0,0,0,8)};
   var driveNames=System.IO.DriveInfo.GetDrives().Select(d=>d.Name).ToList();
   var currentRoot=System.IO.Path.GetPathRoot(panel.Path);
@@ -115,13 +103,13 @@ public partial class MainWindow {
    if(command=="new") {var name=await PromptAsync(T("Nowy folder","New folder"),"");if(name!=null)await files.CreateDirectoryAsync(panel.Path,name,cancellation.Token);}
    else if(command=="new-file") {var name=await PromptAsync(T("Nowy plik — podaj nazwę i rozszerzenie","New file — enter name and extension"),"Nowy plik.txt");if(name!=null)await files.CreateFileAsync(panel.Path,name,cancellation.Token);}
    else if(command=="rename") {if(selected.Length!=1)throw new IOException("Zaznacz dokładnie jeden element.");var name=await PromptAsync(T("Zmień nazwę","Rename"),System.IO.Path.GetFileName(selected[0]));if(name!=null)await files.RenameAsync(selected[0],name,cancellation.Token);}
-   else if(command=="delete") {if(await ConfirmAsync(T("Przenieść do kosza?","Move to Recycle Bin?"),string.Join(Environment.NewLine,selected),T("Do kosza","Recycle")))foreach(var path in selected)await files.RecycleAsync(path,cancellation.Token);}
+   else if(command=="delete") {if(!appState.Preferences.ConfirmDelete||await ConfirmAsync(T("Przenieść do kosza?","Move to Recycle Bin?"),string.Join(Environment.NewLine,selected),T("Do kosza","Recycle")))foreach(var path in selected)await files.RecycleAsync(path,cancellation.Token);}
    else {
     var move=command=="other-move";var paths=selected;var target=other.Path;
     if(command=="paste"){if(clipboard is not {} clip)return;paths=clip.Paths;move=clip.Move;target=panel.Path;}
     else if(!sourceTab.Split)return;
     if(move&&!await ConfirmAsync(T("Przenieść elementy?","Move items?"),string.Join(Environment.NewLine,paths)+Environment.NewLine+"→ "+target,T("Przenieś","Move")))return;
-    Render();var done=0;foreach(var source in paths){cancellation.Token.ThrowIfCancellationRequested();var destination=System.IO.Path.Combine(target,System.IO.Path.GetFileName(source));var conflict=ConflictChoice.Cancel;if(LocalFileProvider.Exists(destination)){conflict=await ChooseConflictAsync(destination,System.IO.Directory.Exists(source)||System.IO.Directory.Exists(destination));}
+    Render();var done=0;foreach(var source in paths){cancellation.Token.ThrowIfCancellationRequested();var destination=System.IO.Path.Combine(target,System.IO.Path.GetFileName(source));var conflict=ConflictChoice.Cancel;if(LocalFileProvider.Exists(destination)){var directoryConflict=System.IO.Directory.Exists(source)||System.IO.Directory.Exists(destination);conflict=appState.Preferences.NameConflicts switch{ConflictPolicy.Skip=>ConflictChoice.Skip,ConflictPolicy.Rename=>ConflictChoice.Rename,ConflictPolicy.Overwrite when !directoryConflict=>ConflictChoice.Overwrite,_=>await ChooseConflictAsync(destination,directoryConflict)};}
      operationStatus=$"{++done}/{paths.Length} · {System.IO.Path.GetFileName(source)}";Render();await files.TransferAsync(source,target,move,conflict,cancellation.Token);
     }if(command=="paste"&&move)clipboard=null;
    }
