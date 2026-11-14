@@ -31,9 +31,9 @@ public sealed partial class LocalFileProvider:IFileEndpoint {
  public Task DeletePermanentAsync(string path,CancellationToken ct=default)=>Task.Run(()=>{ct.ThrowIfCancellationRequested();CheckTree(path,ct);if(Path.GetDirectoryName(Normalize(path))==null)throw new IOException("Nie można usunąć katalogu głównego.");if(Directory.Exists(path))Directory.Delete(path,true);else File.Delete(path);},ct);
 }
 public static class FileTransfer {
- public static async Task<bool> TransferAsync(IFileEndpoint source,string path,IFileEndpoint destination,string folder,bool move,ConflictChoice conflict,CancellationToken ct=default){
-  if(source is LocalFileProvider local&&destination is LocalFileProvider)return await local.TransferAsync(path,folder,move,conflict,ct);
-  path=source.NormalizePath(path);folder=destination.NormalizePath(folder);var info=await source.StatAsync(path,ct)??throw new FileNotFoundException("Źródło nie istnieje.");
+ public static async Task<bool> TransferAsync(IFileEndpoint source,string path,IFileEndpoint destination,string folder,bool move,ConflictChoice conflict,CancellationToken ct=default,IProgress<TransferProgress>? progress=null){
+  if(source is LocalFileProvider local&&destination is LocalFileProvider)return await local.TransferWithProgressAsync(path,folder,move,conflict,ct,progress);
+  progress?.Report(new(0,0,TransferPhase.Preparing));path=source.NormalizePath(path);folder=destination.NormalizePath(folder);var info=await source.StatAsync(path,ct)??throw new FileNotFoundException("Źródło nie istnieje.");
   if(source.ParentPath(path)==null)throw new IOException("Operacje na katalogu głównym są zablokowane.");
   if(info.IsLink)throw new IOException("Dowiązania nie są obsługiwane.");
   var target=destination.CombinePath(folder,source.NameOf(path));var comparison=source.IsRemote?StringComparison.Ordinal:LocalFileProvider.Comparison;
@@ -45,21 +45,22 @@ public static class FileTransfer {
    else {if(info.IsDirectory||exists.IsDirectory)throw new IOException("Nie można nadpisać folderu.");overwrite=true;}
   }
   var before=await Snapshot(source,path,ct);
-  if(move&&ReferenceEquals(source,destination)){await source.CommitAsync(path,target,overwrite,ct);return true;}
+  var total=before.Nodes.Values.Where(e=>!e.IsDirectory).Sum(e=>e.Size);long completed=0;void Report(long bytes){completed+=bytes;progress?.Report(new(completed,total,TransferPhase.Copying));}
+  if(move&&ReferenceEquals(source,destination)){progress?.Report(new(0,total,TransferPhase.Committing));await source.CommitAsync(path,target,overwrite,ct);progress?.Report(new(total,total,TransferPhase.Committing));return true;}
   var staging=destination.CombinePath(folder,".courier-"+Guid.NewGuid().ToString("N")+".partial");var committed=false;
   try{
-   await Copy(source,path,destination,staging,before.Nodes,ct);
-   ct.ThrowIfCancellationRequested();await destination.CommitAsync(staging,target,overwrite,ct);committed=true;
-   if(move){var after=await Snapshot(source,path,ct);if(!before.Stamps.SequenceEqual(after.Stamps))throw new IOException("Źródło zmieniło się podczas kopiowania. Zachowano źródło i ukończoną kopię.");if(source.IsRemote)await source.DeletePermanentAsync(path,ct);else await source.RecycleAsync(path,ct);}
+   progress?.Report(new(0,total,TransferPhase.Copying));await Copy(source,path,destination,staging,before.Nodes,Report,ct);
+   ct.ThrowIfCancellationRequested();progress?.Report(new(completed,total,TransferPhase.Committing));await destination.CommitAsync(staging,target,overwrite,ct);committed=true;
+   if(move){progress?.Report(new(completed,total,TransferPhase.RemovingSource));var after=await Snapshot(source,path,ct);if(!before.Stamps.SequenceEqual(after.Stamps))throw new IOException("Źródło zmieniło się podczas kopiowania. Zachowano źródło i ukończoną kopię.");if(source.IsRemote)await source.DeletePermanentAsync(path,ct);else await source.RecycleAsync(path,ct);}
    return true;
   }finally{
    if(!committed){try{if(await destination.StatAsync(staging,CancellationToken.None)!=null)await destination.DeletePermanentAsync(staging,CancellationToken.None);}catch(Exception e){throw new IOException("Nie udało się posprzątać częściowego transferu: "+staging+". Sprawdź po ponownym połączeniu.",e);}}
   }
  }
- static async Task Copy(IFileEndpoint source,string path,IFileEndpoint target,string destination,IReadOnlyDictionary<string,FileEntry> nodes,CancellationToken ct){
+ static async Task Copy(IFileEndpoint source,string path,IFileEndpoint target,string destination,IReadOnlyDictionary<string,FileEntry> nodes,Action<long> report,CancellationToken ct){
   var entry=nodes[path];if(entry.IsLink)throw new IOException("Dowiązania nie są obsługiwane.");
-  if(entry.IsDirectory){await target.CreateDirectoryAsync(target.ParentPath(destination)!,target.NameOf(destination),ct);foreach(var child in nodes.Values.Where(e=>source.ParentPath(e.FullPath)==path))await Copy(source,child.FullPath,target,target.CombinePath(destination,child.Name),nodes,ct);}
-  else {await using var input=await source.OpenReadAsync(path,ct);await using var output=await target.OpenWriteNewAsync(destination,ct);await input.CopyToAsync(output,131072,ct);await output.FlushAsync(ct);}
+  if(entry.IsDirectory){await target.CreateDirectoryAsync(target.ParentPath(destination)!,target.NameOf(destination),ct);foreach(var child in nodes.Values.Where(e=>source.ParentPath(e.FullPath)==path))await Copy(source,child.FullPath,target,target.CombinePath(destination,child.Name),nodes,report,ct);}
+  else {await using var input=await source.OpenReadAsync(path,ct);await using var output=await target.OpenWriteNewAsync(destination,ct);var buffer=new byte[131072];int read;while((read=await input.ReadAsync(buffer,ct))>0){await output.WriteAsync(buffer.AsMemory(0,read),ct);report(read);}await output.FlushAsync(ct);}
  }
  static async Task<(string[] Stamps,Dictionary<string,FileEntry> Nodes)> Snapshot(IFileEndpoint source,string path,CancellationToken ct){
   var nodes=new Dictionary<string,FileEntry>();async Task Visit(string p){var e=await source.StatAsync(p,ct)??throw new IOException("Źródło zniknęło.");if(e.IsLink)throw new IOException("Dowiązania nie są obsługiwane.");nodes.Add(p,e);if(e.IsDirectory)foreach(var child in await source.ListAsync(p,ct))await Visit(child.FullPath);}await Visit(path);

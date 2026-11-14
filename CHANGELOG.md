@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 0.5.0-preview.1 — 2026-11-14 (lokalny etap 5)
+
+- Rzeczywista kolejka FIFO wspólna dla kart, bajty, prędkość, fazy i błędy; anulowanie jednego lub wszystkich elementów.
+- Zwijany panel z historią, konflikty sprawdzane w chwili wykonania, sesje SFTP zachowane na potrzeby kolejki po zamknięciu karty.
+- Drag-and-drop kopiuje pojedyncze/wiele plików między panelami; natywny format lokalnych plików Windows do/z Eksploratora (weryfikacja ręczna między aplikacjami pozostaje).
+- Ctrl+A, F5, nazwy dostępności i odświeżenie list po kolejce. Brak zdalnych plików wirtualnych, pauzy/resume i trwałej kolejki.
+- 64 testy jednostkowe, 29 kontroli integracyjnych SFTP oraz smoke przeciągania w UI Windows. Bez ZIP i releases.
+
 ## 0.1.0-preview.1 — 2026-11-08
 
 - Pierwszy prototyp Avalonia/.NET 10.

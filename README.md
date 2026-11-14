@@ -1,6 +1,6 @@
 # Courier
 
-Wielokartowy menedżer plików lokalnych i SFTP. Obecna wersja lokalna: **0.4.0-preview.1**, etap 4. C#/.NET 10, Avalonia 11.3.22, Windows x64.
+Wielokartowy menedżer plików lokalnych i SFTP. Obecna wersja lokalna: **0.5.0-preview.1**, etap 5. C#/.NET 10, Avalonia 11.3.22, Windows x64.
 
 ## Uruchomienie lokalne
 
@@ -17,13 +17,15 @@ W aplikacji wybierz folder, dysk lub wpisz ścieżkę. Każdy panel ma niezależ
 
 Listowanie, tworzenie folderów, kopiowanie plików i folderów, przenoszenie, zmiana nazwy, kosz Windows. Konflikty: pytaj, pomiń, nowa nazwa, nadpisz plik. Foldery nie są scalane ani nadpisywane — wybierz pominięcie lub nową nazwę. Dowiązania są widoczne, ale nawigacja i operacje przez dowiązania są blokowane.
 
-Ctrl+C/X/V używa wewnętrznego schowka aplikacji (między panelami i kartami); Ctrl+A w liście zaznacza pliki. F2 zmienia nazwę, Delete przenosi do kosza. Ctrl+T/W/Tab obsługuje karty.
+Ctrl+C/X/V używa wewnętrznego schowka aplikacji (między panelami i kartami); Ctrl+A w liście zaznacza pliki. F2 zmienia nazwę, Delete przenosi do kosza. Ctrl+T/W/Tab obsługuje karty. F5 odświeża listę.
+
+Przeciągnij zaznaczone pliki do drugiego panelu: zawsze jest to kopia do folderu widocznego w jego pasku ścieżki (także SFTP↔lokalny i SFTP↔SFTP). Panel docelowy zostaje podświetlony. Upuszczenie na wiersz folderu także używa folderu z paska, nie otwiera tego wiersza. Do przenoszenia użyj Wytnij/Wklej lub ikony przeniesienia z potwierdzeniem. Lokalne pliki korzystają z natywnego przeciągania Windows do/z Eksploratora; zdalne najpierw pobierz do lokalnego panelu. Integracja z osobnym oknem Eksploratora wymaga jeszcze ręcznej weryfikacji.
 
 Usunięcie i przeniesienie wymagają potwierdzenia. Kosz jest dostępny na Windows; poza Windows nie ma cichego zastąpienia trwałym usunięciem. System może dodatkowo zapytać o operację kosza (np. na dyskach sieciowych).
 
 ## Stan i ograniczenia
 
-Trwałe lokalizacje, ulubione, historia folderów i preferencje są dostępne. Profile lokalne i SFTP można dodawać, edytować, duplikować i usuwać z listy lokalizacji. Profile SFTP obsługują rzeczywiste połączenia. Pierwszy klucz hosta wymaga porównania fingerprintu i potwierdzenia; zmiana klucza blokuje połączenie. Hasła i passphrase nigdy nie trafiają do JSON; opcjonalne zapamiętanie korzysta z Windows Credential Manager. Pełna kolejka transferów pozostaje kolejnym etapem. Wykonywana jest jedna operacja na raz. Zakończone elementy partii pozostają na miejscu po anulowaniu; nie ma obietnicy wznowienia ani wycofania całej partii. Przeniesienie w obrębie dysku używa systemowej zmiany ścieżki. Między dyskami: kopia tymczasowa, zatwierdzenie celu, weryfikacja metadanych źródła, kosz źródła; błąd końcowej fazy pozostawia kopię i źródło oraz zgłasza błąd. Nie jest to transakcja obejmująca zewnętrzne zmiany plików.
+Trwałe lokalizacje, ulubione, historia folderów i preferencje są dostępne. Profile lokalne i SFTP można dodawać, edytować, duplikować i usuwać z listy lokalizacji. Profile SFTP obsługują rzeczywiste połączenia. Pierwszy klucz hosta wymaga porównania fingerprintu i potwierdzenia; zmiana klucza blokuje połączenie. Hasła i passphrase nigdy nie trafiają do JSON; opcjonalne zapamiętanie korzysta z Windows Credential Manager. Transfery trafiają do jednej kolejki FIFO wspólnej dla kart. Jeden element jest wykonywany, kolejne oczekują; można dodawać nowe i anulować pojedyncze lub wszystkie. Panel pokazuje rzeczywiste bajty, średnią prędkość, fazę, źródło/cel i błędy. Zakończone elementy partii pozostają na miejscu po anulowaniu; nie ma obietnicy wznowienia ani wycofania całej partii. Przeniesienie w obrębie dysku używa systemowej zmiany ścieżki. Między dyskami: kopia tymczasowa, zatwierdzenie celu, weryfikacja metadanych źródła, kosz źródła; błąd końcowej fazy pozostawia kopię i źródło oraz zgłasza błąd. Nie jest to transakcja obejmująca zewnętrzne zmiany plików.
 
 Rozwijamy wyłącznie lokalny build Windows. Zgodnie z decyzją użytkownika nie tworzymy ZIP-ów, artefaktów wydawniczych ani releases do ukończenia projektu. CI wyłącznie kompiluje i testuje.
 
@@ -39,4 +41,4 @@ Do izolowanych testów można uruchomić `Courier.Desktop.exe --data-dir D:/PROJ
 
 Otwórz zapisany profil albo wybierz go z ikony folderu/serwera w panelu. Hasło lub passphrase podaje się przy połączeniu; zapis w magazynie Windows jest opcjonalny. Każdy panel ma osobną sesję. Menu lokalizacji panelu zawiera rozłączenie i ponowne połączenie. SFTP nie ma kosza — trwałe usuwanie jest zawsze potwierdzane.
 
-Nadpisywanie pliku SFTP wymaga rozszerzenia `posix-rename@openssh.com`. Przy braku rozszerzenia cel nie jest usuwany. Nie ma jeszcze wznowienia ani pełnej kolejki transferów. Zobacz [raport](docs/PROGRESS.md), [zależności](docs/DEPENDENCIES.md) i [plan testów](docs/TEST_PLAN.md).
+Nadpisywanie pliku SFTP wymaga rozszerzenia `posix-rename@openssh.com`. Przy braku rozszerzenia cel nie jest usuwany. Nie ma pauzy, wznowienia ani automatycznego ponawiania. Kolejka i jej historia są przechowywane tylko w bieżącej sesji. Po zerwaniu SFTP anuluj oczekujące zadania tej sesji, połącz panel ponownie i zleć kopię od początku. Zobacz [raport](docs/PROGRESS.md), [zależności](docs/DEPENDENCIES.md) i [plan testów](docs/TEST_PLAN.md).

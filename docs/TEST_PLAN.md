@@ -27,3 +27,11 @@ Smoke UI używa --data-dir artifacts/stage3-smoke. Wykonano zapis folderu do ulu
 Fixture nasłuchuje tylko na 127.0.0.1, wybiera losowy port, generuje sekrety i klucze w runtime oraz używa własnego katalogu tymczasowego. Uruchamia tests/Courier.SftpSmoke i przekazuje dane procesu przez zmienne środowiskowe; nie wypisuje sekretów. 26 kontroli obejmuje hasło, zaszyfrowany ECDSA, integralność upload/download/relay i katalogów, błędy, anulowanie, rozłączenie/reconnect, brak rozszerzenia POSIX, trust/fingerprint i systemowy magazyn Windows. Test trwałego usuwania obejmuje wyłącznie wygenerowane dane fixture.
 
 Do sprawdzenia ręcznie: logowanie z GUI, porównanie fingerprint z administratorem testowego serwera, OpenSSH z kluczami RSA/Ed25519, prawa/ACL, duże katalogi, brak miejsca, dłuższe utraty sieci oraz DPI/dotyk. Nie testować operacji destrukcyjnych na danych użytkownika. Bez ZIP i releases.
+
+## Etap 5 — 2026-11-14
+
+64 testy jednostkowe i 29 kontroli SFTP wykonane na Windows x64. TransferQueueTests obejmuje FIFO/serializację, dokładanie podczas pracy, anulowanie aktywne/oczekujące/wszystkich, kontynuację po błędzie, anulowanie i ponowne sprawdzenie konfliktów, rename/skip, commit po późnym anulowaniu, dokładne bajty, staging, drop rules i obciążenie 2000 elementów. SftpSmoke rozszerzono o rzeczywistą kolejkę upload/relay/download, bajty i integralność oraz kontynuację po brakującym źródle.
+
+UI używa artifacts/stage5-ui/profile i wygenerowanych source/target. Sprawdzono myszą pojedynczy i wielokrotny drag-and-drop między panelami, Ctrl+A, konflikt/pomiń/anuluj, odświeżenie celu, zwijanie i wspólną historię na nowej karcie.
+
+Do sprawdzenia ręcznie: native Explorer↔Courier (tylko lokalne pliki), SFTP drag w GUI po logowaniu wykonanym przez użytkownika, fizyczny dotyk, pełna macierz DPI/czytnik ekranu, przenoszenie między dyskami, pełny dysk i długotrwałe transfery. Remote→Explorer wirtualnych plików nie obsługujemy. Kolejka nie ma trwałości, pauzy ani resume. Anulowane/ukończone elementy nie cofają poprzednich kopii.
