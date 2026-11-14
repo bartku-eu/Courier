@@ -2,7 +2,7 @@
 
 ## 0.5.0-preview.1 — 2026-11-14 (lokalny etap 5)
 
-- Poprawka układu: usunięty stały napis i 28-pikselowa stopka; marginesy wokół paneli i odstęp między nimi wyrównane do 20 px. Komunikat błędu zapisu pojawia się tylko w razie potrzeby.
+- Poprawka układu: usunięty stały napis i 28-pikselowa stopka; marginesy wokół paneli i odstęp między nimi wyrównane do 15 px. Komunikat błędu zapisu pojawia się tylko w razie potrzeby.
 
 - Rzeczywista kolejka FIFO wspólna dla kart, bajty, prędkość, fazy i błędy; anulowanie jednego lub wszystkich elementów.
 - Zwijany panel z historią, konflikty sprawdzane w chwili wykonania, sesje SFTP zachowane na potrzeby kolejki po zamknięciu karty.
