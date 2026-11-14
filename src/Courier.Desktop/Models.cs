@@ -2,11 +2,13 @@ using System.ComponentModel;
 using Courier.Core;
 namespace Courier;
 public class PanelState {
+ public IFileEndpoint? Endpoint {get;set;}
+ public SavedLocation? RemoteLocation {get;set;}
  public string Location {get;set;}="Lokalny";
  public string Path {get;set;}=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
  public Stack<string> Back {get;}=new(); public Stack<string> Forward {get;}=new();
  public IReadOnlyList<FileEntry> Entries {get;set;}=Array.Empty<FileEntry>();
- public HashSet<string> Selected {get;}=new(StringComparer.OrdinalIgnoreCase);
+ public HashSet<string> Selected {get;}=new(StringComparer.Ordinal);
  public string Filter {get;set;}=""; public string Sort {get;set;}="Name";public bool Descending {get;set;}public bool ShowHidden {get;set;}public bool Loaded {get;set;}public string? Error {get;set;}public int LoadVersion {get;set;}
  public void Navigate(string path){if(Path!=path){Back.Push(Path);Path=path;Forward.Clear();}Loaded=false;Selected.Clear();Filter="";}
  public void GoBack(){if(Back.Count>0){Forward.Push(Path);Path=Back.Pop();Loaded=false;Selected.Clear();}}

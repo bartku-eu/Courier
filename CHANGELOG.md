@@ -50,3 +50,14 @@
 - Formularze SFTP bez aktywnego połączenia i bez zapisywania sekretów.
 - 38 testów oraz smoke UI z ponownym uruchomieniem w izolowanym profilu.
 - SDK .NET 10.0.303 z roll-forward do nowszego feature band .NET 10; brak paczek i releases.
+
+## 0.4.0-preview.1 — 2026-11-14 (lokalny etap 4)
+
+- Wspólna transparentna/rozmyta belka dialogów, kolorowe przyciski i przeciąganie okien.
+- Rzeczywiste SFTP przez SSH.NET 2026.0.0: hasło, klucz prywatny, zaufane fingerprinty i blokada zmienionego klucza.
+- Opcjonalny Windows Credential Manager, bez zapisu sekretów w JSON.
+- Niezależne sesje paneli i transfery strumieniowe lokalny↔SFTP oraz SFTP↔SFTP.
+- Staging, bezpieczne nadpisywanie POSIX, blokada dowiązań, anulowanie, timeout, reconnect i zwalnianie sesji.
+- Trwałe usuwanie SFTP zawsze wymaga potwierdzenia.
+- 50 testów jednostkowych i 26 kontroli integracyjnych na izolowanym serwerze loopback.
+- Brak paczek ZIP i releases.

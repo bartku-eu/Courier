@@ -67,11 +67,11 @@ public partial class MainWindow
             var row=new Grid { ColumnDefinitions=new ColumnDefinitions("*,28") };
             var caption=new Border { Background=Brushes.Transparent,Padding=new Thickness(14,0,10,0),Cursor=new Cursor(StandardCursorType.Hand) };
             var label=new StackPanel { Orientation=Orientation.Horizontal,Spacing=9,VerticalAlignment=VerticalAlignment.Center };label.Children.Add(Glyph(tab.IsStart?"home":tab.View=="Settings"?"settings":"folder",17,Accent));var text=Text(tab.Title,13);text.MaxWidth=135;text.TextTrimming=TextTrimming.CharacterEllipsis;label.Children.Add(text);caption.Child=label;row.Children.Add(caption);
-            var close=ChromeButton("close",T("Zamknij kartę","Close tab"),()=>{vm.Close(tab);Render();},26);Grid.SetColumn(close,1);row.Children.Add(close);
+            var close=ChromeButton("close",T("Zamknij kartę","Close tab"),()=>{CloseTab(tab);},26);Grid.SetColumn(close,1);row.Children.Add(close);
             var surface=new EdgeTabSurface { IsActive=active,ZIndex=active?1:0, Tag=tab,Child=row,MinWidth=148,MaxWidth=220,Height=38,Margin=new Thickness(0,6,0,0),TabFill=active?Brush.Parse(dark?"#101824":"#F5F9FF"):Brush.Parse(dark?"#481D3552":"#407EB7EB"),Outline=active?Brush.Parse(dark?"#475F80":"#B7D2EF"):Brushes.Transparent };
             bool middlePressed=false;
             surface.AddHandler(PointerPressedEvent,(_,e)=>{if(e.GetCurrentPoint(surface).Properties.IsMiddleButtonPressed){middlePressed=true;e.Pointer.Capture(surface);e.Handled=true;}},RoutingStrategies.Tunnel,true);
-            surface.AddHandler(PointerReleasedEvent,(_,e)=>{if(!middlePressed||e.InitialPressMouseButton!=MouseButton.Middle)return;middlePressed=false;var inside=new Rect(surface.Bounds.Size).Contains(e.GetPosition(surface));e.Pointer.Capture(null);e.Handled=true;if(inside){vm.Close(tab);Render();}},RoutingStrategies.Tunnel,true);
+            surface.AddHandler(PointerReleasedEvent,(_,e)=>{if(!middlePressed||e.InitialPressMouseButton!=MouseButton.Middle)return;middlePressed=false;var inside=new Rect(surface.Bounds.Size).Contains(e.GetPosition(surface));e.Pointer.Capture(null);e.Handled=true;if(inside){CloseTab(tab);}},RoutingStrategies.Tunnel,true);
             surface.PointerCaptureLost+=(_,_)=>middlePressed=false;
             AutomationProperties.SetName(caption,tab.Title);EnableTabReordering(caption,surface,tab);tabs.Children.Add(surface);
         }

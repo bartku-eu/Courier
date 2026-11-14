@@ -17,3 +17,13 @@ Nie uruchamiać testów destrukcyjnych na danych użytkownika. Brak paczek ZIP, 
 38 testów ogółem. Dodatkowe testy StateStoreTests sprawdzają restart, preferencje, profile, brak pól hasła/passphrase, ograniczenie historii, migrację, odzyskanie .bak, zachowanie .corrupt, blokadę nieznanych wersji i uszkodzonych plików, anulowanie, atomowość, równoległe zapisy, zduplikowane ID i ochronę przed nadpisaniem zmian drugiej instancji.
 
 Smoke UI używa --data-dir artifacts/stage3-smoke. Wykonano zapis folderu do ulubionych, otwarcie, historię, jasny motyw i restart; wszystkie te dane przetrwały restart. Obejrzano formularz SFTP z nieaktywnym połączeniem. Nie testowano żadnego rzeczywistego hosta.
+
+## Etap 4 — 2026-11-14
+
+50 testów jednostkowych w solution. Sieciowy test integracyjny jest osobnym harness, aby CI nie udawał testu sieci bez uruchomionego serwera:
+
+    uv run --with paramiko==5.1.0 --python 3.13 python tests/sftp_fixture.py
+
+Fixture nasłuchuje tylko na 127.0.0.1, wybiera losowy port, generuje sekrety i klucze w runtime oraz używa własnego katalogu tymczasowego. Uruchamia tests/Courier.SftpSmoke i przekazuje dane procesu przez zmienne środowiskowe; nie wypisuje sekretów. 26 kontroli obejmuje hasło, zaszyfrowany ECDSA, integralność upload/download/relay i katalogów, błędy, anulowanie, rozłączenie/reconnect, brak rozszerzenia POSIX, trust/fingerprint i systemowy magazyn Windows. Test trwałego usuwania obejmuje wyłącznie wygenerowane dane fixture.
+
+Do sprawdzenia ręcznie: logowanie z GUI, porównanie fingerprint z administratorem testowego serwera, OpenSSH z kluczami RSA/Ed25519, prawa/ACL, duże katalogi, brak miejsca, dłuższe utraty sieci oraz DPI/dotyk. Nie testować operacji destrukcyjnych na danych użytkownika. Bez ZIP i releases.

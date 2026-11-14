@@ -10,7 +10,7 @@ public interface IFileProvider {
  Task<bool> TransferAsync(string source,string destinationDirectory,bool move,ConflictChoice conflict,CancellationToken cancellationToken=default);
  Task RecycleAsync(string path,CancellationToken cancellationToken=default);
 }
-public sealed class LocalFileProvider:IFileProvider {
+public sealed partial class LocalFileProvider:IFileProvider {
  public static StringComparison Comparison=>OperatingSystem.IsWindows()?StringComparison.OrdinalIgnoreCase:StringComparison.Ordinal;
  public static string Normalize(string path)=>Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
  public static bool Exists(string path)=>File.Exists(path)||Directory.Exists(path);

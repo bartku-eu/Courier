@@ -43,15 +43,15 @@ public partial class MainWindow {
   tab.Title=view=="Settings"?T("Ustawienia","Settings"):T("Lokalizacje","Locations");Render();
  }
  async Task OpenSavedAsync(SavedLocation location){
-  if(location.Kind==LocationKind.Sftp){await MessageAsync(T("Lokalizacja SFTP jest zapisana. Łączenie zostanie dodane w etapie 4.","The SFTP location is saved. Connections arrive in stage 4."));return;}
+  if(location.Kind==LocationKind.Sftp){await OpenSftpAsync(location);return;}
   await OpenLocalAsync(location.LocalPath);
  }
  async Task ToggleFavoriteAsync(SavedLocation location)=>await UpdateStateAsync(s=>s.Upsert(location with{Favorite=!location.Favorite}));
  async Task DuplicateLocationAsync(SavedLocation location)=>await UpdateStateAsync(s=>s.Upsert(location with{Id=Guid.NewGuid(),Name=(location.Name.Length>90?location.Name[..90]:location.Name)+T(" — kopia"," — copy")}));
  async Task DeleteLocationAsync(SavedLocation location){
-  if(await ConfirmAsync(T("Usunąć zapisaną lokalizację?","Delete saved location?"),location.Name+Environment.NewLine+T("Pliki i foldery pozostają bez zmian.","Files and folders are preserved."),T("Usuń wpis","Delete entry")))await UpdateStateAsync(s=>s.Remove(location.Id));
+  if(await ConfirmAsync(T("Usunąć zapisaną lokalizację?","Delete saved location?"),location.Name+Environment.NewLine+T("Pliki i foldery pozostają bez zmian. Zapamiętany sekret tej lokalizacji zostanie usunięty z magazynu Windows.","Files and folders are preserved. Any saved secret for this location will be removed from Windows Credential Manager."),T("Usuń wpis","Delete entry"))&&await UpdateStateAsync(s=>s.Remove(location.Id))&&location.Kind==LocationKind.Sftp&&vault.IsAvailable){try{await Task.Run(()=>vault.Delete(Courier.Infrastructure.CredentialVault.Target(location)));}catch{await MessageAsync(T("Wpis usunięto, ale systemowy magazyn odmówił usunięcia sekretu. Sprawdź Menedżer poświadczeń Windows.","The entry was removed, but the system vault refused to remove its secret. Check Windows Credential Manager."));}}
  }
- string LocationDetail(SavedLocation l)=>l.Kind==LocationKind.Local?l.LocalPath:$"{l.Username}@{l.Host}:{l.Port}{l.RemotePath} · SFTP "+T("(nieaktywne)","(inactive)");
+ string LocationDetail(SavedLocation l)=>l.Kind==LocationKind.Local?l.LocalPath:$"{l.Username}@{l.Host}:{l.Port}{l.RemotePath} · SFTP "+T("(zapisany profil)","(saved profile)");
  Control LocationRow(SavedLocation location){
   var row=new Grid{ColumnDefinitions=new ColumnDefinitions("32,*,Auto"),ColumnSpacing=10};row.Children.Add(Glyph(location.Kind==LocationKind.Local?"folder":"server",23,Accent));
   var name=Text(location.Name,15);name.FontWeight=FontWeight.SemiBold;var detail=Text(LocationDetail(location),12,Muted);detail.TextTrimming=TextTrimming.CharacterEllipsis;
@@ -59,7 +59,7 @@ public partial class MainWindow {
   var actions=new StackPanel{Orientation=Orientation.Horizontal,Spacing=5};
   var favorite=Btn(location.Favorite?"★":"☆",()=>_ = ToggleFavoriteAsync(location));favorite.Foreground=location.Favorite?Brush.Parse("#F7C364"):Muted;ToolTip.SetTip(favorite,T("Ulubione","Favorite"));actions.Children.Add(favorite);
   actions.Children.Add(Btn(T("Otwórz","Open"),()=>_ = OpenSavedAsync(location)));
-  var more=Btn("⋯",()=>{});var menu=new MenuFlyout();foreach(var (label,action) in new (string,Action)[]{(T("Edytuj","Edit"),()=>_ = EditLocationAsync(location)),(T("Duplikuj","Duplicate"),()=>_ = DuplicateLocationAsync(location)),(T("Usuń wpis…","Delete entry…"),()=>_ = DeleteLocationAsync(location))}){var item=new MenuItem{Header=label};item.Click+=(_,_)=>action();menu.Items.Add(item);}more.Flyout=menu;actions.Children.Add(more);Grid.SetColumn(actions,2);row.Children.Add(actions);return Card(row,new Thickness(12));
+  var more=Btn("⋯",()=>{});var menu=new MenuFlyout();foreach(var (label,action) in new (string,Action)[]{(T("Edytuj","Edit"),()=>_ = EditLocationAsync(location)),(T("Duplikuj","Duplicate"),()=>_ = DuplicateLocationAsync(location)),(T("Usuń wpis…","Delete entry…"),()=>_ = DeleteLocationAsync(location))}){var item=new MenuItem{Header=label};item.Click+=(_,_)=>action();menu.Items.Add(item);}if(location.Kind==LocationKind.Sftp){var forget=new MenuItem{Header=T("Zapomnij zapamiętany sekret","Forget saved secret")};forget.Click+=(_,_)=>_ = ForgetSecretAsync(location);menu.Items.Add(forget);}more.Flyout=menu;actions.Children.Add(more);Grid.SetColumn(actions,2);row.Children.Add(actions);return Card(row,new Thickness(12));
  }
  Control Dashboard(){
   var content=new StackPanel{Spacing=20,MaxWidth=940,Margin=new Thickness(22,18)};
@@ -92,7 +92,7 @@ public partial class MainWindow {
   var host=Field(original?.Host??"",T("Host / adres IP","Host / IP address"));var port=Field((original?.Port??22).ToString(),"22");var user=Field(original?.Username??"",T("Użytkownik","Username"));var remote=Field(original?.RemotePath??"",T("Folder początkowy: /home/user (opcjonalnie)","Starting folder: /home/user (optional)"));
   var auth=new ComboBox{CornerRadius=new CornerRadius(8),ItemsSource=new[]{T("Hasło przy połączeniu","Password at connection time"),T("Klucz prywatny","Private key")},SelectedIndex=original?.Authentication==AuthenticationKind.PrivateKey?1:0,HorizontalAlignment=HorizontalAlignment.Stretch};
   var key=Field(original?.PrivateKeyPath??"",T("Pełna ścieżka klucza prywatnego","Absolute private key path"));key.IsVisible=auth.SelectedIndex==1;auth.SelectionChanged+=(_,_)=>key.IsVisible=auth.SelectedIndex==1;
-  var server=Stack(Text("Host / IP",12,Muted),host,Text("Port",12,Muted),port,Text(T("Użytkownik","Username"),12,Muted),user,auth,key,remote);var note=Text(T("SFTP nieaktywne do etapu 4. Hasła i passphrase nie są zapisywane.","SFTP is inactive until stage 4. Passwords and passphrases are not saved."),12,Muted);note.TextWrapping=TextWrapping.Wrap;server.Children.Add(note);form.Children.Add(server);
+  var server=Stack(Text("Host / IP",12,Muted),host,Text("Port",12,Muted),port,Text(T("Użytkownik","Username"),12,Muted),user,auth,key,remote);var note=Text(T("Sekret podasz przy połączeniu. Opcjonalny zapis tylko w magazynie systemowym; nigdy w tym profilu.","Enter the secret at connection time. Optional storage uses the system vault, never this profile."),12,Muted);note.TextWrapping=TextWrapping.Wrap;server.Children.Add(note);form.Children.Add(server);
   void Toggle(){localGroup.IsVisible=kind.SelectedIndex==0;server.IsVisible=kind.SelectedIndex==1;}Toggle();kind.SelectionChanged+=(_,_)=>Toggle();
   var favorite=new CheckBox{Content=T("Dodaj do ulubionych","Add to favorites"),IsChecked=original?.Favorite??true};form.Children.Add(favorite);var error=Text("",12,Brushes.Orange);error.TextWrapping=TextWrapping.Wrap;form.Children.Add(error);
   var save=Btn(T("Zapisz","Save"),()=>{},true);save.Click+=async(_,_)=>{
@@ -104,6 +104,6 @@ public partial class MainWindow {
     if(await UpdateStateAsync(s=>s.Upsert(l))){w.Close();}else error.Text=storageWarning;
    }catch(Exception ex){error.Text=ex.Message;}finally{save.IsEnabled=true;}
   };
-  var actions=new StackPanel{Orientation=Orientation.Horizontal,Spacing=10,HorizontalAlignment=HorizontalAlignment.Right};actions.Children.Add(Btn(T("Anuluj","Cancel"),w.Close));actions.Children.Add(save);form.Children.Add(actions);w.Content=new ScrollViewer{Content=form};_ = new TransientScrollBars(w);await w.ShowDialog(this);
+  var actions=new StackPanel{Orientation=Orientation.Horizontal,Spacing=10,HorizontalAlignment=HorizontalAlignment.Right};actions.Children.Add(Btn(T("Anuluj","Cancel"),w.Close));actions.Children.Add(save);form.Children.Add(actions);ApplyDialogChrome(w,new ScrollViewer{Content=form});await w.ShowDialog(this);
  }
 }

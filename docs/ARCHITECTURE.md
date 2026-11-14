@@ -16,6 +16,12 @@ Ustawienia stosowane są po załadowaniu. Domyślny Split i ukryte pliki dotycz�
 
 I/O poza wątkiem UI, generacje wyników listowania, anulowanie oraz kopiowanie strumieniowe przez plik .partial. Zamykanie okna w trakcie operacji najpierw ją anuluje. Na jednym dysku systemowa zmiana ścieżki; między dyskami zatwierdzona kopia i kosz źródła po sprawdzeniu metadanych. Cała partia nie jest transakcyjna. Dowiązania/reparse points są blokowane. Kosz Windows przez Microsoft.VisualBasic.FileIO; brak cichego trwałego fallbacku na innych platformach.
 
-## SFTP — kolejny etap
+## Etap 4 — transport SFTP
 
-Profile SFTP są wyłącznie konfiguracją: brak DNS, sesji, logowania i transferów. Prywatny klucz jest wskazywany ścieżką, jego zawartość nie jest kopiowana do JSON. Implementacja SftpFileProvider, magazyn sekretów, fingerprint i sprawdzenie licencji/biblioteki będą wdrażane osobno w etapie 4.
+Courier.Infrastructure zawiera SftpFileProvider, KnownHostsStore i CredentialVault. IFileEndpoint rozszerza provider o niezależne operacje na ścieżkach i strumieniach. LocalFileProvider implementuje endpoint lokalny, a RemotePath obsługuje wyłącznie POSIX. FileTransfer koordynuje staging, snapshot i transfery między endpointami.
+
+Znane hosty to osobny, wersjonowany plik publicznych kluczy; brak automatycznej akceptacji pierwszego klucza i brak fallbacku przy zmianie lub uszkodzeniu danych. Sekrety są opcjonalnie przechowywane w Win32 Credential Manager; nie ma właściwości hasła w modelu JSON. Identyfikator magazynu wiąże lokalizację z hostem, portem, użytkownikiem, metodą i ścieżką klucza, aby edycja profilu nie wysłała starego sekretu pod inny adres.
+
+PanelState trzyma swój endpoint i profil zdalny. Zamknięcie karty lub wyłączenie Split zwalnia nieużywaną sesję. Schowek aplikacji zachowuje konkretny endpoint źródła, a nie tylko ścieżkę. Dwóch sesji nie używa się do bezpośredniego server-to-server transferu — pliki przechodzą przez ograniczony bufor klienta. Manifest źródła nie rośnie w czasie kopii.
+
+DialogChrome zapewnia wspólną belkę aplikacji dla dodawania/edycji, potwierdzeń i logowania. Decyzja o fingerprint jest prezentowana na wątku UI, podczas gdy handshake czeka poza nim. Timeout/anulowanie zamyka nieaktualny dialog.
