@@ -2,5 +2,6 @@
 **/obj/
 .vs/
 artifacts/
+Releases/
 *.user
 desktop.ini
