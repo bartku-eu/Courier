@@ -2,6 +2,18 @@
 
 Wielokartowy menedżer plików lokalnych i SFTP. Obecna wersja lokalna: **0.5.0-preview.1**, etap 5. C#/.NET 10, Avalonia 11.3.22, Windows x64.
 
+## Zrzuty ekranu
+
+| Start (ciemny) | Eksplorator |
+| --- | --- |
+| ![Start](docs/screenshots/01-start-dark.png) | ![Eksplorator](docs/screenshots/02-explorer-dark.png) |
+
+| Split | Kolejka transferów |
+| --- | --- |
+| ![Split](docs/screenshots/03-split-dark.png) | ![Kolejka](docs/screenshots/06-transfer-queue-dark.png) |
+
+Pozostałe: [zapisane lokalizacje](docs/screenshots/04-locations-dark.png), [ustawienia](docs/screenshots/05-settings-dark.png), [nowa lokalizacja SFTP](docs/screenshots/07-new-location-sftp-dark.png), [motyw jasny](docs/screenshots/08-start-light.png). Sposób generowania i ograniczenia renderowania: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+
 ## Uruchomienie lokalne
 
 Wymagany .NET 10 SDK do budowania.
