@@ -1,5 +1,7 @@
 # Courier
 
+![Courier](assets/images/courier.png)
+
 Wielokartowy menedżer plików lokalnych i SFTP. Obecna wersja lokalna: **0.5.0-beta.1**, etap 5 (Beta). C#/.NET 10, Avalonia 11.3.22, Windows x64.
 
 ## Zrzuty ekranu
