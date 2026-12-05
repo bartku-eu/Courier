@@ -1,4 +1,8 @@
-# Courier — stan projektu 2026-11-14
+# Courier — stan projektu 2026-12-05
+
+## Beta · 0.5.0-beta.1 — 2026-12-05
+
+Paczka testowa Windows x64 framework-dependent. Zakres funkcji bez zmian względem etapu 5; nowa ikona aplikacji, odświeżone zrzuty ekranu i status Beta. Bez instalatora, podpisu i GitHub Release. Szczegóły paczki: `PRZECZYTAJ-BETA.txt`, lista zmian: `CHANGELOG.md`.
 
 ## Etap 5 · 0.5.0-preview.1 — gotowy do oceny
 

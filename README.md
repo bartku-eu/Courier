@@ -1,6 +1,6 @@
 # Courier
 
-Wielokartowy menedżer plików lokalnych i SFTP. Obecna wersja lokalna: **0.5.0-preview.1**, etap 5. C#/.NET 10, Avalonia 11.3.22, Windows x64.
+Wielokartowy menedżer plików lokalnych i SFTP. Obecna wersja lokalna: **0.5.0-beta.1**, etap 5 (Beta). C#/.NET 10, Avalonia 11.3.22, Windows x64.
 
 ## Zrzuty ekranu
 
@@ -39,7 +39,11 @@ Usunięcie i przeniesienie wymagają potwierdzenia. Kosz jest dostępny na Windo
 
 Trwałe lokalizacje, ulubione, historia folderów i preferencje są dostępne. Profile lokalne i SFTP można dodawać, edytować, duplikować i usuwać z listy lokalizacji. Profile SFTP obsługują rzeczywiste połączenia. Pierwszy klucz hosta wymaga porównania fingerprintu i potwierdzenia; zmiana klucza blokuje połączenie. Hasła i passphrase nigdy nie trafiają do JSON; opcjonalne zapamiętanie korzysta z Windows Credential Manager. Transfery trafiają do jednej kolejki FIFO wspólnej dla kart. Jeden element jest wykonywany, kolejne oczekują; można dodawać nowe i anulować pojedyncze lub wszystkie. Panel pokazuje rzeczywiste bajty, średnią prędkość, fazę, źródło/cel i błędy. Zakończone elementy partii pozostają na miejscu po anulowaniu; nie ma obietnicy wznowienia ani wycofania całej partii. Przeniesienie w obrębie dysku używa systemowej zmiany ścieżki. Między dyskami: kopia tymczasowa, zatwierdzenie celu, weryfikacja metadanych źródła, kosz źródła; błąd końcowej fazy pozostawia kopię i źródło oraz zgłasza błąd. Nie jest to transakcja obejmująca zewnętrzne zmiany plików.
 
-Rozwijamy wyłącznie lokalny build Windows. Zgodnie z decyzją użytkownika nie tworzymy ZIP-ów, artefaktów wydawniczych ani releases do ukończenia projektu. CI wyłącznie kompiluje i testuje.
+Rozwijamy wyłącznie build Windows x64. Paczki Beta są przygotowywane lokalnie na wyraźne polecenie użytkownika; nie tworzymy instalatora, podpisu ani GitHub Release. CI wyłącznie kompiluje i testuje.
+
+## Paczka Beta (Windows x64)
+
+Lokalna paczka do testów produkcyjnych: `Releases/Courier-0.5.0-beta.1-win-x64-framework-dependent.zip` (framework-dependent, bez instalatora). Wymaga .NET 10 Runtime x64. Instrukcja i znane ograniczenia znajdują się w `PRZECZYTAJ-BETA.txt` wewnątrz archiwum.
 
 Szczegółowy raport: [docs/PROGRESS.md](docs/PROGRESS.md).
 

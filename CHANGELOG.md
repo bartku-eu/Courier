@@ -1,8 +1,9 @@
 # Historia zmian
 
-## Niepublikowane
+## 0.5.0-beta.1 — 2026-12-05 (Beta, Windows x64)
 
 - Nowa ikona aplikacji z zestawu `Icons`: ikona okna i pliku EXE, logo w belce oraz na pulpicie Start, a także odświeżone zrzuty ekranu w dokumentacji. Bez zmian w działaniu aplikacji.
+- Paczka Beta framework-dependent dla Windows x64 do testów produkcyjnych; bez instalatora i bez podpisu.
 - Dokumentacja: galeria zrzutów ekranu wygenerowanych przez Avalonia Headless (`docs/screenshots`), opis w `docs/SCREENSHOTS.md` oraz narzędzie `tools/Courier.Screenshots`. Bez zmian w działaniu aplikacji.
 
 ## 0.5.0-preview.1 — 2026-11-14 (lokalny etap 5)
