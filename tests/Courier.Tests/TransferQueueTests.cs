@@ -65,6 +65,20 @@ public sealed class TransferQueueTests:IDisposable {
   var path=Path.Combine(root,"a");await File.WriteAllTextAsync(path,"keep");using var queue=new TransferQueue((c,ct)=>Task.FromResult(ConflictChoice.Cancel));queue.Enqueue([new(local,path,local,root)]);await queue.WhenIdleAsync();Assert.Equal(TransferState.Cancelled,queue.Snapshot()[0].State);Assert.Equal("keep",await File.ReadAllTextAsync(path));
  }
  [Fact] public async Task SecondQueuedCopyRechecksConflictAndRenames(){
-  await File.WriteAllTextAsync(Path.Combine(root,"a.txt"),"data");var conflicts=0;using var queue=new TransferQueue((c,ct)=>{conflicts++;return Task.FromResult(ConflictChoice.Rename);});queue.Enqueue([Request("a.txt"),Request("a.txt")]);await queue.WhenIdleAsync();Assert.Equal(1,conflicts);Assert.All(queue.Snapshot(),s=>Assert.Equal(TransferState.Completed,s.State));Assert.Equal("data",await File.ReadAllTextAsync(Path.Combine(root,"out","a (2).txt")));
+  Directory.CreateDirectory(Path.Combine(root,"src1"));Directory.CreateDirectory(Path.Combine(root,"src2"));await File.WriteAllTextAsync(Path.Combine(root,"src1","a.txt"),"first");await File.WriteAllTextAsync(Path.Combine(root,"src2","a.txt"),"second-longer");var conflicts=0;using var queue=new TransferQueue((c,ct)=>{conflicts++;return Task.FromResult(ConflictChoice.Rename);});queue.Enqueue([new(local,Path.Combine(root,"src1","a.txt"),local,Path.Combine(root,"out")),new(local,Path.Combine(root,"src2","a.txt"),local,Path.Combine(root,"out"))]);await queue.WhenIdleAsync();Assert.Equal(1,conflicts);Assert.All(queue.Snapshot(),s=>Assert.Equal(TransferState.Completed,s.State));Assert.Equal("second-longer",await File.ReadAllTextAsync(Path.Combine(root,"out","a (2).txt")));
+ }
+
+ [Fact] public async Task RetryRequeuesOnlyFailedJob(){
+  var attempts=0;using var queue=new TransferQueue(Skip,async(r,p,ct)=>{if(Interlocked.Increment(ref attempts)==1)throw new IOException("transient");return true;});
+  var id=queue.Enqueue([Request("a")])[0];await queue.WhenIdleAsync().WaitAsync(TimeSpan.FromSeconds(5));Assert.Equal(TransferState.Failed,queue.Snapshot()[0].State);
+  Assert.True(queue.Retry(id));await queue.WhenIdleAsync().WaitAsync(TimeSpan.FromSeconds(5));Assert.Equal(TransferState.Completed,queue.Snapshot()[0].State);Assert.Equal(2,attempts);Assert.False(queue.Retry(id));
+ }
+ [Fact] public async Task RetryFailedRestartsAllFailedJobs(){
+  var attempts=0;using var queue=new TransferQueue(Skip,async(r,p,ct)=>{var n=Interlocked.Increment(ref attempts);if(n<=2)throw new IOException("transient");return true;});
+  queue.Enqueue([Request("a"),Request("b")]);await queue.WhenIdleAsync().WaitAsync(TimeSpan.FromSeconds(5));Assert.Equal(2,queue.RetryFailed());await queue.WhenIdleAsync().WaitAsync(TimeSpan.FromSeconds(5));Assert.All(queue.Snapshot(),s=>Assert.Equal(TransferState.Completed,s.State));Assert.Equal(4,attempts);
+ }
+ [Fact] public async Task IdenticalFileIsSkippedWithoutConflict(){
+  var path=Path.Combine(root,"same.txt");var target=Path.Combine(root,"out","same.txt");await File.WriteAllTextAsync(path,"same");await File.WriteAllTextAsync(target,"same");File.SetLastWriteTimeUtc(target,File.GetLastWriteTimeUtc(path));
+  var conflicts=0;using var queue=new TransferQueue((c,ct)=>{Interlocked.Increment(ref conflicts);return Task.FromResult(ConflictChoice.Overwrite);});queue.Enqueue([Request("same.txt")]);await queue.WhenIdleAsync();Assert.Equal(0,conflicts);Assert.Equal(TransferState.Skipped,queue.Snapshot()[0].State);Assert.Equal("same",await File.ReadAllTextAsync(target));
  }
 }

@@ -26,6 +26,9 @@ public sealed class TransferQueue:IDisposable {
  public void Cancel(Guid id){CancellationTokenSource? cancellation;lock(sync){var job=jobs.Find(j=>j.Id==id);if(job==null||!Active(job.State))return;if(job.State==TransferState.Queued)job.State=TransferState.Cancelled;cancellation=job.Cancellation;}try{cancellation.Cancel();}catch(ObjectDisposedException){}Notify();}
  public void CancelAll(){Job[] active;lock(sync){active=jobs.Where(j=>Active(j.State)).ToArray();foreach(var job in active)if(job.State==TransferState.Queued)job.State=TransferState.Cancelled;}foreach(var job in active)try{job.Cancellation.Cancel();}catch(ObjectDisposedException){}Notify();}
  public void ClearFinished(){lock(sync){foreach(var job in jobs.Where(j=>!Active(j.State)))job.Cancellation.Dispose();jobs.RemoveAll(j=>!Active(j.State));}Notify();}
+ public bool Retry(Guid id){lock(sync){var job=jobs.Find(j=>j.Id==id);if(job==null||job.State!=TransferState.Failed)return false;ResetForRetry(job);if(!pumping){pumping=true;worker=Task.Run(PumpAsync);}}Notify();return true;}
+ public int RetryFailed(){int count=0;lock(sync){foreach(var job in jobs.Where(j=>j.State==TransferState.Failed)){ResetForRetry(job);count++;}if(count>0&&!pumping){pumping=true;worker=Task.Run(PumpAsync);}}if(count>0)Notify();return count;}
+ static void ResetForRetry(Job job){job.State=TransferState.Queued;job.Error=null;job.Progress=new(0,0,TransferPhase.Preparing);job.Started=0;}
  public async Task WhenIdleAsync(){while(true){Task task;lock(sync){if(!pumping)return;task=worker;}await task.ConfigureAwait(false);}}
  void Notify(){try{Changed?.Invoke();}catch{/* A UI observer must not stop the transfer worker. */}}
  sealed class Reporter(Action<TransferProgress> report):IProgress<TransferProgress>{public void Report(TransferProgress value)=>report(value);}
@@ -38,8 +41,9 @@ public sealed class TransferQueue:IDisposable {
     if(executor!=null)copied=await executor(job.Request,progress,ct).ConfigureAwait(false);
     else{
      var request=job.Request;var target=request.Destination.CombinePath(request.Folder,request.Source.NameOf(request.Path));var existing=await request.Destination.StatAsync(target,ct).ConfigureAwait(false);var decision=ConflictChoice.Cancel;
-     if(existing!=null){var from=await request.Source.StatAsync(request.Path,ct).ConfigureAwait(false)??throw new IOException("Źródło nie istnieje.");lock(sync)job.State=TransferState.AwaitingConflict;Notify();decision=await conflict(new(request,target,from.IsDirectory||existing.IsDirectory),ct).ConfigureAwait(false);ct.ThrowIfCancellationRequested();if(decision==ConflictChoice.Cancel)throw new OperationCanceledException();lock(sync)job.State=TransferState.Running;Notify();}
-     copied=await FileTransfer.TransferAsync(request.Source,request.Path,request.Destination,request.Folder,request.Move,decision,ct,progress).ConfigureAwait(false);
+     var identical=false;
+     if(existing!=null){var from=await request.Source.StatAsync(request.Path,ct).ConfigureAwait(false)??throw new IOException("Źródło nie istnieje.");identical=!from.IsDirectory&&!existing.IsDirectory&&!string.Equals(request.Path,target,request.Source.IsRemote?StringComparison.Ordinal:LocalFileProvider.Comparison)&&from.Size==existing.Size&&Math.Abs((from.Modified-existing.Modified).TotalSeconds)<2;if(!identical){lock(sync)job.State=TransferState.AwaitingConflict;Notify();decision=await conflict(new(request,target,from.IsDirectory||existing.IsDirectory),ct).ConfigureAwait(false);ct.ThrowIfCancellationRequested();if(decision==ConflictChoice.Cancel)throw new OperationCanceledException();lock(sync)job.State=TransferState.Running;Notify();}}
+     copied=identical?false:await FileTransfer.TransferAsync(request.Source,request.Path,request.Destination,request.Folder,request.Move,decision,ct,progress).ConfigureAwait(false);
     }
     // Successful commit wins over a late cancellation request. Never label a committed file as cancelled.
     lock(sync)job.State=copied?TransferState.Completed:TransferState.Skipped;

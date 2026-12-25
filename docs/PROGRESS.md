@@ -1,5 +1,10 @@
 # Courier — stan projektu 2026-12-25
 
+## Etap B · ergonomia transferów — zaimplementowane
+
+- Ponów pojedynczy/nieudane, „Zastosuj do wszystkich” w konfliktach, pomijanie identycznych (rozmiar + mtime), eksport CSV, kopiowanie ścieżki, Pokaż w Eksploratorze (lokalne).
+- Testy: 67/67 (nowe: retry pojedynczy/zbiorczy, pomijanie identycznych).
+
 ## Etap T · obsługa dotyku i rysika (Surface Go 2) — do weryfikacji na urządzeniu
 
 - Własny gest przesuwania okna i dialogów dla touch/pen (mysz bez zmian).
