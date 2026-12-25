@@ -64,10 +64,10 @@ public partial class MainWindow
         foreach(var tab in vm.Tabs)
         {
             var active=tab==vm.Current;
-            var row=new Grid { ColumnDefinitions=new ColumnDefinitions("*,28") };
+            var row=new Grid { ColumnDefinitions=new ColumnDefinitions("*,36") };
             var caption=new Border { Background=Brushes.Transparent,Padding=new Thickness(14,0,10,0),Cursor=new Cursor(StandardCursorType.Hand) };
             var label=new StackPanel { Orientation=Orientation.Horizontal,Spacing=9,VerticalAlignment=VerticalAlignment.Center };label.Children.Add(Glyph(tab.IsStart?"home":tab.View=="Settings"?"settings":"folder",17,Accent));var text=Text(tab.Title,13);text.MaxWidth=135;text.TextTrimming=TextTrimming.CharacterEllipsis;label.Children.Add(text);caption.Child=label;row.Children.Add(caption);
-            var close=ChromeButton("close",T("Zamknij kartę","Close tab"),()=>{CloseTab(tab);},26);Grid.SetColumn(close,1);row.Children.Add(close);
+            var close=ChromeButton("close",T("Zamknij kartę","Close tab"),()=>{CloseTab(tab);},36);Grid.SetColumn(close,1);row.Children.Add(close);
             var surface=new EdgeTabSurface { IsActive=active,ZIndex=active?1:0, Tag=tab,Child=row,MinWidth=148,MaxWidth=220,Height=38,Margin=new Thickness(0,6,0,0),TabFill=active?Brush.Parse(dark?"#101824":"#F5F9FF"):Brush.Parse(dark?"#481D3552":"#407EB7EB"),Outline=active?Brush.Parse(dark?"#475F80":"#B7D2EF"):Brushes.Transparent };
             bool middlePressed=false;
             surface.AddHandler(PointerPressedEvent,(_,e)=>{if(e.GetCurrentPoint(surface).Properties.IsMiddleButtonPressed){middlePressed=true;e.Pointer.Capture(surface);e.Handled=true;}},RoutingStrategies.Tunnel,true);
@@ -79,19 +79,14 @@ public partial class MainWindow
         var scroll=new ScrollViewer { Content=tabs,HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden,VerticalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };Grid.SetColumn(scroll,1);bar.Children.Add(scroll);
         var actions=new StackPanel { Orientation=Orientation.Horizontal,Spacing=0,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Center };
         actions.Children.Add(ChromeButton("settings",T("Ustawienia","Settings"),()=>OpenPage("Settings")));actions.Children.Add(ChromeButton("minimize",T("Minimalizuj","Minimize"),()=>WindowState=WindowState.Minimized,40,Brush.Parse("#53A7FF")));actions.Children.Add(ChromeButton(WindowState==WindowState.Maximized?"restore":"maximize",T("Maksymalizuj / przywróć","Maximize / restore"),()=>WindowState=WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized,40,Brush.Parse("#45CD87")));actions.Children.Add(ChromeButton("close",T("Zamknij","Close"),Close,40,Brush.Parse("#F36678")));Grid.SetColumn(actions,2);bar.Children.Add(actions);
-        bar.AddHandler(PointerPressedEvent,(_,e)=>{
-            // Decorative children also belong to the drag area. Tabs and buttons own their gestures.
-            for(var node=e.Source as Visual;node!=null&&node!=bar;node=node.GetVisualParent())if(node is Button || node is EdgeTabSurface)return;
-            if(!e.GetCurrentPoint(bar).Properties.IsLeftButtonPressed)return;
-            if(e.ClickCount==2)WindowState=WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;else BeginMoveDrag(e);e.Handled=true;
-        },RoutingStrategies.Tunnel,true);
+        AttachMoveDrag(this,bar,true);
         return bar;
     }
     void EnableTabReordering(Border caption,EdgeTabSurface surface,TabState tab)
     {
         Point? start=null;bool dragging=false;
         void Reset(){start=null;dragging=false;surface.RenderTransform=null;surface.Opacity=1;surface.ZIndex=tab==vm.Current?1:0;}
-        caption.PointerPressed+=(_,e)=>{if(!e.GetCurrentPoint(caption).Properties.IsLeftButtonPressed)return;start=e.GetPosition(tabs);e.Pointer.Capture(caption);e.Handled=true;};
+        caption.PointerPressed+=(_,e)=>{var props=e.GetCurrentPoint(caption).Properties;if(e.Pointer.Type==PointerType.Mouse? !props.IsLeftButtonPressed : props.IsRightButtonPressed)return;start=e.GetPosition(tabs);e.Pointer.Capture(caption);e.Handled=true;};
         caption.PointerMoved+=(_,e)=>{
             if(start is not {} origin)return;var delta=e.GetPosition(tabs).X-origin.X;if(Math.Abs(delta)>6)dragging=true;
             if(dragging){surface.RenderTransform=new TranslateTransform(delta,0);surface.Opacity=.8;surface.ZIndex=10;}

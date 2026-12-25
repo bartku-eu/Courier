@@ -19,7 +19,7 @@ public partial class MainWindow {
   buttons.Children.Add(ChromeButton("minimize",T("Minimalizuj","Minimize"),()=>dialog.WindowState=WindowState.Minimized,40,Brush.Parse("#53A7FF")));
   if(dialog.CanResize)buttons.Children.Add(ChromeButton("maximize",T("Maksymalizuj / przywróć","Maximize / restore"),()=>dialog.WindowState=dialog.WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized,40,Brush.Parse("#45CD87")));
   buttons.Children.Add(ChromeButton("close",T("Zamknij","Close"),dialog.Close,40,Brush.Parse("#F36678")));Grid.SetColumn(buttons,1);bar.Children.Add(buttons);shell.Children.Add(bar);
-  bar.AddHandler(PointerPressedEvent,(_,e)=>{for(var v=e.Source as Visual;v!=null&&v!=bar;v=v.GetVisualParent())if(v is Button)return;if(!e.GetCurrentPoint(bar).Properties.IsLeftButtonPressed)return;if(e.ClickCount==2&&dialog.CanResize)dialog.WindowState=dialog.WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;else dialog.BeginMoveDrag(e);e.Handled=true;},RoutingStrategies.Tunnel,true);
+  AttachMoveDrag(dialog,bar,dialog.CanResize);
   var body=new Border{Background=Surface,Child=content};Grid.SetRow(body,1);shell.Children.Add(body);
   var frame=new Border{CornerRadius=new CornerRadius(10),ClipToBounds=true,BorderThickness=new Thickness(1),BorderBrush=Line,Child=shell};dialog.Content=frame;
   void Insets(){frame.Margin=dialog.WindowState==WindowState.Maximized?dialog.OffScreenMargin:new Thickness(0);frame.CornerRadius=new CornerRadius(dialog.WindowState==WindowState.Maximized?0:10);}

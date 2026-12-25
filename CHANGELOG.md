@@ -1,5 +1,10 @@
 # Historia zmian
 
+## Niepublikowane
+
+- Etap T — obsługa dotyku i rysika: przesuwanie okna i dialogów palcem/rysikiem, tap i drag kart, większe cele dotykowe, long-press menu kontekstowe (z akcjami Kopiuj/Przenieś do drugiego panelu w Split), dotykowy splitter, paski przewijania reagujące na przewijanie dotykiem. Myszy bez zmian.
+- Zakres 1.0: wyłącznie Windows x64. Linux (buildy, testy, poprawki, pakiety) odłożony na przyszłość.
+
 ## 0.5.0-beta.1 — 2026-12-05 (Beta, Windows x64)
 
 - Nowa ikona aplikacji z zestawu `Icons`: ikona okna i pliku EXE, logo w belce oraz na pulpicie Start, a także odświeżone zrzuty ekranu w dokumentacji. Bez zmian w działaniu aplikacji.

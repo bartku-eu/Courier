@@ -20,11 +20,20 @@ public sealed class TransientScrollBars
         owner.PointerMoved+=(_,e)=>{pointer=e.GetPosition(owner);Update();};
         owner.PointerExited+=(_,_)=>{pointer=null;Update();};
         owner.AddHandler(InputElement.PointerWheelChangedEvent,(_,e)=>{
-            var viewer=(e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<ScrollViewer>().FirstOrDefault();
-            if(viewer!=null)foreach(var bar in viewer.GetVisualDescendants().OfType<ScrollBar>())scrolling[bar]=DateTime.UtcNow.AddMilliseconds(950);
-            Update();
+            TouchScroll(e.Source as Visual);
+        },RoutingStrategies.Tunnel,true);
+        // Touch scrolling does not raise wheel events; keep the transient bars visible while a viewer scrolls.
+        owner.AddHandler(ScrollViewer.ScrollChangedEvent,(_,e)=>{
+            TouchScroll(e.Source as Visual);
         },RoutingStrategies.Tunnel,true);
         timer.Tick+=(_,_)=>Update();owner.Opened+=(_,_)=>timer.Start();owner.Closed+=(_,_)=>{timer.Stop();initialized.Clear();scrolling.Clear();};
+    }
+    void TouchScroll(Visual? source)
+    {
+        var viewer=(source)?.GetSelfAndVisualAncestors().OfType<ScrollViewer>().FirstOrDefault() ?? source as ScrollViewer;
+        if(viewer==null)return;
+        foreach(var bar in viewer.GetVisualDescendants().OfType<ScrollBar>())scrolling[bar]=DateTime.UtcNow.AddMilliseconds(950);
+        Update();
     }
     void Update()
     {

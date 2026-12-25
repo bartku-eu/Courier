@@ -16,14 +16,14 @@ public partial class MainWindow {
  void AttachFileDragDrop(ListBox list,Border frame,PanelState panel){
   Point? origin=null;ListBoxItem? pressed=null;string[] captured=[];
   list.AddHandler(PointerPressedEvent,(_,e)=>{
-   if(!e.GetCurrentPoint(list).Properties.IsLeftButtonPressed)return;
+   if(e.Pointer.Type!=PointerType.Mouse||!e.GetCurrentPoint(list).Properties.IsLeftButtonPressed)return;
    pressed=(e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<ListBoxItem>().FirstOrDefault();
    if(pressed?.Tag is not FileEntry entry||entry.IsLink){origin=null;return;}
    origin=e.GetPosition(list);captured=pressed.IsSelected?panel.Selected.ToArray():[entry.FullPath];
   },RoutingStrategies.Tunnel,true);
   list.PointerReleased+=(_,_)=>{origin=null;pressed=null;};
   list.PointerMoved+=async(_,e)=>{
-   if(draggingFiles||origin is not {} start||pressed==null||!e.GetCurrentPoint(list).Properties.IsLeftButtonPressed)return;
+   if(draggingFiles||origin is not {} start||pressed==null||e.Pointer.Type!=PointerType.Mouse||!e.GetCurrentPoint(list).Properties.IsLeftButtonPressed)return;
    var position=e.GetPosition(list);if(Math.Abs(position.X-start.X)<8&&Math.Abs(position.Y-start.Y)<8)return;
    origin=null;if(operationCancellation!=null||captured.Length==0)return;
    var source=Endpoint(panel);var paths=captured;var token=Guid.NewGuid().ToString("N");draggingFiles=true;dragEndpoint=source;

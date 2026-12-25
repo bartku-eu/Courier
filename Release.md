@@ -259,5 +259,5 @@ Do not mark a stage accepted on the owner's behalf.
 
 - Faza bieżąca: **Beta** (`0.5.0-beta.1`). Windows x64, Release, framework-dependent.
 - Paczka Beta ZIP (`Releases/Courier-0.5.0-beta.1-...zip`) utworzona na wyraźne polecenie właściciela — odstępstwo od reguły „no ZIP przed RC/RTM”.
-- Linux niezweryfikowany; kosz i Credential Manager tylko Windows.
+- Wersja 1.0 wyłącznie Windows x64; Linux (buildy, testy, poprawki, pakiety) odłożony na przyszłość po 1.0. Kosz i Credential Manager: Windows.
 - Ostatni lokalny pakiet: `Releases/Courier-0.5.0-beta.1-win-x64-framework-dependent.zip`.

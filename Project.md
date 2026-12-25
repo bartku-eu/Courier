@@ -40,7 +40,7 @@
 - Pauza/wznowienie, trwałość kolejki po restarcie, auto-retry.
 - Zdalne pliki wirtualne SFTP→Eksplorator.
 - Nadpisanie SFTP bez `posix-rename@openssh.com`.
-- Linux Secret Service/libsecret.
+- Linux (buildy, testy, poprawki, pakiety, Secret Service/libsecret) — odłożony na przyszłość po wersji 1.0.
 
 ### 2.5 Success definition
 Użytkownik może zarządzać plikami lokalnymi i SFTP w wielu kartach/panelach, z bezpiecznymi połączeniami, kolejką transferów i spójnym UI.
@@ -122,8 +122,8 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 ## 10. Platforms and deployment
 
 - Development: Windows x64, Release, framework-dependent.
-- RTM: Windows + Linux (Debian/Fedora) po weryfikacji.
-- Linux: wspólny kod, ale kosz i Credential Manager tylko Windows; build/test niepotwierdzone.
+- **Wersja 1.0 (RTM): wyłącznie Windows x64** (Windows 10/11). Linux nie jest budowany ani testowany w obecnym cyklu; buildy/testy/poprawki i pakiety linuxowe odłożone na przyszłość po 1.0.
+- Kosz i Credential Manager: Windows. Linux nie jest deklarowany jako wspierany w 1.0.
 - Paczki: lokalne foldery `Releases/`, bez ZIP przed RTM (odstępstwo: Beta ZIP na polecenie właściciela).
 
 ## 11. Supplied assets and references
@@ -144,7 +144,7 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 | 3 | Beta | profile, SFTP, host key, reconnect |
 | 4 | RC | transfery SFTP, queue, DnD |
 | 5 | Beta | kolejka FIFO, ergonomia, DnD, ikony |
-| 6 | Beta/RC | hardening, DPI, dostępność, Linux |
+| 6 | Beta/RC | hardening Windows, DPI, dostępność, dotyk (Surface Go 2) |
 
 Etap 5 ukończony (0.5.0-beta.1). Następny: stabilizacja RC/RTM.
 
@@ -162,7 +162,8 @@ Etap 5 ukończony (0.5.0-beta.1). Następny: stabilizacja RC/RTM.
 - Drag-and-drop z Eksploratorem Windows niezweryfikowany ręcznie.
 - SFTP w GUI po prawdziwym logowaniu niepotwierdzone.
 - DPI/dotyk/czytnik ekranu niekompletne.
-- Linux bez builda/testów.
+- Linux: poza zakresem 1.0 — buildy, testy, poprawki i pakiety odłożone na przyszłość.
+- Dotyk/rysik: poprawki Etapu T wymagają ręcznej weryfikacji na Surface Go 2.
 - Brak pauzy/wznawiania i trwałości kolejki.
 - Brak zdalnych plików wirtualnych SFTP.
 - Nadpisanie SFTP wymaga POSIX rename.
@@ -172,6 +173,7 @@ Etap 5 ukończony (0.5.0-beta.1). Następny: stabilizacja RC/RTM.
 
 - Odchylenia Design (patrz 5.6) są wymuszone przez właściciela i udokumentowane.
 - Brak sidebara (górne karty) — decyzja właściciela.
+- Wersja 1.0 wyłącznie Windows x64; Linux odłożony na przyszłość (decyzja 2026-12-24).
 - Marginesy 15 px — decyzja właściciela.
 - Ikona aplikacji odświeżona z zestawu `Icons` (2026-12-04).
 - Paczka Beta ZIP utworzona na wyraźne polecenie właściciela (odstępstwo od standardu no-ZIP).

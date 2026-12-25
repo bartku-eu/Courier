@@ -1,4 +1,13 @@
-# Courier — stan projektu 2026-12-05
+# Courier — stan projektu 2026-12-25
+
+## Etap T · obsługa dotyku i rysika (Surface Go 2) — do weryfikacji na urządzeniu
+
+- Własny gest przesuwania okna i dialogów dla touch/pen (mysz bez zmian).
+- Karty: tap i przeciąganie dotykiem; większe cele dotykowe (karty 36 px, przyciski 40 px, wiersze listy 40 px).
+- Long-press otwiera menu kontekstowe na liście plików; w Split menu zawiera „Kopiuj/Przenieś do drugiego panelu”.
+- Splitter: obszar trafienia 32 px i obsługa touch/pen.
+- Paski przewijania reagują na przewijanie dotykiem.
+- Test: build Release, 64/64 testy, zrzuty headless; **weryfikacja palcem i rysikiem na Surface Go 2 wymagana ręcznie**.
 
 ## Beta · 0.5.0-beta.1 — 2026-12-05
 
@@ -39,4 +48,4 @@ Etap 4 został zaakceptowany. Wdrożono rzeczywistą kolejkę transferów i prze
 
 Lokalny Windows framework-dependent: artifacts/local-stage5/Courier.Desktop.exe. Wersja i commit są widoczne w O aplikacji. Zmiany zapisane lokalnie; wcześniejsza blokada publikacji GitHub nie jest obchodzona. Bez ZIP-ów, publish i releases.
 
-Następny etap po akceptacji: stabilizacja RC/RTM, macierz Windows/Linux, audyt i końcowa dokumentacja. Wydania i paczki dopiero zgodnie z odrębną decyzją użytkownika.
+Następny etap: stabilizacja RC na Windows, macierz Windows (DPI, motywy, dotyk na Surface Go 2), audyt i końcowa dokumentacja. Wersja 1.0 wyłącznie Windows x64; Linux odłożony na przyszłość.
