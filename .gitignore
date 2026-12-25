@@ -5,3 +5,4 @@ artifacts/
 Releases/
 *.user
 desktop.ini
+build-state.lock

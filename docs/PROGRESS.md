@@ -1,5 +1,12 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-25 · standard Release: Build ID i Windows 11 / Surface Go 2
+
+- Nowy `Release.md` (standard): Build ID `YYMMDDNNN` przydzielany przed każdą kompilacją przez `tools/allocate_build_id.py`, stan w `build-state.json` (wersjonowany), brak wersji 0.x — wyświetlanie `Beta · Build <ID>`; pierwszy RTM `1.0.0`.
+- Platforma: Windows 11 x64, desktop + Surface Go 2 przy 150%; Linux odłożony na po RTM.
+- Usunięto starą paczkę z `Releases/`; zwykłe buildy tylko w `bin/` i `obj/`.
+- Testy: 67/67; zrzuty headless odświeżone.
+
 ## Etap B · ergonomia transferów — zaimplementowane
 
 - Ponów pojedynczy/nieudane, „Zastosuj do wszystkich” w konfliktach, pomijanie identycznych (rozmiar + mtime), eksport CSV, kopiowanie ścieżki, Pokaż w Eksploratorze (lokalne).

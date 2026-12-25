@@ -2,7 +2,7 @@
 
 ![Courier](assets/images/courier.png)
 
-Wielokartowy menedżer plików lokalnych i SFTP. Obecna wersja lokalna: **0.5.0-beta.1**, etap 5 (Beta). C#/.NET 10, Avalonia 11.3.22, Windows x64.
+Wielokartowy menedżer plików lokalnych i SFTP. Faza **Beta**; każda kompilacja otrzymuje **Build ID** `YYMMDDNNN` (np. `261225002`). Pierwszy RTM: `1.0.0`. C#/.NET 10, Avalonia 11.3.22, Windows 11 x64 (desktop + Surface Go 2 150%). Linux odłożony na po RTM.
 
 ## Zrzuty ekranu
 
@@ -21,9 +21,11 @@ Pozostałe: [zapisane lokalizacje](docs/screenshots/04-locations-dark.png), [ust
 Wymagany .NET 10 SDK do budowania.
 
 - `dotnet restore`
-- `dotnet build -c Release`
+- `dotnet build -c Release` — projekt automatycznie wywołuje `tools/allocate_build_id.py` i zapisuje nowy Build ID w `build-state.json`
 - `dotnet test -c Release`
 - `dotnet run --project src/Courier.Desktop`
+
+Ręczna alokacja (opcjonalna): `python3 tools/allocate_build_id.py --phase Beta` (na Windows `python`). Build ID jest w tytule okna i w O aplikacji (`Beta · Build <ID>`). `build-state.json` jest wersjonowany w Git.
 
 W aplikacji wybierz folder, dysk lub wpisz ścieżkę. Każdy panel ma niezależną historię, filtr, sortowanie, ukryte pliki i zaznaczenie.
 
@@ -41,11 +43,12 @@ Usunięcie i przeniesienie wymagają potwierdzenia. Kosz jest dostępny na Windo
 
 Trwałe lokalizacje, ulubione, historia folderów i preferencje są dostępne. Profile lokalne i SFTP można dodawać, edytować, duplikować i usuwać z listy lokalizacji. Profile SFTP obsługują rzeczywiste połączenia. Pierwszy klucz hosta wymaga porównania fingerprintu i potwierdzenia; zmiana klucza blokuje połączenie. Hasła i passphrase nigdy nie trafiają do JSON; opcjonalne zapamiętanie korzysta z Windows Credential Manager. Transfery trafiają do jednej kolejki FIFO wspólnej dla kart. Jeden element jest wykonywany, kolejne oczekują; można dodawać nowe i anulować pojedyncze lub wszystkie. Panel pokazuje rzeczywiste bajty, średnią prędkość, fazę, źródło/cel i błędy. Zakończone elementy partii pozostają na miejscu po anulowaniu; nie ma obietnicy wznowienia ani wycofania całej partii. Przeniesienie w obrębie dysku używa systemowej zmiany ścieżki. Między dyskami: kopia tymczasowa, zatwierdzenie celu, weryfikacja metadanych źródła, kosz źródła; błąd końcowej fazy pozostawia kopię i źródło oraz zgłasza błąd. Nie jest to transakcja obejmująca zewnętrzne zmiany plików.
 
-Rozwijamy wyłącznie build Windows x64. Paczki Beta są przygotowywane lokalnie na wyraźne polecenie użytkownika; nie tworzymy instalatora, podpisu ani GitHub Release. CI wyłącznie kompiluje i testuje.
+Rozwijamy wyłącznie Windows 11 x64 (desktop + Surface Go 2 przy 150% skalowaniu). Linux odłożony na po RTM. Paczki milestonowe przygotowujemy dopiero po jawnej akceptacji właściciela; w tym cyklu bez instalatora, podpisu i GitHub Release. CI wyłącznie kompiluje i testuje.
 
-## Paczka Beta (Windows x64)
+## Buildy i paczki
 
-Lokalna paczka do testów produkcyjnych: `Releases/Courier-0.5.0-beta.1-win-x64-framework-dependent.zip` (framework-dependent, bez instalatora). Wymaga .NET 10 Runtime x64. Instrukcja i znane ograniczenia znajdują się w `PRZECZYTAJ-BETA.txt` wewnątrz archiwum.
+- Zwykłe buildy trafiają wyłącznie do standardowych `bin/` i `obj/`; nie kopiujemy ich do `Releases/` i nie tworzymy ZIP-ów.
+- Paczkę milestonową (folder `Releases/Courier-Beta-<BuildID>/`) przygotowujemy dopiero po jawnej akceptacji właściciela, zgodnie z `Release.md`. Folder `Releases/` nie jest utrzymywany dla zwykłych buildów.
 
 Szczegółowy raport: [docs/PROGRESS.md](docs/PROGRESS.md).
 

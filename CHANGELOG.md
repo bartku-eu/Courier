@@ -2,6 +2,7 @@
 
 ## Niepublikowane
 
+- Nowy standard `Release.md`: numeryczny Build ID `YYMMDDNNN` dla każdej kompilacji, `build-state.json` i `tools/allocate_build_id.py`; usunięto wersjonowanie 0.x i starą paczkę z `Releases/`. Build ID widoczny w tytule i O aplikacji (`Beta · Build ...`). Platforma główna: Windows 11 desktop + Surface Go 2 150%; Linux odłożony po RTM.
 - Etap T — obsługa dotyku i rysika: przesuwanie okna i dialogów palcem/rysikiem, tap i drag kart, większe cele dotykowe, long-press menu kontekstowe (z akcjami Kopiuj/Przenieś do drugiego panelu w Split), dotykowy splitter, paski przewijania reagujące na przewijanie dotykiem. Myszy bez zmian.
 - Zakres 1.0: wyłącznie Windows x64. Linux (buildy, testy, poprawki, pakiety) odłożony na przyszłość.
 - Dopracowanie panelu transferów: wektorowa ikona rozwijania wyrównana z tekstem, subtelne bezramkowe przyciski akcji i równe odstępy górny/dolny.

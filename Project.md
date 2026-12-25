@@ -11,7 +11,7 @@
 - **Problem being solved:** Brak lekkiego, wielokartowego menedżera plików z SFTP i własnym, spójnym UI w stylu Windows 11.
 - **Target users:** Użytkownicy Windows potrzebujący pracy z plikami lokalnymi i serwerami SFTP.
 - **Owner's intended use:** Narzędzie osobiste/do testów produkcyjnych; rozwój etapowy z akceptacją właściciela.
-- **Starting version:** 0.1.0-pre-alpha.1 (historycznie 0.1.0-preview.1)
+- **Starting version:** Build ID `YYMMDDNNN` (faza Beta). Pierwszy RTM: `1.0.0`; brak wersji 0.x dla faz przed RTM.
 - **Branding/logo supplied:** `courier.ico`, `courier.png` (zestaw w `Icons/`), makieta Courier i styl Termsy.
 - **Reference applications/products:** Termsy (wspólny język wizualny), makieta Courier.
 
@@ -108,7 +108,7 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 
 ## 8. About and creator information
 
-- About: logo, „Courier 0.5.0-beta.1”, etap 5 Beta, build (`InformationalVersion`), OS, ścieżka danych.
+- About: logo, „Courier”, faza i Build ID (`Beta · Build YYMMDDNNN`), OS, ścieżka danych.
 - Brak linków social/support (placeholdery do dodania).
 
 ## 9. Technology and architecture
@@ -122,9 +122,10 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 ## 10. Platforms and deployment
 
 - Development: Windows x64, Release, framework-dependent.
-- **Wersja 1.0 (RTM): wyłącznie Windows x64** (Windows 10/11). Linux nie jest budowany ani testowany w obecnym cyklu; buildy/testy/poprawki i pakiety linuxowe odłożone na przyszłość po 1.0.
-- Kosz i Credential Manager: Windows. Linux nie jest deklarowany jako wspierany w 1.0.
-- Paczki: lokalne foldery `Releases/`, bez ZIP przed RTM (odstępstwo: Beta ZIP na polecenie właściciela).
+- **Platforma główna: Windows 11 x64** — desktop oraz tablet **Surface Go 2 przy skalowaniu 150%**. Dotyk i rysik są pierwszej klasy wymaganiem.
+- Linux: całkowicie odłożony na dalszy plan (możliwy jako aktualizacja po RTM). Brak buildów, testów i paczek Linux w cyklu 1.0.
+- Kosz i Credential Manager: Windows.
+- Buildy zwykłe: wyłącznie standardowe `bin/` i `obj/` (opcjonalnie lokalne `artifacts/` do testów); bez kopiowania każdego buildu do `Releases/` i bez ZIP. Paczki milestonowe dopiero po jawnej akceptacji właściciela, nazewnictwo wg `Release.md`.
 
 ## 11. Supplied assets and references
 
@@ -144,14 +145,14 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 | 3 | Beta | profile, SFTP, host key, reconnect |
 | 4 | RC | transfery SFTP, queue, DnD |
 | 5 | Beta | kolejka FIFO, ergonomia, DnD, ikony |
-| 6 | Beta/RC | hardening Windows, DPI, dostępność, dotyk (Surface Go 2) |
+| 6 | Beta/RC | hardening Windows 11, DPI 150% (Surface Go 2), dotyk, dostępność |
 
-Etap 5 ukończony (0.5.0-beta.1). Następny: stabilizacja RC/RTM.
+Etap 5 ukończony w fazie Beta (Build ID nadawany przy każdej kompilacji). Następny: stabilizacja RC/RTM na Windows 11.
 
 ## 13. Acceptance criteria
 
-- Build Release bez błędów/ostrzeżeń.
-- Testy jednostkowe (64) przechodzą.
+- Build Release bez błędów/ostrzeżeń, z Build ID z `build-state.json`.
+- Testy jednostkowe (67) przechodzą.
 - Harness SFTP (29 kontroli) przechodzi.
 - Zrzuty headless z nową ikoną.
 - Brak sekretów w Git.
@@ -162,7 +163,7 @@ Etap 5 ukończony (0.5.0-beta.1). Następny: stabilizacja RC/RTM.
 - Drag-and-drop z Eksploratorem Windows niezweryfikowany ręcznie.
 - SFTP w GUI po prawdziwym logowaniu niepotwierdzone.
 - DPI/dotyk/czytnik ekranu niekompletne.
-- Linux: poza zakresem 1.0 — buildy, testy, poprawki i pakiety odłożone na przyszłość.
+- Linux: całkowicie poza zakresem 1.0 — buildy, testy, poprawki i pakiety możliwe dopiero jako aktualizacja po RTM.
 - Dotyk/rysik: poprawki Etapu T wymagają ręcznej weryfikacji na Surface Go 2.
 - Brak pauzy/wznawiania i trwałości kolejki.
 - Brak zdalnych plików wirtualnych SFTP.
@@ -173,9 +174,11 @@ Etap 5 ukończony (0.5.0-beta.1). Następny: stabilizacja RC/RTM.
 
 - Odchylenia Design (patrz 5.6) są wymuszone przez właściciela i udokumentowane.
 - Brak sidebara (górne karty) — decyzja właściciela.
-- Wersja 1.0 wyłącznie Windows x64; Linux odłożony na przyszłość (decyzja 2026-12-24).
+- Windows 11 x64 (desktop + Surface Go 2 150%) jest głównym celem; Linux odłożony na po RTM (decyzja 2026-12-25).
+- Numeracja: Build ID `YYMMDDNNN` dla każdej kompilacji, faza Beta; pierwszy RTM 1.0.0; brak `0.x` (decyzja 2026-12-25).
+- Zwykłe buildy w `bin/`/`obj/`; brak folderu `Releases/` dla zwykłych buildów i brak paczek bez akceptacji.
 - Marginesy 15 px — decyzja właściciela.
 - Ikona aplikacji odświeżona z zestawu `Icons` (2026-12-04).
-- Paczka Beta ZIP utworzona na wyraźne polecenie właściciela (odstępstwo od standardu no-ZIP).
+- Stara paczka `Releases/Courier-0.5.0-beta.1-...zip` usunięta; nowe paczki milestonowe dopiero po akceptacji, z nazwą `Courier-Beta-<BuildID>`.
 - AGENTS.md Courier: zapytanie o GitHub po każdym etapie; brak artefaktów/sekretów w Git.
 - Approval required before: push, tag, release, package, real server use, destructive ops outside fixture.

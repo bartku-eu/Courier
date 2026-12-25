@@ -1,6 +1,6 @@
 # Zrzuty ekranu
 
-Obrazy w katalogu `docs/screenshots` zostały wyrenderowane poza ekranem przez **Avalonia Headless** (Skia, skala 100%) dla wersji `0.5.0-beta.1`. W oknach znajdują się wyłącznie dane syntetyczne — żadne pliki ani profile użytkownika nie są używane.
+Obrazy w katalogu `docs/screenshots` zostały wyrenderowane poza ekranem przez **Avalonia Headless** (Skia, skala 100%) w fazie Beta (Build ID `YYMMDDNNN`). W oknach znajdują się wyłącznie dane syntetyczne — żadne pliki ani profile użytkownika nie są używane.
 
 ## Galeria
 
