@@ -5,6 +5,9 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Courier.Core;
 using Avalonia.Platform.Storage;
+using Avalonia.Controls.Templates;
+using Avalonia.Automation;
+using Avalonia.Controls.Presenters;
 using System.Text;
 namespace Courier;
 public partial class MainWindow {
@@ -68,19 +71,42 @@ public partial class MainWindow {
   TransferState.Failed=>T("Błąd","Failed"),
   _=>s.Phase switch{TransferPhase.Preparing=>T("Sprawdzanie plików…","Checking files…"),TransferPhase.Committing=>T("Zatwierdzanie…","Committing…"),TransferPhase.RemovingSource=>T("Usuwanie źródła…","Removing source…"),_=>T("Kopiowanie…","Copying…")}
  };
+ Button SubtleButton(Control content,Action action,bool accent=false){
+  var button=new Button{Content=content,Padding=new Thickness(8,3),MinHeight=28,Background=Brushes.Transparent,BorderThickness=new Thickness(0),CornerRadius=new CornerRadius(6),VerticalAlignment=VerticalAlignment.Center,Foreground=accent?Accent:Muted};
+  button.Template=new FuncControlTemplate<Button>((owner,_)=>{
+   var presenter=new ContentPresenter{Content=owner.Content,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
+   var surface=new Border{CornerRadius=new CornerRadius(6),Background=Brushes.Transparent,Padding=owner.Padding,Child=presenter};
+   void Update(){
+    var enabled=owner.IsEnabled;
+    surface.Opacity=enabled?1:.38;
+    surface.Background=!enabled?Brushes.Transparent:owner.IsPressed?Brush.Parse(dark?"#24FFFFFF":"#18000000"):owner.IsPointerOver?Brush.Parse(dark?"#12FFFFFF":"#10000000"):Brushes.Transparent;
+   }
+   owner.PropertyChanged+=(_,e)=>{if(e.Property==IsPointerOverProperty||e.Property==IsEnabledProperty||e.Property?.Name=="IsPressed")Update();};Update();return surface;
+  });
+  button.Click+=(_,_)=>action();return button;
+ }
+ Button SubtleBtn(string label,Action action,bool accent=false){
+  var text=new TextBlock{Text=label,FontSize=12,VerticalAlignment=VerticalAlignment.Center,Foreground=accent?Accent:Muted};
+  var button=SubtleButton(text,action,accent);AutomationProperties.SetName(button,label);return button;
+ }
  void MountTransferHost(){transferHost=new ContentControl();Grid.SetRow(transferHost,2);layout.Children.Add(transferHost);terminalSignature="";UpdateTransfers();}
  void BuildTransferHost(IReadOnlyList<TransferSnapshot> snapshots){
-  transferRows.Clear();var outer=new StackPanel{Spacing=4};
+  transferRows.Clear();var outer=new StackPanel{Spacing=0};
   if(operationCancellation!=null)outer.Children.Add(OperationPanel());
   if(snapshots.Count>0){
-   var header=new Grid{ColumnDefinitions=new ColumnDefinitions("*,Auto,Auto,Auto,Auto"),Margin=new Thickness(20,2)};
-   header.Children.Add(Btn((transferExpanded?"⌄ ":"⌃ ")+T("Transfery","Transfers")+$" ({snapshots.Count(s=>s.State is TransferState.Queued or TransferState.Running or TransferState.AwaitingConflict)} / {snapshots.Count})",()=>{transferExpanded=!transferExpanded;terminalSignature="";UpdateTransfers();}));
-   var cancel=Btn(T("Anuluj wszystkie","Cancel all"),transfers.CancelAll);cancel.IsEnabled=transfers.IsBusy;Grid.SetColumn(cancel,1);header.Children.Add(cancel);
-   var retryAll=Btn(T("Ponów nieudane","Retry failed"),()=>transfers.RetryFailed());retryAll.IsEnabled=snapshots.Any(s=>s.State==TransferState.Failed);Grid.SetColumn(retryAll,2);header.Children.Add(retryAll);
-   var export=Btn(T("Eksportuj CSV","Export CSV"),()=>_=ExportTransfersAsync());Grid.SetColumn(export,3);header.Children.Add(export);
-   var clear=Btn(T("Wyczyść zakończone","Clear finished"),transfers.ClearFinished);Grid.SetColumn(clear,4);header.Children.Add(clear);outer.Children.Add(header);
+   var header=new Grid{ColumnDefinitions=new ColumnDefinitions("*,Auto"),Margin=new Thickness(20,8,20,8)};
+   var toggleContent=new StackPanel{Orientation=Orientation.Horizontal,Spacing=5,VerticalAlignment=VerticalAlignment.Center};
+   var chevron=Glyph("chevron",13,Muted);chevron.RenderTransform=new Avalonia.Media.RotateTransform(transferExpanded?0:180);chevron.RenderTransformOrigin=new RelativePoint(0.5,0.5,RelativeUnit.Relative);toggleContent.Children.Add(chevron);
+   toggleContent.Children.Add(Text(T("Transfery","Transfers")+$" ({snapshots.Count(s=>s.State is TransferState.Queued or TransferState.Running or TransferState.AwaitingConflict)} / {snapshots.Count})",12));
+   header.Children.Add(SubtleButton(toggleContent,()=>{transferExpanded=!transferExpanded;terminalSignature="";UpdateTransfers();}));
+   var headerActions=new StackPanel{Orientation=Orientation.Horizontal,Spacing=2,VerticalAlignment=VerticalAlignment.Center};
+   var cancel=SubtleBtn(T("Anuluj wszystkie","Cancel all"),transfers.CancelAll);cancel.IsEnabled=transfers.IsBusy;headerActions.Children.Add(cancel);
+   var retryAll=SubtleBtn(T("Ponów nieudane","Retry failed"),()=>transfers.RetryFailed());retryAll.IsEnabled=snapshots.Any(s=>s.State==TransferState.Failed);headerActions.Children.Add(retryAll);
+   headerActions.Children.Add(SubtleBtn(T("Eksportuj CSV","Export CSV"),()=>_=ExportTransfersAsync()));
+   headerActions.Children.Add(SubtleBtn(T("Wyczyść zakończone","Clear finished"),transfers.ClearFinished));
+   Grid.SetColumn(headerActions,1);header.Children.Add(headerActions);outer.Children.Add(header);
    if(transferExpanded){
-    var rows=new StackPanel{Spacing=6,Margin=new Thickness(20,2,20,8)};
+    var rows=new StackPanel{Spacing=6,Margin=new Thickness(20,0,20,8)};
     // Keep the visual tree bounded even for thousands of queued items.
     var visible=snapshots.Where(s=>s.State is TransferState.Running or TransferState.AwaitingConflict)
      .Concat(snapshots.Where(s=>s.State==TransferState.Queued).Take(30))
@@ -95,8 +121,8 @@ public partial class MainWindow {
      var stack=new StackPanel{Spacing=2};foreach(var c in new Control[]{name,route,status,progress,detail})stack.Children.Add(c);
      content.Children.Add(stack);
      var actions=new StackPanel{Orientation=Orientation.Horizontal,Spacing=6,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(10,0,0,0)};
-     var retryItem=Btn(T("Ponów","Retry"),()=>transfers.Retry(s.Id));retryItem.IsVisible=false;actions.Children.Add(retryItem);
-     var cancelItem=Btn(T("Anuluj","Cancel"),()=>transfers.Cancel(s.Id));actions.Children.Add(cancelItem);
+     var retryItem=SubtleBtn(T("Ponów","Retry"),()=>transfers.Retry(s.Id),true);retryItem.IsVisible=false;actions.Children.Add(retryItem);
+     var cancelItem=SubtleBtn(T("Anuluj","Cancel"),()=>transfers.Cancel(s.Id));actions.Children.Add(cancelItem);
      Grid.SetColumn(actions,1);content.Children.Add(actions);
      rows.Children.Add(Card(content,new Thickness(12,8)));transferRows[s.Id]=(status,progress,detail,retryItem,cancelItem);
     }

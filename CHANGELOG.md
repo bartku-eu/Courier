@@ -4,6 +4,7 @@
 
 - Etap T — obsługa dotyku i rysika: przesuwanie okna i dialogów palcem/rysikiem, tap i drag kart, większe cele dotykowe, long-press menu kontekstowe (z akcjami Kopiuj/Przenieś do drugiego panelu w Split), dotykowy splitter, paski przewijania reagujące na przewijanie dotykiem. Myszy bez zmian.
 - Zakres 1.0: wyłącznie Windows x64. Linux (buildy, testy, poprawki, pakiety) odłożony na przyszłość.
+- Dopracowanie panelu transferów: wektorowa ikona rozwijania wyrównana z tekstem, subtelne bezramkowe przyciski akcji i równe odstępy górny/dolny.
 - Etap B: ponawianie nieudanych transferów (pojedynczo i wszystkie), „Zastosuj do wszystkich w tej partii” dla konfliktów, automatyczne pomijanie identycznych plików (rozmiar + mtime), eksport historii transferów do CSV, kopiowanie ścieżki i „Pokaż w Eksploratorze” dla plików lokalnych.
 
 ## 0.5.0-beta.1 — 2026-12-05 (Beta, Windows x64)

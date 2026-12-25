@@ -44,7 +44,7 @@ public partial class MainWindow
             var points=Enumerable.Range(0,32).Select(i=>{var a=(i*11.25-5.625)*Math.PI/180;var r=i%4 is 1 or 2?10:8;return (12+r*Math.Cos(a)).ToString(System.Globalization.CultureInfo.InvariantCulture)+","+(12+r*Math.Sin(a)).ToString(System.Globalization.CultureInfo.InvariantCulture);});
             data="M"+string.Join(" L",points)+" Z M15.5,12 A3.5,3.5 0 1 1 8.5,12 A3.5,3.5 0 1 1 15.5,12";
         }
-        return new Viewbox { Width=size,Height=size,Child=new Canvas { Width=24,Height=24,Children={new Avalonia.Controls.Shapes.Path { Data=Geometry.Parse(data),Stroke=ink??Ink,StrokeThickness=1.6,StrokeLineCap=PenLineCap.Round,StrokeJoin=PenLineJoin.Round }} } };
+        return new Viewbox { Width=size,Height=size,VerticalAlignment=VerticalAlignment.Center,Child=new Canvas { Width=24,Height=24,Children={new Avalonia.Controls.Shapes.Path { Data=Geometry.Parse(data),Stroke=ink??Ink,StrokeThickness=1.6,StrokeLineCap=PenLineCap.Round,StrokeJoin=PenLineJoin.Round }} } };
     }
     Button ChromeButton(string icon,string label,Action action,double width=40,IBrush? ink=null)
     {
