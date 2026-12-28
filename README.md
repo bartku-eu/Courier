@@ -1,65 +1,80 @@
-# Courier
+<p align="center">
+  <img src="assets/images/courier.png" width="128" alt="Courier" />
+</p>
 
-![Courier](assets/images/courier.png)
+<h1 align="center">Courier</h1>
 
-Wielokartowy menedżer plików lokalnych i SFTP. Faza **Beta**; każda kompilacja otrzymuje **Build ID** `YYMMDDNNN` (np. `261225002`). Pierwszy RTM: `1.0.0`. C#/.NET 10, Avalonia 11.3.22, Windows 11 x64 (desktop + Surface Go 2 150%). Linux odłożony na po RTM.
+<p align="center">
+  <strong>PL:</strong> Wielokartowy menedżer plików lokalnych i SFTP dla Windows — dwa panele, kolejka transferów, zapisane lokalizacje i bezpieczne połączenia.<br />
+  <strong>EN:</strong> A multi-tab local and SFTP file manager for Windows — dual panes, transfer queue, saved locations and secure connections.
+</p>
 
-## Zrzuty ekranu
+<p align="center">
+  Status: <strong>Beta</strong> · Build <strong>261225003</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150%); first RTM: <strong>1.0.0</strong>
+</p>
 
-| Start (ciemny) | Eksplorator |
+## Zrzuty ekranu / Screenshots
+
+| Start — ciemny / dark | Eksplorator / Explorer |
 | --- | --- |
 | ![Start](docs/screenshots/01-start-dark.png) | ![Eksplorator](docs/screenshots/02-explorer-dark.png) |
 
-| Split | Kolejka transferów |
+| Podzielony widok / Split | Kolejka transferów / Transfer queue |
 | --- | --- |
 | ![Split](docs/screenshots/03-split-dark.png) | ![Kolejka](docs/screenshots/06-transfer-queue-dark.png) |
 
-Pozostałe: [zapisane lokalizacje](docs/screenshots/04-locations-dark.png), [ustawienia](docs/screenshots/05-settings-dark.png), [nowa lokalizacja SFTP](docs/screenshots/07-new-location-sftp-dark.png), [motyw jasny](docs/screenshots/08-start-light.png). Sposób generowania i ograniczenia renderowania: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+Pozostałe / more: [zapisane lokalizacje / locations](docs/screenshots/04-locations-dark.png) · [ustawienia / settings](docs/screenshots/05-settings-dark.png) · [nowa lokalizacja SFTP / new SFTP location](docs/screenshots/07-new-location-sftp-dark.png) · [motyw jasny / light theme](docs/screenshots/08-start-light.png). Sposób generowania i ograniczenia renderowania: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
-## Uruchomienie lokalne
+## Funkcje / Features
 
-Wymagany .NET 10 SDK do budowania.
+### Polski
 
-- `dotnet restore`
-- `dotnet build -c Release` — projekt automatycznie wywołuje `tools/allocate_build_id.py` i zapisuje nowy Build ID w `build-state.json`
-- `dotnet test -c Release`
-- `dotnet run --project src/Courier.Desktop`
+- **Dwa niezależne panele:** każdy ma własną historię, filtr, sortowanie, ukryte pliki i zaznaczenie; obsługa lokalnych dysków i folderów oraz SFTP.
+- **Operacje plikowe:** tworzenie folderów, kopiowanie plików i folderów, przenoszenie, zmiana nazwy, usuwanie do Kosza Windows; rozwiązywanie konfliktów (pytaj, pomiń, nowa nazwa, nadpisz plik).
+- **Karty i skróty:** `Ctrl+T` / `Ctrl+W` / `Ctrl+Tab`, wewnętrzny schowek `Ctrl+C/X/V`, `F2` zmiana nazwy, `Delete` do kosza, `F5` odświeżenie.
+- **Przeciąganie:** przenoszenie zaznaczonych plików do drugiego panelu (kopia do folderu z paska ścieżki, także SFTP↔lokalny i SFTP↔SFTP); lokalne pliki korzystają z natywnego przeciągania Windows do/z Eksploratora.
+- **SFTP:** zapisane profile, połączenia z hasłem lub kluczem, weryfikacja klucza hosta przy pierwszym połączeniu (zmiana klucza blokuje połączenie), osobna sesja dla każdego panelu, rozłączanie i ponowne łączenie.
+- **Kolejka transferów:** wspólna kolejka FIFO z rzeczywistymi bajtami, średnią prędkością, fazą, źródłem/celem i błędami; możliwość anulowania pojedynczych zadań lub całej kolejki.
+- **Dane i bezpieczeństwo:** hasła i passphrase nigdy nie trafiają do JSON; opcjonalne zapamiętanie korzysta z Windows Credential Manager; konfiguracja w `%APPDATA%/Courier/state.json` z zapisem atomowym i kopią `.bak`.
 
-Ręczna alokacja (opcjonalna): `python3 tools/allocate_build_id.py --phase Beta` (na Windows `python`). Build ID jest w tytule okna i w O aplikacji (`Beta · Build <ID>`). `build-state.json` jest wersjonowany w Git.
+### English
 
-W aplikacji wybierz folder, dysk lub wpisz ścieżkę. Każdy panel ma niezależną historię, filtr, sortowanie, ukryte pliki i zaznaczenie.
+- **Two independent panes:** each with its own history, filter, sort order, hidden-file setting and selection; supports local disks/folders and SFTP.
+- **File operations:** create folders, copy files and folders, move, rename, delete to the Windows Recycle Bin; conflict handling (ask, skip, new name, overwrite file).
+- **Tabs and shortcuts:** `Ctrl+T` / `Ctrl+W` / `Ctrl+Tab`, internal clipboard `Ctrl+C/X/V`, `F2` rename, `Delete` to trash, `F5` refresh.
+- **Drag and drop:** drag selected files to the other pane (copies into the folder shown in its path bar, including SFTP↔local and SFTP↔SFTP); local files use native Windows drag and drop to/from Explorer.
+- **SFTP:** saved profiles, password or key authentication, host-key verification on first connection (a changed key blocks the connection), a separate session per pane and reconnect/disconnect.
+- **Transfer queue:** shared FIFO queue with actual bytes, average speed, phase, source/destination and errors; cancel individual items or the whole queue.
+- **Data and security:** passwords and passphrases never go into JSON; optional remembering uses Windows Credential Manager; state lives in `%APPDATA%/Courier/state.json` with atomic writes and a `.bak` copy.
 
-## Obsługiwane operacje
+## Technologia / Tech stack
 
-Listowanie, tworzenie folderów, kopiowanie plików i folderów, przenoszenie, zmiana nazwy, kosz Windows. Konflikty: pytaj, pomiń, nowa nazwa, nadpisz plik. Foldery nie są scalane ani nadpisywane — wybierz pominięcie lub nową nazwę. Dowiązania są widoczne, ale nawigacja i operacje przez dowiązania są blokowane.
+| Obszar / Area | Szczegóły / Details |
+| --- | --- |
+| Język / Language | C# / .NET 10 |
+| UI | Avalonia 11.3.22, Windows 11 x64 |
+| SFTP | SSH.NET, Windows Credential Manager |
+| Build | `YYMMDDNNN` w `build-state.json`; obecnie / current `Beta · Build 261225003`; pierwszy RTM / first RTM `1.0.0` |
 
-Ctrl+C/X/V używa wewnętrznego schowka aplikacji (między panelami i kartami); Ctrl+A w liście zaznacza pliki. F2 zmienia nazwę, Delete przenosi do kosza. Ctrl+T/W/Tab obsługuje karty. F5 odświeża listę.
+## Uruchomienie / Getting started
 
-Przeciągnij zaznaczone pliki do drugiego panelu: zawsze jest to kopia do folderu widocznego w jego pasku ścieżki (także SFTP↔lokalny i SFTP↔SFTP). Panel docelowy zostaje podświetlony. Upuszczenie na wiersz folderu także używa folderu z paska, nie otwiera tego wiersza. Do przenoszenia użyj Wytnij/Wklej lub ikony przeniesienia z potwierdzeniem. Lokalne pliki korzystają z natywnego przeciągania Windows do/z Eksploratora; zdalne najpierw pobierz do lokalnego panelu. Integracja z osobnym oknem Eksploratora wymaga jeszcze ręcznej weryfikacji.
+**PL:** Wymagany .NET 10 SDK. `dotnet restore`, `dotnet build -c Release`, `dotnet test -c Release`, `dotnet run --project src/Courier.Desktop`. Build automatycznie przydziela nowy Build ID. W aplikacji wybierz folder, dysk lub wpisz ścieżkę; pliki można też przeciągać między panelami.
 
-Usunięcie i przeniesienie wymagają potwierdzenia. Kosz jest dostępny na Windows; poza Windows nie ma cichego zastąpienia trwałym usunięciem. System może dodatkowo zapytać o operację kosza (np. na dyskach sieciowych).
+**EN:** Requires the .NET 10 SDK. Run `dotnet restore`, `dotnet build -c Release`, `dotnet test -c Release`, `dotnet run --project src/Courier.Desktop`. The build allocates a new Build ID automatically. In the app choose a folder, drive or type a path; files can also be dragged between panes.
 
-## Stan i ograniczenia
+Ręczna alokacja / manual allocation: `python3 tools/allocate_build_id.py --phase Beta`. Izolowany profil testowy / isolated test profile: `Courier.Desktop.exe --data-dir <folder>`.
 
-Trwałe lokalizacje, ulubione, historia folderów i preferencje są dostępne. Profile lokalne i SFTP można dodawać, edytować, duplikować i usuwać z listy lokalizacji. Profile SFTP obsługują rzeczywiste połączenia. Pierwszy klucz hosta wymaga porównania fingerprintu i potwierdzenia; zmiana klucza blokuje połączenie. Hasła i passphrase nigdy nie trafiają do JSON; opcjonalne zapamiętanie korzysta z Windows Credential Manager. Transfery trafiają do jednej kolejki FIFO wspólnej dla kart. Jeden element jest wykonywany, kolejne oczekują; można dodawać nowe i anulować pojedyncze lub wszystkie. Panel pokazuje rzeczywiste bajty, średnią prędkość, fazę, źródło/cel i błędy. Zakończone elementy partii pozostają na miejscu po anulowaniu; nie ma obietnicy wznowienia ani wycofania całej partii. Przeniesienie w obrębie dysku używa systemowej zmiany ścieżki. Między dyskami: kopia tymczasowa, zatwierdzenie celu, weryfikacja metadanych źródła, kosz źródła; błąd końcowej fazy pozostawia kopię i źródło oraz zgłasza błąd. Nie jest to transakcja obejmująca zewnętrzne zmiany plików.
+## Ograniczenia / Limitations
 
-Rozwijamy wyłącznie Windows 11 x64 (desktop + Surface Go 2 przy 150% skalowaniu). Linux odłożony na po RTM. Paczki milestonowe przygotowujemy dopiero po jawnej akceptacji właściciela; w tym cyklu bez instalatora, podpisu i GitHub Release. CI wyłącznie kompiluje i testuje.
+- **PL:** Rozwijane wyłącznie Windows 11 x64; Linux odłożony do czasu po RTM. Integracja z osobnym oknem Eksploratora wymaga jeszcze ręcznej weryfikacji. SFTP nie ma kosza, pauzy, wznawiania ani automatycznego ponawiania; nadpisywanie pliku zdalnego wymaga rozszerzenia `posix-rename@openssh.com`. Foldery nie są scalane ani nadpisywane. Paczki milestonowe dopiero po akceptacji właściciela; brak instalatora i podpisu.
+- **EN:** Windows 11 x64 only; Linux is deferred until after RTM. Native drag and drop with a separate Explorer window still needs manual verification. SFTP has no trash, pause, resume or automatic retry; overwriting a remote file requires `posix-rename@openssh.com`. Folders are never merged or overwritten. Milestone packages require owner approval; no installer or code signing yet.
 
-## Buildy i paczki
+## Dokumentacja / Documentation
 
-- Zwykłe buildy trafiają wyłącznie do standardowych `bin/` i `obj/`; nie kopiujemy ich do `Releases/` i nie tworzymy ZIP-ów.
-- Paczkę milestonową (folder `Releases/Courier-Beta-<BuildID>/`) przygotowujemy dopiero po jawnej akceptacji właściciela, zgodnie z `Release.md`. Folder `Releases/` nie jest utrzymywany dla zwykłych buildów.
+[Project.md](Project.md) · [Release.md](Release.md) · [Structure.md](Structure.md) · [Github.md](Github.md) · [Design.md](Design.md) · [docs/PROGRESS.md](docs/PROGRESS.md) · [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) · [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) · [docs/TEST_PLAN.md](docs/TEST_PLAN.md)
 
-Szczegółowy raport: [docs/PROGRESS.md](docs/PROGRESS.md).
+## Licencja / License
 
-## Dane użytkownika
+MIT — zobacz [LICENSE](LICENSE). / MIT — see [LICENSE](LICENSE).
 
-Konfiguracja: `%APPDATA%/Courier/state.json` na Windows (ApplicationData/XDG na innych platformach). Zapis atomowy z kopią `.bak`, migracją formatu i ochroną przed nadpisaniem nowszych danych. W razie wykrycia zmian z innej instancji starsze okno wymaga ponownego uruchomienia.
-
-Do izolowanych testów można uruchomić `Courier.Desktop.exe --data-dir D:/PROJECTS/Courier/artifacts/stage3-smoke`. Nie używać tego profilu do danych produkcyjnych.
-
-## SFTP
-
-Otwórz zapisany profil albo wybierz go z ikony folderu/serwera w panelu. Hasło lub passphrase podaje się przy połączeniu; zapis w magazynie Windows jest opcjonalny. Każdy panel ma osobną sesję. Menu lokalizacji panelu zawiera rozłączenie i ponowne połączenie. SFTP nie ma kosza — trwałe usuwanie jest zawsze potwierdzane.
-
-Nadpisywanie pliku SFTP wymaga rozszerzenia `posix-rename@openssh.com`. Przy braku rozszerzenia cel nie jest usuwany. Nie ma pauzy, wznowienia ani automatycznego ponawiania. Kolejka i jej historia są przechowywane tylko w bieżącej sesji. Po zerwaniu SFTP anuluj oczekujące zadania tej sesji, połącz panel ponownie i zleć kopię od początku. Zobacz [raport](docs/PROGRESS.md), [zależności](docs/DEPENDENCIES.md) i [plan testów](docs/TEST_PLAN.md).
+© 2026 Bartosz Kuźduba · [github.com/bartku-eu](https://github.com/bartku-eu)

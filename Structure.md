@@ -372,10 +372,3 @@ If a project needs a materially different layout, explain why, show the
 proposed tree and obtain owner approval before a disruptive migration.
 Do not reorganise an existing working repository destructively without a
 migration plan.
-
-## Courier-specific notes
-
-- Struktura źródeł pozostaje warstwowa (`src/Courier.Core`, `src/Courier.Infrastructure`, `src/Courier.Desktop`); zasoby Avalonia w `src/Courier.Desktop/Assets/`.
-- `build-state.json` w root jest wersjonowany; `build-state.lock` ignorowany.
-- `Releases/` nie jest utrzymywany dla zwykłych buildów. Paczki milestonowe tworzone wyłącznie po akceptacji; zwykłe buildy w `bin/`/`obj/`.
-- `tools/Courier.Screenshots` i `tests/Courier.SftpSmoke` są poza `Courier.slnx`.

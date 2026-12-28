@@ -221,9 +221,3 @@ without a project requirement or owner approval.
 - [ ] No secrets, private data or unintended files are attached.
 - [ ] GitHub Release and downloadable assets were verified after
       publication.
-
-## Courier-specific notes
-
-- Repozytorium `baciany/Courier`, prywatne, branch `main`.
-- Zgodnie z zasadą checkpoint-group: commity lokalne po sensownym zestawie zmian, `build-state.json` w commicie, push do prywatnego remote po weryfikacji.
-- Foldery `bin/`, `obj/`, `artifacts/`, `Releases/`, `build-state.lock` nie trafiają do Git.

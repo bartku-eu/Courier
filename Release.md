@@ -485,11 +485,3 @@ Every completed stage report must include:
 - Git status and checkpoint/acceptance status.
 
 Do not mark a stage accepted on the owner's behalf.
-
-## Courier-specific notes
-
-- Bieżąca faza: **Beta**, Build ID `YYMMDDNNN` (stan w `build-state.json`). Pierwszy RTM: `1.0.0`.
-- Platforma główna: **Windows 11 x64** — desktop oraz tablet **Surface Go 2 przy skalowaniu 150%** (dotyk i rysik). Linux całkowicie odłożony na po RTM.
-- Każda kompilacja `Courier.Desktop` automatycznie przydziela Build ID przez `tools/allocate_build_id.py` (przed `CoreCompile`; `InformationalVersion` = `Beta Build <ID>`, `AssemblyVersion`/`FileVersion` = `1.0.0.0`).
-- Zwykłe buildy zostają w `bin/`/`obj/` (opcjonalnie lokalne `artifacts/`); nie tworzymy paczki `Releases/` ani ZIP-a bez akceptacji właściciela. Folder `Releases/` został usunięty; ewentualna paczka milestonowa: `Releases/Courier-Beta-<BuildID>/`.
-- W aplikacji faza i Build ID są widoczne w tytule okna oraz w Ustawienia → O aplikacji.

@@ -430,7 +430,3 @@ Document every deliberate deviation from this baseline in `Project.md`:
 
 Do not let one-off exceptions create inconsistent styling elsewhere in
 the application.
-
-## Courier-specific exceptions
-
-Zobacz `Project.md` sekcja 5.6. Najważniejsze odchylenia: min okno 600×440, title bar 44, padding 15, radius 12/8, typografia 36/20/14/13/12, brak tokenów semantycznych (brushy zależne od `dark`), brak sidebara (górne karty). Platforma docelowa: Windows 11 x64 (desktop + Surface Go 2 przy 150%).
