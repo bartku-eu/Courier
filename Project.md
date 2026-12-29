@@ -84,7 +84,7 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 
 ### 5.6 Project-specific design exceptions
 - Min okno 600×440 (standard 640×420) — wymuszone przez właściciela.
-- Title bar 44 DIP (standard 40).
+- Title bar 36 DIP (płaski, nieprzezroczysty, bez Acrylic/Mica/Glass); karty w tej samej belce, spłaszczone, z akcentowym podkreśleniem.
 - Padding 15 px (standard 20/16).
 - Radius 12/8 (standard 10/6).
 - Typografia 36/20/14/13/12 (standard 22/16/14/13/12/11).
@@ -174,6 +174,7 @@ Etap 5 ukończony w fazie Beta (Build ID nadawany przy każdej kompilacji). Nast
 
 - Odchylenia Design (patrz 5.6) są wymuszone przez właściciela i udokumentowane.
 - Brak sidebara (górne karty) — decyzja właściciela.
+- Styl 2026-12-29: płaski pasek tytułu i dialogów 36 DIP bez przezroczystości, karty płaskie w górnej belce, konturowe ikony wielokolorowe tam gdzie to sensowne, paleta bez zmian.
 - Windows 11 x64 (desktop + Surface Go 2 150%) jest głównym celem; Linux odłożony na po RTM (decyzja 2026-12-25).
 - Numeracja: Build ID `YYMMDDNNN` dla każdej kompilacji, faza Beta; pierwszy RTM 1.0.0; brak `0.x` (decyzja 2026-12-25).
 - Zwykłe buildy w `bin/`/`obj/`; brak folderu `Releases/` dla zwykłych buildów i brak paczek bez akceptacji.

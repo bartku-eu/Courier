@@ -188,7 +188,6 @@ internal static class Program
 
     static void Capture(Window window, string output, string fileName, bool darkTheme)
     {
-        window.Background = new SolidColorBrush(Color.Parse(darkTheme ? "#0B1220" : "#D9E7F6"));
         Pump();
         var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for " + fileName);
         frame.Save(Path.Combine(output, fileName));

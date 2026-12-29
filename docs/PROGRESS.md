@@ -1,5 +1,12 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-29 · Nowy płaski styl (wzór: Noteix)
+
+- Płaski pasek tytułu i dialogów 36 DIP, całkowicie nieprzezroczysty (usunięto Acrylic/Blur).
+- Karty spłaszczone w górnej belce: zaokrąglone górne rogi, aktywne z tłem strony, akcentowym tekstem/ikoną i podkreśleniem; nieaktywne z delikatnym hover.
+- Konturowe ikony w jednej rodzinie (24×24, stroke 1.6), kolor `IconInk` z akcentem tam, gdzie ma znaczenie.
+- Zrzuty headless odświeżone; testy 67/67.
+
 ## 2026-12-25 · standard Release: Build ID i Windows 11 / Surface Go 2
 
 - Nowy `Release.md` (standard): Build ID `YYMMDDNNN` przydzielany przed każdą kompilacją przez `tools/allocate_build_id.py`, stan w `build-state.json` (wersjonowany), brak wersji 0.x — wyświetlanie `Beta · Build <ID>`; pierwszy RTM `1.0.0`.

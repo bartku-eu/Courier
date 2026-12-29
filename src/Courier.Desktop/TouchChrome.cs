@@ -16,7 +16,7 @@ public partial class MainWindow
     static bool IsInteractiveChromeChild(Visual? source, Control bar)
     {
         for (var node = source; node != null && node != bar; node = node.GetVisualParent())
-            if (node is Button or EdgeTabSurface or TextBox or ComboBox or CheckBox or ToggleSwitch)
+            if (node is Button or FlatTabSurface or TextBox or ComboBox or CheckBox or ToggleSwitch)
                 return true;
         return false;
     }

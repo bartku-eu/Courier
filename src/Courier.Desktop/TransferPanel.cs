@@ -130,7 +130,7 @@ public partial class MainWindow {
     outer.Children.Add(new ScrollViewer{Content=rows,MaxHeight=Math.Max(80,Math.Min(235,Bounds.Height*.3))});
    }
   }
-  transferHost.Content=new Border{Background=Brush.Parse(dark?"#101824":"#F5F9FF"),BorderBrush=Line,BorderThickness=new Thickness(0,snapshots.Count>0?1:0,0,0),Child=outer};
+  transferHost.Content=new Border{Background=PageSurface,BorderBrush=Line,BorderThickness=new Thickness(0,snapshots.Count>0?1:0,0,0),Child=outer};
  }
  async Task ExportTransfersAsync(){
   try{
