@@ -38,7 +38,7 @@ public partial class MainWindow {
     }
     await DragDrop.DoDragDropAsync(e,data,DragDropEffects.Copy);
    }catch(Exception ex){await MessageAsync(ex.Message);}
-   finally{dragPayloads.Remove(token);draggingFiles=false;dragEndpoint=null;SweepSessions();foreach(var (state,border) in panelFrames){border.BorderBrush=vm.Current.Active==(ReferenceEquals(state,vm.Current.Left)?0:1)?Accent:Line;border.Background=Surface;}}
+   finally{dragPayloads.Remove(token);draggingFiles=false;dragEndpoint=null;SweepSessions();foreach(var (state,border) in panelFrames){border.BorderBrush=Brushes.Transparent;border.Background=Brushes.Transparent;}}
   };
   DragDrop.SetAllowDrop(frame,true);
   DragPayload? Payload(DragEventArgs e){
@@ -47,12 +47,12 @@ public partial class MainWindow {
    var paths=e.DataTransfer.TryGetFiles()?.Select(f=>f.TryGetLocalPath()).ToArray();
    return paths is {Length:>0}&&paths.All(p=>p!=null)?new((IFileEndpoint)files,paths.Select(p=>p!).ToArray()):null;
   }
-  void Reset(){frame.BorderBrush=vm.Current.Active==(ReferenceEquals(panel,vm.Current.Left)?0:1)?Accent:Line;frame.Background=Surface;}
+  void Reset(){frame.BorderBrush=Brushes.Transparent;frame.Background=Brushes.Transparent;}
   frame.AddHandler(DragDrop.DragOverEvent,(_,e)=>{
    var payload=Payload(e);var target=Endpoint(panel);
    var allowed=operationCancellation==null&&payload!=null&&TransferDropRules.CanCopy(payload.Endpoint,payload.Paths,target,panel.Path)&&e.DragEffects.HasFlag(DragDropEffects.Copy);
    e.DragEffects=allowed?DragDropEffects.Copy:DragDropEffects.None;e.Handled=true;
-   if(allowed){frame.BorderBrush=Accent;frame.Background=Brush.Parse(dark?"#18314B":"#E2F0FF");}else Reset();
+   if(allowed){frame.Background=Brush.Parse(dark?"#18314B":"#E2F0FF");}else Reset();
   });
   frame.AddHandler(DragDrop.DragLeaveEvent,(_,_)=>Reset());
   frame.AddHandler(DragDrop.DropEvent,async(_,e)=>{

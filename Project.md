@@ -174,7 +174,8 @@ Etap 5 ukończony w fazie Beta (Build ID nadawany przy każdej kompilacji). Nast
 
 - Odchylenia Design (patrz 5.6) są wymuszone przez właściciela i udokumentowane.
 - Brak sidebara (górne karty) — decyzja właściciela.
-- Styl 2026-12-29: płaski pasek tytułu i dialogów 36 DIP bez przezroczystości, karty płaskie w górnej belce, konturowe ikony wielokolorowe tam gdzie to sensowne, paleta bez zmian.
+- Styl 2026-12-29: płaski pasek tytułu i dialogów 36 DIP bez przezroczystości, karty płaskie o prostych narożnikach w górnej belce, konturowe ikony wielokolorowe tam gdzie to sensowne, paleta bez zmian.
+- Pojedynczy widok eksploratora bez karty/ramki — treść bezpośrednio na tle strony; Split bez kart, z pojedynczą niebieską linią (2 px, obszar chwytu 32 px) do zmiany proporcji.
 - Windows 11 x64 (desktop + Surface Go 2 150%) jest głównym celem; Linux odłożony na po RTM (decyzja 2026-12-25).
 - Numeracja: Build ID `YYMMDDNNN` dla każdej kompilacji, faza Beta; pierwszy RTM 1.0.0; brak `0.x` (decyzja 2026-12-25).
 - Zwykłe buildy w `bin/`/`obj/`; brak folderu `Releases/` dla zwykłych buildów i brak paczek bez akceptacji.

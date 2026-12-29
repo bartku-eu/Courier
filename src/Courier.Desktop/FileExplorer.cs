@@ -24,8 +24,8 @@ public partial class MainWindow {
  async Task OpenLocalAsync(string path){if(operationCancellation!=null)return;UseLocal(vm.Current.Left);vm.Open(System.IO.Path.GetFileName(path.TrimEnd(System.IO.Path.DirectorySeparatorChar)));vm.Current.Split=splitDefault;ConfigureNewTab();await BrowseAsync(vm.Current.Left,path);}
  Control Explorer(){
   panelFrames.Clear();
-  var panels=new Grid{ColumnDefinitions=new ColumnDefinitions(vm.Current.Split?"*,15,*":"*")};panels.Children.Add(FilePanel(vm.Current.Left,0));
-  if(vm.Current.Split){var splitter=new GridSplitter{Width=32,HorizontalAlignment=HorizontalAlignment.Center,Background=Brushes.Transparent};ToolTip.SetTip(splitter,T("Zmień szerokość paneli","Resize panes"));Grid.SetColumn(splitter,1);panels.Children.Add(splitter);AttachTouchSplitter(panels,splitter);var right=FilePanel(vm.Current.Right,1);Grid.SetColumn(right,2);panels.Children.Add(right);}
+  var panels=new Grid{ColumnDefinitions=new ColumnDefinitions(vm.Current.Split?"*,12,*":"*")};panels.Children.Add(FilePanel(vm.Current.Left,0));
+  if(vm.Current.Split){var splitter=new GridSplitter{Width=32,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Stretch,Background=Brushes.Transparent};ToolTip.SetTip(splitter,T("Zmień szerokość paneli","Resize panes"));Grid.SetColumn(splitter,1);panels.Children.Add(splitter);var divider=new Border{Width=2,HorizontalAlignment=HorizontalAlignment.Center,Background=Accent,IsHitTestVisible=false};Grid.SetColumn(divider,1);panels.Children.Add(divider);AttachTouchSplitter(panels,splitter);var right=FilePanel(vm.Current.Right,1);Grid.SetColumn(right,2);panels.Children.Add(right);}
   return panels;
  }
  Button PaneIcon(string icon,string label,Action action){var button=ChromeButton(icon,label,action,40);button.Height=36;return button;}
@@ -39,7 +39,7 @@ public partial class MainWindow {
   }catch(OperationCanceledException){return;}catch(Exception ex){if(version!=panel.LoadVersion)return;panel.Error=ex.Message;panel.Loaded=true;}
   if(!lifetime.IsCancellationRequested)Render();
  }
- void Activate(PanelState panel,int index){vm.Current.Active=index;foreach(var (state,frame) in panelFrames)frame.BorderBrush=state==panel?Accent:Line;}
+ void Activate(PanelState panel,int index){vm.Current.Active=index;}
  Control FilePanel(PanelState panel,int index){
   var wrap=new Grid{RowDefinitions=new RowDefinitions("Auto,Auto,Auto,Auto,*,Auto")};
   var nav=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,*,Auto,Auto"),Margin=new Thickness(0,0,0,8)};
@@ -89,7 +89,7 @@ public partial class MainWindow {
   list.KeyDown+=(_,e)=>{if(e.Key==Key.F5){e.Handled=true;_ = RefreshPanelAsync(panel);return;}if(e.KeyModifiers.HasFlag(KeyModifiers.Control)&&e.Key==Key.A){list.SelectAll();e.Handled=true;return;}string? cmd=null;if(e.KeyModifiers.HasFlag(KeyModifiers.Control))cmd=e.Key switch{Key.C=>"copy",Key.X=>"cut",Key.V=>"paste",_=>null};else cmd=e.Key switch{Key.F2=>"rename",Key.Delete=>"delete",Key.Enter=>"open",_=>null};if(cmd!=null){e.Handled=true;_ = ExecuteAsync(cmd,panel);}};
   var context=new ContextMenu();var contextCommands=new List<(string Label,string Command)>{(T("Kopiuj","Copy"),"copy"),(T("Wytnij","Cut"),"cut"),(T("Wklej","Paste"),"paste"),(T("Zmień nazwę","Rename"),"rename"),(Endpoint(panel).IsRemote?T("Usuń TRWALE z SFTP…","Delete PERMANENTLY from SFTP…"):T("Do kosza…","Recycle…"),"delete"),(T("Nowy folder…","New folder…"),"new"),(T("Nowy plik…","New file…"),"new-file")};if(!Endpoint(panel).IsRemote){contextCommands.Add((T("Kopiuj ścieżkę","Copy path"),"copy-path"));contextCommands.Add((T("Pokaż w Eksploratorze","Show in Explorer"),"reveal"));}if(vm.Current.Split){contextCommands.Add((T("Kopiuj do drugiego panelu","Copy to other pane"),"other-copy"));contextCommands.Add((T("Przenieś do drugiego panelu","Move to other pane"),"other-move"));}foreach(var (label,cmd) in contextCommands){var item=new MenuItem{Header=label};item.Click+=(_,_)=>_ = ExecuteAsync(cmd,panel);context.Items.Add(item);}list.ContextMenu=context;AttachLongPressMenu(list,context);
   var table=new Grid{RowDefinitions=new RowDefinitions("Auto,*"),MinWidth=580};table.Children.Add(header);Grid.SetRow(list,1);table.Children.Add(list);var tableScroll=new ScrollViewer{Content=table,HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,VerticalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled};Grid.SetRow(tableScroll,4);wrap.Children.Add(tableScroll);
-  Fill();var frame=Card(wrap,new Thickness(12));frame.BorderBrush=vm.Current.Active==index?Accent:Line;panelFrames[panel]=frame;AttachFileDragDrop(list,frame,panel);frame.AddHandler(PointerPressedEvent,(_,_)=>Activate(panel,index),RoutingStrategies.Tunnel,true);frame.GotFocus+=(_,_)=>Activate(panel,index);
+  Fill();var frame=new Border{Background=Brushes.Transparent,BorderThickness=new Thickness(0),Padding=new Thickness(0),Child=wrap};panelFrames[panel]=frame;AttachFileDragDrop(list,frame,panel);frame.AddHandler(PointerPressedEvent,(_,_)=>Activate(panel,index),RoutingStrategies.Tunnel,true);frame.GotFocus+=(_,_)=>Activate(panel,index);
   if(!panel.Loaded)Dispatcher.UIThread.Post(()=>_ = BrowseAsync(panel,panel.Path));return frame;
  }
  static string SizeLabel(long bytes)=>bytes<1024?bytes+" B":bytes<1048576?(bytes/1024d).ToString("0.#")+" KB":bytes<1073741824?(bytes/1048576d).ToString("0.#")+" MB":(bytes/1073741824d).ToString("0.#")+" GB";

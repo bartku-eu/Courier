@@ -1,5 +1,11 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-29 · Poprawki układu po nowym stylu
+
+- Karty w belce bez zaokrągleń (proste górne narożniki).
+- Pojedynczy eksplorator bez karty i ramki; Split bez kart z pojedynczą niebieską linią 2 px (chwyt 32 px, działa też dotykiem/rysikiem).
+- Testy 67/67; zrzuty headless odświeżone.
+
 ## 2026-12-29 · Nowy płaski styl (wzór: Noteix)
 
 - Płaski pasek tytułu i dialogów 36 DIP, całkowicie nieprzezroczysty (usunięto Acrylic/Blur).
