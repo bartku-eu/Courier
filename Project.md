@@ -78,18 +78,19 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 ## 5. UI and visual specification
 
 - Motyw: ciemny niebieski `#218BEE`, jasny/systemowy.
-- Własna belka AcrylicBlur, kolorowe przyciski okna, zakrzywione aktywne karty, ukrywane scrollbary.
-- Karty na belce, Split z przezroczystym uchwytem, marginesy/odstęp 15 px.
+- Płaska, nieprzezroczysta belka (36 DIP) i kwadratowe narożniki okna/dialogów (0 DIP), zakładki kwadratowe, ukrywane scrollbary.
+- Karty w belce, Split z pojedynczą linią, marginesy/odstęp 15 px.
 - DPI 100–200% do weryfikacji.
 
 ### 5.6 Project-specific design exceptions
 - Min okno 600×440 (standard 640×420) — wymuszone przez właściciela.
 - Title bar 36 DIP (płaski, nieprzezroczysty, bez Acrylic/Mica/Glass); karty w tej samej belce, spłaszczone, z akcentowym podkreśleniem.
-- Padding 15 px (standard 20/16).
-- Radius 12/8 (standard 10/6).
+- Padding strony 15 px; padding kart standardowy 16 DIP, kompaktowy 12 DIP.
+- Promienie: okno i dialogi 0 DIP (systemowe zaokrąglanie wyłączone przez DWM), zakładki 0 DIP, karty/panele 4 DIP; kontrolki bez zmian.
 - Typografia 36/20/14/13/12 (standard 22/16/14/13/12/11).
 - Tokeny semantyczne zastąpione brushami zależnymi od `dark`.
 - Brak sidebara (górne karty).
+- Styl techniczny 2026-12-29 (wzór: Termsy): kwadratowe okno i dialogi z zachowanym drag/resize/snap/cieniem/max-restore; belka 36 DIP; karty/panele 4 DIP; padding kart 16 DIP (kompakt 12); bez zmian kontrolek i funkcji.
 
 ## 6. Data, storage and integrations
 

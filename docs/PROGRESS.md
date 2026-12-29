@@ -1,5 +1,11 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-29 · Styl techniczny Termsy
+
+- Okno główne i dialogi: 0 DIP narożników; DWM `DWMWCP_DONOTROUND` (Windows 11) zachowuje natywny frame, resize, snap, cień i max/restore.
+- Karty/panele 4 DIP, padding kart 16 DIP (kompakt 12). Belka 36 DIP, zakładki 0 DIP. Kontrolki i funkcje bez zmian.
+- Nowe `UiTokens`; testy tokenów projektowych (70/70).
+
 ## 2026-12-29 · Przycisk Nowa lokalizacja
 
 - Na Start po prawej stronie paska: akcentowy „+ Nowa lokalizacja” (ikona + tekst, bez wypełnienia); poniżej 700 px szerokości zostaje sama ikona z tooltipem.

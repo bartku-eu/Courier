@@ -2,6 +2,7 @@
 
 ## Niepublikowane
 
+- Styl techniczny (wzór Termsy): kwadratowe narożniki okna i dialogów 0 DIP (DWM bez zaokrąglania, z zachowaniem ramki/snap/cień), karty i panele 4 DIP, padding kart 16 DIP (kompakt 12), belka i zakładki 36/0 DIP.
 - Start: przycisk dodawania zmieniony na akcentowy „+ Nowa lokalizacja” po prawej stronie paska (na wąskim oknie sam plus z tooltipem).
 - Ekran Start: usunięty nagłówek z logo i nazwą; pasek akcji na górze (przyciski po lewej, szukajka po środku, „+” po prawej); Ulubione w responsywnej siatce 3/2/1 kolumn (kafle bez gwiazdek, „⋯” widoczne po najechaniu); Ostatnio otwierane jako czyste wiersze.
 - Popup wyboru lokalizacji w kolorach motywu (tło/ramka/hover z palety aplikacji zamiast domyślnej szarości).
