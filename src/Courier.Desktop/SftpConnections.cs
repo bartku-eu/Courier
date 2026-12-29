@@ -15,7 +15,23 @@ public partial class MainWindow {
  void CloseTab(TabState tab){if(operationCancellation!=null){operationCancellation.Cancel();return;}DisposePanel(tab.Left);DisposePanel(tab.Right);vm.Close(tab);Render();}
  void UseLocal(PanelState panel){if(panel.RemoteLocation==null)return;DisposePanel(panel);panel.RemoteLocation=null;panel.Location=T("Lokalny","Local");panel.Path=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);panel.Back.Clear();panel.Forward.Clear();panel.Entries=Array.Empty<FileEntry>();panel.Selected.Clear();panel.Loaded=false;panel.Error=null;panel.LoadVersion++;}
  async Task OpenSavedInPanelAsync(SavedLocation location,PanelState panel){if(location.Kind==LocationKind.Sftp)await OpenSftpAsync(location,panel);else{UseLocal(panel);await BrowseAsync(panel,location.LocalPath);}}
- void AttachLocationMenu(Button button,PanelState panel){var menu=new MenuFlyout();if(panel.RemoteLocation is {} remote){var reconnect=new MenuItem{Header=T("Połącz ponownie","Reconnect")};reconnect.Click+=(_,_)=>_ = OpenSftpAsync(remote,panel);menu.Items.Add(reconnect);var disconnect=new MenuItem{Header=T("Rozłącz SFTP","Disconnect SFTP")};disconnect.Click+=(_,_)=>{if(operationCancellation!=null||transfers.Uses(Endpoint(panel)))return;if(clipboard?.Endpoint==panel.Endpoint)clipboard=null;if(panel.Endpoint is IDisposable session)session.Dispose();panel.Error=T("SFTP rozłączono. Odśwież lub wybierz Połącz ponownie.","SFTP disconnected. Refresh or choose Reconnect.");Render();};menu.Items.Add(disconnect);}var local=new MenuItem{Header=T("Otwórz folder lokalny…","Open local folder…"),Icon=Glyph("folder",18,Accent)};local.Click+=(_,_)=>_ = PickFolderAsync(panel);menu.Items.Add(local);foreach(var location in appState.Locations){var item=new MenuItem{Header=location.Name+(location.Kind==LocationKind.Sftp?" · SFTP":""),Icon=Glyph(location.Kind==LocationKind.Sftp?"server":"folder",18,Accent)};item.Click+=(_,_)=>_ = OpenSavedInPanelAsync(location,panel);menu.Items.Add(item);}button.Flyout=menu;}
+ void AttachLocationMenu(Button button,PanelState panel){
+  var menu=new MenuFlyout();
+  if(panel.RemoteLocation is {} remote){
+   var reconnect=new MenuItem{Header=T("Połącz ponownie","Reconnect"),Icon=Glyph("refresh",18,Accent)};reconnect.Click+=(_,_)=>_ = OpenSftpAsync(remote,panel);menu.Items.Add(reconnect);
+   var disconnect=new MenuItem{Header=T("Rozłącz SFTP","Disconnect SFTP"),Icon=Glyph("close",18,Accent)};disconnect.Click+=(_,_)=>{if(operationCancellation!=null||transfers.Uses(Endpoint(panel)))return;if(clipboard?.Endpoint==panel.Endpoint)clipboard=null;if(panel.Endpoint is IDisposable session)session.Dispose();panel.Error=T("SFTP rozłączono. Odśwież lub wybierz Połącz ponownie.","SFTP disconnected. Refresh or choose Reconnect.");Render();};menu.Items.Add(disconnect);
+   menu.Items.Add(new Separator());
+  }
+  var local=new MenuItem{Header=T("Otwórz folder lokalny…","Open local folder…"),Icon=Glyph("folder",18,Accent)};local.Click+=(_,_)=>_ = PickFolderAsync(panel);menu.Items.Add(local);
+  foreach(var location in appState.Locations){
+   var current=location.Kind==LocationKind.Sftp?panel.RemoteLocation?.Id==location.Id:panel.RemoteLocation==null&&string.Equals(LocalFileProvider.Normalize(location.LocalPath),panel.Path,LocalFileProvider.Comparison);
+   var item=new MenuItem{Header=location.Name+(location.Kind==LocationKind.Sftp?" · SFTP":"")+(current?"  ✓":""),Icon=Glyph(location.Kind==LocationKind.Sftp?"server":"folder",18,Accent)};item.Click+=(_,_)=>_ = OpenSavedInPanelAsync(location,panel);menu.Items.Add(item);
+  }
+  menu.Items.Add(new Separator());
+  var add=new MenuItem{Header=T("Dodaj nową lokalizację…","Add new location…"),Icon=Glyph("plus",18,Accent)};add.Click+=(_,_)=>_ = EditLocationAsync();menu.Items.Add(add);
+  var manage=new MenuItem{Header=T("Zarządzaj lokalizacjami…","Manage locations…"),Icon=Glyph("settings",18,Accent)};manage.Click+=(_,_)=>OpenPage("Locations");menu.Items.Add(manage);
+  button.Flyout=menu;
+ }
  async Task RefreshPanelAsync(PanelState panel){if(panel.Endpoint is SftpFileProvider{IsConnected:false}&&panel.RemoteLocation!=null)await OpenSftpAsync(panel.RemoteLocation,panel);else await BrowseAsync(panel,panel.Path);}
  Task<bool> ConfirmHostAsync(HostKeyRequest key,CancellationToken ct)=>Dispatcher.UIThread.InvokeAsync(()=>ShowHostDecisionAsync(key,ct)).WaitAsync(ct);
  async Task<bool> ShowHostDecisionAsync(HostKeyRequest key,CancellationToken ct){

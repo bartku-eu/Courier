@@ -2,6 +2,7 @@
 
 ## Niepublikowane
 
+- Menu wyboru lokalizacji (ikona folderu/serwera): oznacza bieżącą lokalizację ✓, dodaje separator oraz akcje „Dodaj nową lokalizację…” i „Zarządzaj lokalizacjami…”.
 - Split: każda sekcja ma własny przycisk X zamykający dokładnie tę sekcję; druga zajmuje całą szerokość. W widoku pojedynczym ikona Split otwiera drugą sekcję.
 - Zmniejszono pustą przestrzeń nad listą w eksploratorze: górny margines treści 4 DIP, dolny margines paska adresu 4 DIP, nagłówek listy bez górnego marginesu.
 - Połączone pole adresu: dropdown dysku + separator + breadcrumb bez powtarzania roota; edycja przez dwuklik lub Ctrl+L; delikatna linia Split w kolorze ramki.

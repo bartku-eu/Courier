@@ -58,6 +58,16 @@ Pole szukania jest ukryte pod ikoną lupy (lub `Ctrl+F`) i filtruje listę aktyw
 
 Ikona oka w pasku adresu jest niebieska z promieniami, gdy ukryte pliki są widoczne.
 
+### Nowa karta — dwa paski Start
+
+![Nowa karta](screenshots/12-new-tab-dark.png)
+
+### Menu wyboru lokalizacji
+
+![Menu wyboru lokalizacji](screenshots/11-location-menu-dark.png)
+
+Menu folderu/serwera: bieżąca lokalizacja oznaczona ✓, dodawanie i zarządzanie lokalizacjami.
+
 ### Start — motyw jasny
 
 ![Start w jasnym motywie](screenshots/08-start-light.png)

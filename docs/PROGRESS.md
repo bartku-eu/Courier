@@ -1,5 +1,10 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-29 · Menu lokalizacji i zrzuty nowej karty
+
+- Menu „Wybierz lokalizację” oznacza bieżącą lokalizację ✓ i ma akcje Dodaj nową lokalizację… / Zarządzaj lokalizacjami….
+- Nowe zrzuty: `11-location-menu-dark.png`, `12-new-tab-dark.png`.
+
 ## 2026-12-29 · Zamykanie sekcji w Split
 
 - W Split każda sekcja ma X („Zamknij tę sekcję”) zamykające dokładnie ten panel; drugi zajmuje całość. Pojedynczy widok: Split otwiera drugą sekcję.

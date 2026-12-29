@@ -37,6 +37,12 @@ internal static class Program
         // 1. Start page, dark theme, saved favorites and recent folders.
         var dark = OpenWindow(sample, ThemeChoice.Dark, "dark");
         Capture(dark, output, "01-start-dark.png", darkTheme: true);
+        var startVm = Field<ShellViewModel>(dark, "vm");
+        startVm.Add();
+        Call(dark, "ConfigureNewTab");
+        Call(dark, "Render");
+        Pump();
+        Capture(dark, output, "12-new-tab-dark.png", darkTheme: true);
         dark.Close();
         Pump();
 
@@ -55,6 +61,8 @@ internal static class Program
         Call(dark, "Render");
         Pump();
         Capture(dark, output, "10-hidden-files-dark.png", darkTheme: true);
+        var pick = dark.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Flyout is MenuFlyout && Avalonia.Automation.AutomationProperties.GetName(b)?.Contains("Wybierz") == true);
+        if (pick?.Flyout != null) { pick.Flyout.ShowAt(pick); Pump(); Capture(dark, output, "11-location-menu-dark.png", darkTheme: true); pick.Flyout.Hide(); Pump(); }
         dark.Close();
         Pump();
 
