@@ -1,5 +1,10 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-29 · Kompaktowy nagłówek eksploratora
+
+- Górny margines treści eksploratora 4 DIP (Start/Ustawienia bez zmian), dolny margines paska adresu 4 DIP, nagłówek listy bez górnego marginesu.
+- Testy 67/67; zrzuty headless odświeżone.
+
 ## 2026-12-29 · Połączone pole adresu i delikatna linia Split
 
 - Dropdown dysku i breadcrumb w jednej ramce z separatorem; root (/ lub C:) nie jest powtarzany w ścieżce; w rootcie szare „Folder główny”.

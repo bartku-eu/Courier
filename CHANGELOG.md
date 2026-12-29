@@ -2,6 +2,7 @@
 
 ## Niepublikowane
 
+- Zmniejszono pustą przestrzeń nad listą w eksploratorze: górny margines treści 4 DIP, dolny margines paska adresu 4 DIP, nagłówek listy bez górnego marginesu.
 - Połączone pole adresu: dropdown dysku + separator + breadcrumb bez powtarzania roota; edycja przez dwuklik lub Ctrl+L; delikatna linia Split w kolorze ramki.
 - Ikona ukrytych plików przeniesiona z belki do paska adresu każdego panelu (za ścieżką); aktywna jest niebieska z promieniami, nieaktywna szara bez promieni.
 - Dopracowanie chromu: pierwsza karta na lewo bez odstępu, ścieżka jako klikalne okruszki (breadcrumb, dwuklik edytuje), niższy nagłówek listy z równymi marginesami.

@@ -12,7 +12,7 @@ public partial class MainWindow:Window {
  Image Logo(double size)=>new(){Source=new Bitmap(AssetLoader.Open(new Uri("avares://Courier.Desktop/Assets/courier.png"))),Width=size,Height=size};
  void Render(){Background=PageSurface;TransparencyBackgroundFallback=PageSurface;Foreground=Ink;Resources["SystemAccentColor"]=Color.Parse("#218BEE");layout=new Grid{RowDefinitions=new RowDefinitions("36,36,*,Auto,Auto")};Content=layout;UpdateInsets();layout.Children.Add(BuildTitleBar());
  var strip=BuildTabStrip();Grid.SetRow(strip,1);layout.Children.Add(strip);
- body=new ContentControl{Margin=new Thickness(15)};Grid.SetRow(body,2);var page=new Border{Background=PageSurface,Child=body};Grid.SetRow(page,2);layout.Children.Add(page);body.Content=vm.Current.View=="Settings"?Settings():vm.Current.View=="Locations"?LocationsPage():vm.Current.IsStart?Dashboard():Explorer();body.IsEnabled=stateInitialized;
+ body=new ContentControl{Margin=(!vm.Current.IsStart&&vm.Current.View=="Files")?new Thickness(15,4,15,15):new Thickness(15)};Grid.SetRow(body,2);var page=new Border{Background=PageSurface,Child=body};Grid.SetRow(page,2);layout.Children.Add(page);body.Content=vm.Current.View=="Settings"?Settings():vm.Current.View=="Locations"?LocationsPage():vm.Current.IsStart?Dashboard():Explorer();body.IsEnabled=stateInitialized;
  MountTransferHost();if(storageWarning!=null){var foot=new Border{Background=PageSurface,Padding=new Thickness(20,0,20,8)};foot.Child=Btn(T("Błąd zapisu / odczytu","Storage warning"),()=>_ = MessageAsync(storageWarning));Grid.SetRow(foot,4);layout.Children.Add(foot);}
  }
  async void NewLocation()=>await EditLocationAsync();

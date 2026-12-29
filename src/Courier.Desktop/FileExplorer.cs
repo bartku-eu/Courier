@@ -106,7 +106,7 @@ public partial class MainWindow {
  }
  Control FilePanel(PanelState panel,int index){
   var wrap=new Grid{RowDefinitions=new RowDefinitions("Auto,Auto,*,Auto")};
-  var nav=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,*,Auto,Auto,Auto"),Margin=new Thickness(0,0,0,8)};
+  var nav=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,*,Auto,Auto,Auto"),Margin=new Thickness(0,0,0,4)};
   var arrows=new StackPanel{Orientation=Orientation.Horizontal,Spacing=2};
   var back=PaneIcon("back",T("Wstecz","Back"),()=>{if(panel.Back.TryPeek(out var p))_ = BrowseAsync(panel,p,-1);});back.IsEnabled=panel.Back.Count>0;arrows.Children.Add(back);
   var forward=PaneIcon("forward",T("Dalej","Forward"),()=>{if(panel.Forward.TryPeek(out var p))_ = BrowseAsync(panel,p,1);});forward.IsEnabled=panel.Forward.Count>0;arrows.Children.Add(forward);
@@ -116,7 +116,7 @@ public partial class MainWindow {
   var pick=PaneIcon(panel.RemoteLocation==null?"folder":"server",T("Wybierz lokalizację","Choose location"),()=>{});AttachLocationMenu(pick,panel);Grid.SetColumn(pick,3);nav.Children.Add(pick);var split=PaneIcon(vm.Current.Split?"single":"split",vm.Current.Split?T("Jeden panel","Single pane"):T("Dwa panele","Split view"),ToggleSplitView);Grid.SetColumn(split,4);nav.Children.Add(split);wrap.Children.Add(nav);
   var message=Text(panel.Error??"",12,Brushes.Orange);message.TextWrapping=TextWrapping.Wrap;message.Margin=new Thickness(0,4);message.IsVisible=panel.Error!=null;Grid.SetRow(message,1);wrap.Children.Add(message);
   const string columns="28,*,80,90,140";
-  var header=new Grid{ColumnDefinitions=new ColumnDefinitions(columns),Height=32,Background=Brush.Parse(dark?"#172332":"#EDF3FA"),Margin=new Thickness(0,2,0,4)};
+  var header=new Grid{ColumnDefinitions=new ColumnDefinitions(columns),Height=32,Background=Brush.Parse(dark?"#172332":"#EDF3FA"),Margin=new Thickness(0,0,0,4)};
   var list=new ListBox{Background=Brushes.Transparent,SelectionMode=SelectionMode.Multiple};
   Avalonia.Automation.AutomationProperties.SetName(list,T("Pliki: ","Files: ")+panel.Path);
   var status=Text("",12,Muted);status.Margin=new Thickness(0,6,0,0);Grid.SetRow(status,3);wrap.Children.Add(status);
