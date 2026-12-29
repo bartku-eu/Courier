@@ -1,5 +1,11 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-29 · Poprawki chromu i ścieżki
+
+- Pierwsza karta bez odstępu od lewej krawędzi.
+- Ścieżka jako klikalne segmenty (breadcrumb) z edycją po dwukliku; wyśrodkowana pionowo.
+- Nagłówek listy 32 DIP, tekst wyśrodkowany, równe marginesy.
+
 ## 2026-12-29 · Nowy układ chromu (belka + karty + adres)
 
 - Belka: logo, akcje plikowe (Nowy jako menu folder/plik bez chevrona), lupa otwierająca pole szukania w belce (Ctrl+F), oko (ukryte pliki), ustawienia, przyciski okna.

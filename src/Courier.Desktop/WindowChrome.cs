@@ -166,7 +166,7 @@ public partial class MainWindow
     }
     Control BuildTabStrip()
     {
-        tabs=new StackPanel { Orientation=Orientation.Horizontal,Spacing=2,Margin=new Thickness(8,0,8,0),VerticalAlignment=VerticalAlignment.Stretch };
+        tabs=new StackPanel { Orientation=Orientation.Horizontal,Spacing=2,Margin=new Thickness(0,0,8,0),VerticalAlignment=VerticalAlignment.Stretch };
         foreach(var tab in vm.Tabs)
         {
             var active=tab==vm.Current;
