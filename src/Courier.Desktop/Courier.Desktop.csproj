@@ -23,7 +23,7 @@
     <ProjectReference Include="..\Courier.Infrastructure\Courier.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="Courier.Screenshots" />
+    <InternalsVisibleTo Include="Courier.Screenshots" /><InternalsVisibleTo Include="Courier.UiTests" />
   </ItemGroup>
   <Target Name="AllocateBuildId" BeforeTargets="GetAssemblyVersion">
     <Exec Condition="'$(BuildId)' == ''" Command="&quot;$(PythonCommand)&quot; &quot;$(MSBuildThisFileDirectory)../../tools/allocate_build_id.py&quot; --phase &quot;$(Phase)&quot;" ConsoleToMSBuild="true" StandardOutputImportance="low">

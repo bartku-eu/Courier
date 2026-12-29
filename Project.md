@@ -79,7 +79,7 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 
 - Motyw: ciemny niebieski `#218BEE`, jasny/systemowy.
 - Płaska, nieprzezroczysta belka (36 DIP) i kwadratowe narożniki okna/dialogów (0 DIP), zakładki kwadratowe, ukrywane scrollbary.
-- Karty w belce, Split z pojedynczą linią, marginesy/odstęp 15 px.
+- Karty w belce o stałej szerokości 180×36 DIP (bez zależności od długości tytułu); przy nadmiarze strzałki przewijania (180 DIP, widoczne tylko przy overflow), koło myszy i gest poziomy, aktywna karta automatycznie w widoku. Split z pojedynczą linią, marginesy/odstęp 15 px.
 - DPI 100–200% do weryfikacji.
 
 ### 5.6 Project-specific design exceptions
@@ -90,7 +90,9 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 - Typografia 36/20/14/13/12 (standard 22/16/14/13/12/11).
 - Tokeny semantyczne zastąpione brushami zależnymi od `dark`.
 - Brak sidebara (górne karty).
+- Karty stałe 180×36 DIP; pasek kart przewijany strzałkami tylko przy nadmiarze; testy headless w `tests/Courier.UiTests`.
 - Styl techniczny 2026-12-29 (wzór: Termsy): kwadratowe okno i dialogi z zachowanym drag/resize/snap/cieniem/max-restore; belka 36 DIP; karty/panele 4 DIP; padding kart 16 DIP (kompakt 12); bez zmian kontrolek i funkcji.
+- Panel ustawień (2026-12-29): lewa nawigacja w karcie 4 DIP (224 DIP, elementy 42 DIP, aktywny z akcentowym paskiem); treść w kartach 4 DIP z paddingiem 16 DIP; pola i przyciski panelu 36 DIP z promieniem 4 DIP; własny przełącznik 44×24 DIP (bez napisów On/Off); kafelki motywu z podglądem. Sekcje rozdzielone: Ogólne (język, zachowanie, konflikty nazw), Wygląd (motyw), Transfery, Połączenia, Skróty, O aplikacji. Poniżej 800 DIP nawigacja przenosi się nad treść, a wiersze z kontrolkami układają się pionowo. Testy headless w `tests/Courier.UiTests`.
 
 ## 6. Data, storage and integrations
 

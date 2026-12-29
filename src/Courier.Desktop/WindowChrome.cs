@@ -13,6 +13,7 @@ public partial class MainWindow
 {
     TextBox? titleSearchBox; Border? titleSearchFrame; Button? titleSearchButton; bool titleSearchOpen, syncingTitleSearch;
     bool IsExplorerTab => !vm.Current.IsStart && vm.Current.View=="Files";
+    ScrollViewer? tabScroll; Button? tabScrollLeft, tabScrollRight; StackPanel? tabArrows; bool ensureActiveTabOnLayout;
     void UpdateInsets() { layout.Margin=WindowState==WindowState.Maximized?OffScreenMargin:new Thickness(0); }
     Control Glyph(string name,double size=18,IBrush? ink=null)
     {
@@ -37,6 +38,15 @@ public partial class MainWindow
             "copy-other"=>"M3,5 L11,5 L11,19 L3,19 Z M8,12 L21,12 M16,7 L21,12 L16,17",
             "move-other"=>"M3,7 L10,7 M3,12 L21,12 M3,17 L10,17 M16,7 L21,12 L16,17",
             "chevron"=>"M7,9 L12,14 L17,9",
+            "chevron-left"=>"M14,6 L8,12 L14,18",
+            "chevron-right"=>"M10,6 L16,12 L10,18",
+            "sliders"=>"M4,7 L20,7 M4,12 L20,12 M4,17 L20,17 M8,5 L8,9 M15,10 L15,14 M10,15 L10,19",
+            "sun"=>"M12,8 A4,4 0 1 1 12,16 A4,4 0 1 1 12,8 Z M12,2.5 L12,5 M12,19 L12,21.5 M2.5,12 L5,12 M19,12 L21.5,12 M5.3,5.3 L7.1,7.1 M16.9,16.9 L18.7,18.7 M18.7,5.3 L16.9,7.1 M7.1,16.9 L5.3,18.7",
+            "transfer"=>"M8,20 L8,4 M4,8 L8,4 L12,8 M16,4 L16,20 M12,16 L16,20 L20,16",
+            "keyboard"=>"M3,6 L21,6 L21,18 L3,18 Z M7,10 L8,10 M11,10 L12,10 M15,10 L16,10 M7,14 L17,14",
+            "info"=>"M12,3 A9,9 0 1 1 12,21 A9,9 0 1 1 12,3 Z M12,11 L12,16 M12,7.7 L12,8",
+            "check"=>"M5,12 L10,17 L19,7",
+            "shield"=>"M12,3 L20,6 L20,12 C20,17 16.5,20 12,21.5 C7.5,20 4,17 4,12 L4,6 Z M8.5,12 L11,14.5 L15.5,9.5",
             "more"=>"M6,12 L6.01,12 M12,12 L12.01,12 M18,12 L18.01,12",
             "search"=>"M10.5,4 A6.5,6.5 0 1 1 10.5,17 A6.5,6.5 0 1 1 10.5,4 Z M15.5,15.5 L20.5,20.5",
             "eye"=>"M4,12 C6.4,8.5 9.1,6.2 12,6.2 C14.9,6.2 17.6,8.5 20,12 C17.6,15.5 14.9,17.8 12,17.8 C9.1,17.8 6.4,15.5 4,12 Z M14.3,12 A2.3,2.3 0 1 1 9.7,12 A2.3,2.3 0 1 1 14.3,12",
@@ -60,9 +70,10 @@ public partial class MainWindow
             var highlight=new Border { CornerRadius=new CornerRadius(6),Margin=new Thickness(2),Child=new ContentPresenter { Content=owner.Content,HorizontalContentAlignment=HorizontalAlignment.Center,VerticalContentAlignment=VerticalAlignment.Center } };
             void Update(){
                 var hover=owner.IsPointerOver;
+                highlight.Opacity=owner.IsEnabled?1:.35;
                 highlight.Background=!hover?Brushes.Transparent:icon=="close"?(dark?Brush.Parse("#33F36678"):Brush.Parse("#22D6455B")):SoftHover;
             }
-            owner.PropertyChanged+=(_,e)=>{if(e.Property==IsPointerOverProperty)Update();};Update();return highlight;
+            owner.PropertyChanged+=(_,e)=>{if(e.Property==IsPointerOverProperty||e.Property==IsEnabledProperty)Update();};Update();return highlight;
         });
         ToolTip.SetTip(button,label);AutomationProperties.SetName(button,label);button.Click+=(_,_)=>action();return button;
     }
@@ -165,9 +176,10 @@ public partial class MainWindow
             var caption=new Border { Background=Brushes.Transparent,Padding=new Thickness(12,0,6,0),Cursor=new Cursor(StandardCursorType.Hand) };
             var label=new StackPanel { Orientation=Orientation.Horizontal,Spacing=8,VerticalAlignment=VerticalAlignment.Center };
             label.Children.Add(Glyph(tab.IsStart?"home":tab.View=="Settings"?"settings":"folder",16,active?Accent:IconInk));
-            var text=Text(tab.Title,13,active?Accent:Ink);text.MaxWidth=135;text.TextTrimming=TextTrimming.CharacterEllipsis;label.Children.Add(text);caption.Child=label;row.Children.Add(caption);
+            var text=Text(tab.Title,13,active?Accent:Ink);text.MaxWidth=102;text.TextTrimming=TextTrimming.CharacterEllipsis;label.Children.Add(text);caption.Child=label;row.Children.Add(caption);
+            ToolTip.SetTip(caption,tab.Title);
             var close=ChromeButton("close",T("Zamknij kartę","Close tab"),()=>{CloseTab(tab);},36,active?Muted:IconInk,13);Grid.SetColumn(close,1);row.Children.Add(close);
-            var surface=new FlatTabSurface { IsActive=active,ZIndex=active?1:0,Tag=tab,Child=row,MinWidth=148,MaxWidth=220,Height=36, TabFill=PageSurface,HoverFill=SoftHover,Outline=active?Line:Brushes.Transparent,AccentBrush=Accent };
+            var surface=new FlatTabSurface { IsActive=active,ZIndex=active?1:0,Tag=tab,Child=row,Width=UiTokens.TabWidth,MinWidth=UiTokens.TabWidth,MaxWidth=UiTokens.TabWidth,Height=UiTokens.TabStripHeight, TabFill=PageSurface,HoverFill=SoftHover,Outline=active?Line:Brushes.Transparent,AccentBrush=Accent };
             bool middlePressed=false;
             surface.AddHandler(PointerPressedEvent,(_,e)=>{if(e.GetCurrentPoint(surface).Properties.IsMiddleButtonPressed){middlePressed=true;e.Pointer.Capture(surface);e.Handled=true;}},RoutingStrategies.Tunnel,true);
             surface.AddHandler(PointerReleasedEvent,(_,e)=>{if(!middlePressed||e.InitialPressMouseButton!=MouseButton.Middle)return;middlePressed=false;var inside=new Rect(surface.Bounds.Size).Contains(e.GetPosition(surface));e.Pointer.Capture(null);e.Handled=true;if(inside){CloseTab(tab);}},RoutingStrategies.Tunnel,true);
@@ -176,9 +188,67 @@ public partial class MainWindow
         }
         var add=ChromeButton("plus",T("Nowa karta","New tab"),()=>{vm.Add();ConfigureNewTab();Render();},36,Accent,16);add.Margin=new Thickness(6,0,0,0);tabs.Children.Add(add);
         var scroll=new ScrollViewer { Content=tabs,HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden,VerticalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
-        var strip=new Border{Background=StripSurface,BorderBrush=Line,BorderThickness=new Thickness(0,0,0,1),Child=scroll};
+        tabScroll=scroll;
+        var left=ChromeButton("chevron-left",T("Przewiń karty w lewo","Scroll tabs left"),()=>ScrollTabs(-UiTokens.TabWidth),32,IconInk,16);left.Name="TabScrollLeft";tabScrollLeft=left;
+        var right=ChromeButton("chevron-right",T("Przewiń karty w prawo","Scroll tabs right"),()=>ScrollTabs(UiTokens.TabWidth),32,IconInk,16);right.Name="TabScrollRight";tabScrollRight=right;
+        tabArrows=new StackPanel{Orientation=Orientation.Horizontal,Spacing=0,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(2,0,4,0),IsVisible=false};
+        tabArrows.Name="TabScrollArrows";tabArrows.Children.Add(left);tabArrows.Children.Add(right);
+        var stripGrid=new Grid{ColumnDefinitions=new ColumnDefinitions("*,Auto")};
+        stripGrid.Children.Add(scroll);Grid.SetColumn(tabArrows,1);stripGrid.Children.Add(tabArrows);
+        scroll.AddHandler(PointerWheelChangedEvent,(_,e)=>{
+            if(tabScroll==null)return;
+            var delta=Math.Abs(e.Delta.X)>Math.Abs(e.Delta.Y)?e.Delta.X:e.Delta.Y;
+            if(Math.Abs(delta)<0.01)return;
+            var max=Math.Max(0,tabScroll.Extent.Width-tabScroll.Viewport.Width);
+            if(max<=0)return;
+            ScrollTabs(-delta*UiTokens.TabWidth);e.Handled=true;
+        },RoutingStrategies.Tunnel,true);
+        scroll.ScrollChanged+=(_,_)=>UpdateTabScrollButtons();
+        scroll.SizeChanged+=(_,_)=>{ensureActiveTabOnLayout=true;};
+        scroll.LayoutUpdated+=(_,_)=>{
+            UpdateTabScrollButtons();
+            if(ensureActiveTabOnLayout && tabScroll?.Viewport.Width>0){
+                ensureActiveTabOnLayout=false;EnsureActiveTabVisible();UpdateTabScrollButtons();
+            }
+        };
+        ensureActiveTabOnLayout=true;
+        var strip=new Border{Background=StripSurface,BorderBrush=Line,BorderThickness=new Thickness(0,0,0,1),Child=stripGrid};
         AttachMoveDrag(this,strip,true);
         return strip;
+    }
+    void UpdateTabScrollButtons()
+    {
+        if(tabScroll==null||tabArrows==null||tabScrollLeft==null||tabScrollRight==null)return;
+        var extent=tabScroll.Extent.Width;var viewport=tabScroll.Viewport.Width;
+        var overflow=extent>viewport+0.5&&viewport>0;
+        var wasVisible=tabArrows.IsVisible;
+        tabArrows.IsVisible=overflow;
+        if(!overflow){tabScrollLeft.IsEnabled=false;tabScrollRight.IsEnabled=false;return;}
+        if(!wasVisible)ensureActiveTabOnLayout=true;
+        var max=Math.Max(0,extent-viewport);
+        tabScrollLeft.IsEnabled=tabScroll.Offset.X>0.5;
+        tabScrollRight.IsEnabled=tabScroll.Offset.X<max-0.5;
+    }
+    void EnsureActiveTabVisible()
+    {
+        if(tabScroll==null||tabs==null)return;
+        var target=tabs.Children.OfType<FlatTabSurface>().FirstOrDefault(s=>ReferenceEquals(s.Tag,vm.Current));
+        if(target==null)return;
+        var viewport=tabScroll.Viewport.Width;if(viewport<=0)return;
+        var max=Math.Max(0,tabScroll.Extent.Width-viewport);
+        var left=target.Bounds.X;var right=left+target.Bounds.Width;
+        var offset=tabScroll.Offset.X;
+        if(left<offset)offset=left;else if(right>offset+viewport)offset=right-viewport;
+        offset=Math.Clamp(offset,0,max);
+        if(Math.Abs(offset-tabScroll.Offset.X)>0.1)tabScroll.Offset=new Vector(offset,0);
+    }
+    void ScrollTabs(double delta)
+    {
+        if(tabScroll==null)return;
+        var max=Math.Max(0,tabScroll.Extent.Width-tabScroll.Viewport.Width);
+        var target=Math.Clamp(tabScroll.Offset.X+delta,0,max);
+        if(Math.Abs(target-tabScroll.Offset.X)>0.01)tabScroll.Offset=new Vector(target,0);
+        UpdateTabScrollButtons();
     }
     void EnableTabReordering(Border caption,FlatTabSurface surface,TabState tab)
     {

@@ -28,11 +28,41 @@ Dwa panele z własną ścieżką, historią i zaznaczeniem; aktywny panel ma nie
 
 Profile lokalne i SFTP, ulubione, wyszukiwanie oraz akcje otwórz/edytuj/duplikuj/usuń.
 
-### Ustawienia
+### Ustawienia — ogólne
 
 ![Ustawienia](screenshots/05-settings-dark.png)
 
-Sekcje ustawień, język, motyw, domyślny Split, ukryte pliki, potwierdzenia i polityka konfliktów nazw.
+Nowy panel ustawień: lewa nawigacja, karty 4 DIP, język, domyślny Split, ukryte pliki, potwierdzenia i polityka konfliktów nazw.
+
+### Ustawienia — wygląd
+
+![Ustawienia — wygląd](screenshots/14-settings-appearance-dark.png)
+
+Wybór motywu w trzech kafelkach z podglądem: Ciemny, Jasny i Systemowy.
+
+### Ustawienia — skróty
+
+![Ustawienia — skróty](screenshots/15-settings-shortcuts-dark.png)
+
+Skróty klawiaturowe w czytelnych wierszach z klawiszami.
+
+### Ustawienia — połączenia
+
+![Ustawienia — połączenia](screenshots/16-settings-connections-dark.png)
+
+Zarządzanie lokalizacjami oraz informacje o bezpieczeństwie SFTP.
+
+### Ustawienia — o aplikacji
+
+![Ustawienia — o aplikacji](screenshots/17-settings-about-dark.png)
+
+Logo, wersja z Build ID, system i ścieżka danych aplikacji.
+
+### Ustawienia — motyw jasny
+
+![Ustawienia — motyw jasny](screenshots/18-settings-light.png)
+
+Panel ustawień w jasnym motywie.
 
 ### Kolejka transferów
 
@@ -68,6 +98,12 @@ Ikona oka w pasku adresu jest niebieska z promieniami, gdy ukryte pliki są wido
 
 Menu folderu/serwera: bieżąca lokalizacja oznaczona ✓, dodawanie i zarządzanie lokalizacjami.
 
+### Wiele kart — strzałki przewijania
+
+![Wiele kart](screenshots/13-many-tabs-dark.png)
+
+Stałe karty 180×36 DIP; strzałki pojawiają się po prawej tylko przy nadmiarze.
+
 ### Start — motyw jasny
 
 ![Start w jasnym motywie](screenshots/08-start-light.png)
@@ -91,8 +127,8 @@ Narzędzie `tools/Courier.Screenshots`:
 
 ## Ograniczenia renderowania
 
-- Brak prawdziwego efektu AcrylicBlur: półprzezroczysta belka jest compositingowana na jednolitym tle, nie na pulpicie. Kształt, kolory i przezroczystość elementów są zachowane.
-- Brak natywnej ramki okna, cienia i zaokrągleń zależnych od systemu; headless renderuje samą zawartość okna.
+- Belka i dialogi są płaskie i nieprzezroczyste (bez Acrylic/Mica/Glass); zrzut pokazuje kolory i układ, ale nie weryfikuje efektów pulpitu.
+- Headless renderuje samą zawartość okna: brak natywnej ramki, cienia i systemowego zaokrąglenia DWM (wyłączanego przez `WindowCorners` na Windows 11).
 - Obrazy powstały na Linuksie z czcionką DejaVu Sans (brak Segoe UI), więc metryki tekstu różnią się nieznacznie od Windows.
 - Skala 100%. Macierz DPI 125–200%, dotyk, czytnik ekranu i okno 600×440 nadal wymagają ręcznej weryfikacji na Windows.
 - Zrzuty nie zastępują testów manualnych opisanych w [TEST_PLAN.md](TEST_PLAN.md).

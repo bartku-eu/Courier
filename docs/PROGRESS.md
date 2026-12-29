@@ -1,5 +1,20 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-29 · Nowy panel ustawień
+
+- Lewa nawigacja w karcie 4 DIP (224 DIP, elementy 42 DIP, aktywny z akcentowym paskiem); treść w kartach 4 DIP z paddingiem 16 DIP.
+- Pola i przyciski panelu 36 DIP z promieniem 4 DIP; własny przełącznik 44×24 DIP bez angielskich napisów `On/Off`; kafelki motywu z podglądem.
+- Rozdzielone sekcje: Ogólne (język, zachowanie, konflikty nazw), Wygląd (motyw), Transfery, Połączenia, Skróty (keycapy), O aplikacji (logo, wersja, system, dane). Wszystkie teksty PL/EN i dotychczasowe ustawienia zachowane.
+- Poniżej 800 DIP nawigacja przechodzi nad treść, a wiersze z kontrolkami układają się pionowo.
+- Testy headless: `tests/Courier.UiTests` — 4 nowe testy panelu ustawień (karty/kontrolki/dostępność, osobne sekcje i zmiana motywu, zapis przełączników i języka, responsywność). Razem 70 testów jednostkowych + 8 UI.
+- Zrzuty: `05-settings-dark.png` oraz nowe `14`–`18` (Wygląd, Skróty, Połączenia, O aplikacji, motyw jasny).
+
+## 2026-12-29 · Zakładki 180×36 i przewijanie paska kart
+
+- Stała szerokość zakładki 180 DIP, wysokość 36 DIP.
+- Strzałki przewijania po prawej stronie paska pojawiają się tylko przy nadmiarze kart, przewijają o 180 DIP i są nieaktywne na krańcach; aktywna karta jest automatycznie widoczna po wyborze/dodaniu/zamknięciu/zmianie rozmiaru; obsługa rolki myszy i gestu poziomego.
+- Testy headless: `tests/Courier.UiTests` (4 testy: rozmiar, brak strzałek, strzałki + przewijanie w obie strony + ukrycie po poszerzeniu, auto-scroll). Razem 70 testów jednostkowych + 4 UI.
+
 ## 2026-12-29 · Styl techniczny Termsy
 
 - Okno główne i dialogi: 0 DIP narożników; DWM `DWMWCP_DONOTROUND` (Windows 11) zachowuje natywny frame, resize, snap, cień i max/restore.

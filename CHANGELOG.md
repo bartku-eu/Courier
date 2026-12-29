@@ -2,6 +2,8 @@
 
 ## Niepublikowane
 
+- Panel ustawień przeprojektowany w stylu technicznym: karty 4 DIP (padding 16), lewa nawigacja z akcentowym zaznaczeniem, własne pola i przełączniki 44×24 DIP bez `On/Off`, kafelki motywu z podglądem, sekcje Ogólne/Wygląd/Transfery/Połączenia/Skróty/O aplikacji rozdzielone i responsywne poniżej 800 DIP. Polskie/angielskie teksty i wszystkie dotychczasowe ustawienia zachowane; nowe testy headless (`SettingsPageTests`).
+- Zakładki o stałej szerokości 180×36 DIP; pasek kart z przewijaniem strzałkami (tylko przy nadmiarze, 180 DIP, nieaktywne na krańcach), obsługą kółka myszy/gestu poziomego i automatycznym przewijaniem aktywnej karty. Nowe testy headless `tests/Courier.UiTests`.
 - Styl techniczny (wzór Termsy): kwadratowe narożniki okna i dialogów 0 DIP (DWM bez zaokrąglania, z zachowaniem ramki/snap/cień), karty i panele 4 DIP, padding kart 16 DIP (kompakt 12), belka i zakładki 36/0 DIP.
 - Start: przycisk dodawania zmieniony na akcentowy „+ Nowa lokalizacja” po prawej stronie paska (na wąskim oknie sam plus z tooltipem).
 - Ekran Start: usunięty nagłówek z logo i nazwą; pasek akcji na górze (przyciski po lewej, szukajka po środku, „+” po prawej); Ulubione w responsywnej siatce 3/2/1 kolumn (kafle bez gwiazdek, „⋯” widoczne po najechaniu); Ostatnio otwierane jako czyste wiersze.

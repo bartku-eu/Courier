@@ -43,6 +43,13 @@ internal static class Program
         Call(dark, "Render");
         Pump();
         Capture(dark, output, "12-new-tab-dark.png", darkTheme: true);
+        var manyVm = Field<ShellViewModel>(dark, "vm");
+        for (var i = 0; i < 7; i++) { manyVm.Add(); Call(dark, "ConfigureNewTab"); }
+        for (var i = 0; i < manyVm.Tabs.Count; i++) manyVm.Tabs[i].Title = i == 0 ? "Start" : "Dokumenty " + i;
+        manyVm.Select(manyVm.Tabs[0]);
+        Call(dark, "Render");
+        Pump();
+        Capture(dark, output, "13-many-tabs-dark.png", darkTheme: true);
         dark.Close();
         Pump();
 
@@ -82,11 +89,19 @@ internal static class Program
         dark.Close();
         Pump();
 
-        // 5. Settings, general section.
+        // 5. Settings: general, appearance, shortcuts, connections and about sections.
         dark = OpenWindow(sample, ThemeChoice.Dark, "dark");
         Call(dark, "OpenPage", "Settings");
         Pump();
         Capture(dark, output, "05-settings-dark.png", darkTheme: true);
+        SetField(dark, "section", "Wygląd"); Call(dark, "Render"); Pump();
+        Capture(dark, output, "14-settings-appearance-dark.png", darkTheme: true);
+        SetField(dark, "section", "Skróty"); Call(dark, "Render"); Pump();
+        Capture(dark, output, "15-settings-shortcuts-dark.png", darkTheme: true);
+        SetField(dark, "section", "Połączenia"); Call(dark, "Render"); Pump();
+        Capture(dark, output, "16-settings-connections-dark.png", darkTheme: true);
+        SetField(dark, "section", "O aplikacji"); Call(dark, "Render"); Pump();
+        Capture(dark, output, "17-settings-about-dark.png", darkTheme: true);
         dark.Close();
         Pump();
 
@@ -105,9 +120,11 @@ internal static class Program
         dark.Close();
         Pump();
 
-        // 8. Start page, light theme.
+        // 8. Start page and settings, light theme.
         var light = OpenWindow(sample, ThemeChoice.Light, "light");
         Capture(light, output, "08-start-light.png", darkTheme: false);
+        Call(light, "OpenPage", "Settings"); Pump();
+        Capture(light, output, "18-settings-light.png", darkTheme: false);
         light.Close();
         Pump();
 

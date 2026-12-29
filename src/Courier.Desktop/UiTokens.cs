@@ -10,4 +10,5 @@ public static class UiTokens
     public const double CompactCardPadding = 12;
     public const double TitleBarHeight = 36;
     public const double TabStripHeight = 36;
+    public const double TabWidth = 180;
 }
