@@ -1,5 +1,10 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-29 · Ikona ukrytych plików
+
+- Oko przeniesione z belki do paska adresu każdego panelu (za ścieżką); aktywna wersja: niebieska z promieniami, nieaktywna: szara bez promieni. Działa niezależnie dla lewego i prawego panelu.
+- Testy 67/67; nowy zrzut `10-hidden-files-dark.png`.
+
 ## 2026-12-29 · Poprawki chromu i ścieżki
 
 - Pierwsza karta bez odstępu od lewej krawędzi.

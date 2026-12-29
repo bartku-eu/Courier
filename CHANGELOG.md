@@ -2,6 +2,7 @@
 
 ## Niepublikowane
 
+- Ikona ukrytych plików przeniesiona z belki do paska adresu każdego panelu (za ścieżką); aktywna jest niebieska z promieniami, nieaktywna szara bez promieni.
 - Dopracowanie chromu: pierwsza karta na lewo bez odstępu, ścieżka jako klikalne okruszki (breadcrumb, dwuklik edytuje), niższy nagłówek listy z równymi marginesami.
 - Nowy układ chromu: belka z logo i akcjami (Nowy bez chevrona — menu folder/plik), karty pod belką, pasek adresu pod kartami; wyszukiwanie rozwijane z belki (ikona lupy / Ctrl+F), ukryte pliki jako ikona oka; usunięto osobne wiersze filtrów i dolny pasek akcji.
 - Dopracowanie układu: karty bez zaokrągleń, eksplorator w trybie pojedynczym bez karty/ramki, Split z pojedynczą niebieską linią do zmiany proporcji paneli.

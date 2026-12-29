@@ -33,7 +33,7 @@ public partial class MainWindow {
   if(vm.Current.Split){var splitter=new GridSplitter{Width=32,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Stretch,Background=Brushes.Transparent};ToolTip.SetTip(splitter,T("Zmień szerokość paneli","Resize panes"));Grid.SetColumn(splitter,1);panels.Children.Add(splitter);var divider=new Border{Width=2,HorizontalAlignment=HorizontalAlignment.Center,Background=Accent,IsHitTestVisible=false};Grid.SetColumn(divider,1);panels.Children.Add(divider);AttachTouchSplitter(panels,splitter);var right=FilePanel(vm.Current.Right,1);Grid.SetColumn(right,2);panels.Children.Add(right);}
   return panels;
  }
- Button PaneIcon(string icon,string label,Action action){var button=ChromeButton(icon,label,action,40);button.Height=36;return button;}
+ Button PaneIcon(string icon,string label,Action action,IBrush? ink=null){var button=ChromeButton(icon,label,action,40,ink);button.Height=36;return button;}
  async Task BrowseAsync(PanelState panel,string path,int history=0){
   if(operationCancellation!=null)return;var endpoint=Endpoint(panel);if(endpoint.IsRemote&&transfers.Uses(endpoint))return;var version=++panel.LoadVersion;
   try {
@@ -85,7 +85,7 @@ public partial class MainWindow {
  }
  Control FilePanel(PanelState panel,int index){
   var wrap=new Grid{RowDefinitions=new RowDefinitions("Auto,Auto,*,Auto")};
-  var nav=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,Auto,*,Auto,Auto"),Margin=new Thickness(0,0,0,8)};
+  var nav=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,Auto,*,Auto,Auto,Auto"),Margin=new Thickness(0,0,0,8)};
   var arrows=new StackPanel{Orientation=Orientation.Horizontal,Spacing=2};
   var back=PaneIcon("back",T("Wstecz","Back"),()=>{if(panel.Back.TryPeek(out var p))_ = BrowseAsync(panel,p,-1);});back.IsEnabled=panel.Back.Count>0;arrows.Children.Add(back);
   var forward=PaneIcon("forward",T("Dalej","Forward"),()=>{if(panel.Forward.TryPeek(out var p))_ = BrowseAsync(panel,p,1);});forward.IsEnabled=panel.Forward.Count>0;arrows.Children.Add(forward);
@@ -98,7 +98,8 @@ public partial class MainWindow {
   ToolTip.SetTip(drives,Endpoint(panel).IsRemote?T("SFTP — katalog główny","SFTP — root directory"):T("Dysk bieżącego folderu — wybierz, aby otworzyć katalog główny","Current folder drive — select to open its root"));
   drives.SelectionChanged+=(_,_)=>{if(drives.SelectedItem is string d&&!string.Equals(d,panel.Path,LocalFileProvider.Comparison))_ = BrowseAsync(panel,d);};Grid.SetColumn(drives,1);nav.Children.Add(drives);
   var pathBar=PathBar(panel);Grid.SetColumn(pathBar,2);nav.Children.Add(pathBar);pathBoxes[panel]=pathBar;
-  var pick=PaneIcon(panel.RemoteLocation==null?"folder":"server",T("Wybierz lokalizację","Choose location"),()=>{});AttachLocationMenu(pick,panel);Grid.SetColumn(pick,3);nav.Children.Add(pick);var split=PaneIcon(vm.Current.Split?"single":"split",vm.Current.Split?T("Jeden panel","Single pane"):T("Dwa panele","Split view"),ToggleSplitView);Grid.SetColumn(split,4);nav.Children.Add(split);wrap.Children.Add(nav);
+  var hidden=PaneIcon(panel.ShowHidden?"eye-rays":"eye",panel.ShowHidden?T("Ukryte pliki: widoczne","Hidden files: shown"):T("Ukryte pliki: ukryte","Hidden files: hidden"),()=>{panel.ShowHidden=!panel.ShowHidden;Render();},panel.ShowHidden?Accent:IconInk);Grid.SetColumn(hidden,3);nav.Children.Add(hidden);
+  var pick=PaneIcon(panel.RemoteLocation==null?"folder":"server",T("Wybierz lokalizację","Choose location"),()=>{});AttachLocationMenu(pick,panel);Grid.SetColumn(pick,4);nav.Children.Add(pick);var split=PaneIcon(vm.Current.Split?"single":"split",vm.Current.Split?T("Jeden panel","Single pane"):T("Dwa panele","Split view"),ToggleSplitView);Grid.SetColumn(split,5);nav.Children.Add(split);wrap.Children.Add(nav);
   var message=Text(panel.Error??"",12,Brushes.Orange);message.TextWrapping=TextWrapping.Wrap;message.Margin=new Thickness(0,4);message.IsVisible=panel.Error!=null;Grid.SetRow(message,1);wrap.Children.Add(message);
   const string columns="28,*,80,90,140";
   var header=new Grid{ColumnDefinitions=new ColumnDefinitions(columns),Height=32,Background=Brush.Parse(dark?"#172332":"#EDF3FA"),Margin=new Thickness(0,2,0,4)};

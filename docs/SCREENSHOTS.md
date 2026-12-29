@@ -52,6 +52,12 @@ Formularz profilu SFTP: host, port, użytkownik, metoda uwierzytelniania i folde
 
 Pole szukania jest ukryte pod ikoną lupy (lub `Ctrl+F`) i filtruje listę aktywnego panelu.
 
+### Ukryte pliki
+
+![Ukryte pliki](screenshots/10-hidden-files-dark.png)
+
+Ikona oka w pasku adresu jest niebieska z promieniami, gdy ukryte pliki są widoczne.
+
 ### Start — motyw jasny
 
 ![Start w jasnym motywie](screenshots/08-start-light.png)

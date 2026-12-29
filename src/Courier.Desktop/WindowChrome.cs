@@ -11,7 +11,7 @@ using Avalonia.Automation;
 namespace Courier;
 public partial class MainWindow
 {
-    TextBox? titleSearchBox; Border? titleSearchFrame; Button? titleSearchButton; Button? titleHiddenButton; bool titleSearchOpen, syncingTitleSearch;
+    TextBox? titleSearchBox; Border? titleSearchFrame; Button? titleSearchButton; bool titleSearchOpen, syncingTitleSearch;
     bool IsExplorerTab => !vm.Current.IsStart && vm.Current.View=="Files";
     void UpdateInsets() { layout.Margin=WindowState==WindowState.Maximized?OffScreenMargin:new Thickness(0); }
     Control Glyph(string name,double size=18,IBrush? ink=null)
@@ -38,7 +38,8 @@ public partial class MainWindow
             "move-other"=>"M3,7 L10,7 M3,12 L21,12 M3,17 L10,17 M16,7 L21,12 L16,17",
             "chevron"=>"M7,9 L12,14 L17,9",
             "search"=>"M10.5,4 A6.5,6.5 0 1 1 10.5,17 A6.5,6.5 0 1 1 10.5,4 Z M15.5,15.5 L20.5,20.5",
-            "eye"=>"M2,12 C5,6.8 8.3,4 12,4 C15.7,4 19,6.8 22,12 C19,17.2 15.7,20 12,20 C8.3,20 5,17.2 2,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12",
+            "eye"=>"M4,12 C6.4,8.5 9.1,6.2 12,6.2 C14.9,6.2 17.6,8.5 20,12 C17.6,15.5 14.9,17.8 12,17.8 C9.1,17.8 6.4,15.5 4,12 Z M14.3,12 A2.3,2.3 0 1 1 9.7,12 A2.3,2.3 0 1 1 14.3,12",
+            "eye-rays"=>"M4,12 C6.4,8.5 9.1,6.2 12,6.2 C14.9,6.2 17.6,8.5 20,12 C17.6,15.5 14.9,17.8 12,17.8 C9.1,17.8 6.4,15.5 4,12 Z M14.3,12 A2.3,2.3 0 1 1 9.7,12 A2.3,2.3 0 1 1 14.3,12 M12,1.4 L12,4.2 M12,19.8 L12,22.6 M1.2,12 L2.8,12 M21.2,12 L22.8,12 M4.6,3.5 L5.9,4.8 M19.4,3.5 L18.1,4.8 M4.6,20.5 L5.9,19.2 M19.4,20.5 L18.1,19.2",
             "home"=>"M3,11 L12,3 L21,11 M6,9 L6,20 L10,20 L10,15 L14,15 L14,20 L18,20 L18,9",
             "folder"=>"M4,7 Q4,5.5 5.5,5 L9.5,5 Q10.4,5 11,5.6 L12.2,7 L18.5,7 Q20,7 20,8.5 L20,18 Q20,19.5 18.5,19.5 L5.5,19.5 Q4,19.5 4,18 Z",
             "file"=>"M6,3 L14,3 L19,8 L19,20 L6,20 Z M14,3 L14,8 L19,8 M9,12 L16,12 M9,16 L14,16",
@@ -85,12 +86,6 @@ public partial class MainWindow
         if(titleSearchButton!=null)titleSearchButton.IsVisible=false;
         titleSearchBox?.Focus();
     }
-    void ToggleHiddenFiles()
-    {
-        var panel=ActivePanel;panel.ShowHidden=!panel.ShowHidden;
-        if(listUpdaters.TryGetValue(panel,out var update))update();
-        SyncTitleBarState();
-    }
     void SyncTitleBarState()
     {
         if(titleSearchBox!=null){
@@ -99,14 +94,10 @@ public partial class MainWindow
             if(titleSearchFrame!=null)titleSearchFrame.IsVisible=show;
             if(titleSearchButton!=null)titleSearchButton.IsVisible=!show;
         }
-        if(titleHiddenButton!=null){
-            titleHiddenButton.Content=Glyph("eye",17,ActivePanel.ShowHidden?Accent:IconInk);
-            ToolTip.SetTip(titleHiddenButton,ActivePanel.ShowHidden?T("Ukryte pliki: widoczne","Hidden files: shown"):T("Ukryte pliki: ukryte","Hidden files: hidden"));
-        }
     }
     Control BuildTitleBar()
     {
-        titleSearchBox=null;titleSearchFrame=null;titleSearchButton=null;titleHiddenButton=null;
+        titleSearchBox=null;titleSearchFrame=null;titleSearchButton=null;
         var bar=new Grid { Name="TitleBar",ColumnDefinitions=new ColumnDefinitions("*,Auto"),Background=TitleSurface };
         var left=new StackPanel { Orientation=Orientation.Horizontal,Spacing=2,Margin=new Thickness(10,0,0,0),VerticalAlignment=VerticalAlignment.Center };
         left.Children.Add(new Border{Width=34,Height=34,Child=Logo(24),VerticalAlignment=VerticalAlignment.Center});
@@ -152,7 +143,6 @@ public partial class MainWindow
             box.TextChanged+=(_,_)=>{if(!syncingTitleSearch)ApplyFilterText(box.Text??"");};
             box.KeyDown+=(_,e)=>{if(e.Key==Key.Escape){e.Handled=true;CloseTitleSearch();}};
             right.Children.Add(searchButton);right.Children.Add(searchFrame);
-            var hidden=ChromeButton("eye",T("Ukryte pliki: ukryte","Hidden files: hidden"),ToggleHiddenFiles,36,IconInk,17);titleHiddenButton=hidden;right.Children.Add(hidden);
             right.Children.Add(new Border{Width=1,Height=18,Background=Line,Margin=new Thickness(4,0)});
         }
         right.Children.Add(ChromeButton("settings",T("Ustawienia","Settings"),()=>OpenPage("Settings"),40,IconInk,17));

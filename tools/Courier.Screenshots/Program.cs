@@ -49,6 +49,12 @@ internal static class Program
         if (searchBox != null) searchBox.Text = "faktury";
         Pump();
         Capture(dark, output, "09-search-open-dark.png", darkTheme: true);
+        Call(dark, "CloseTitleSearch");
+        var explorerVm = Field<ShellViewModel>(dark, "vm");
+        explorerVm.Current.Left.ShowHidden = true;
+        Call(dark, "Render");
+        Pump();
+        Capture(dark, output, "10-hidden-files-dark.png", darkTheme: true);
         dark.Close();
         Pump();
 
