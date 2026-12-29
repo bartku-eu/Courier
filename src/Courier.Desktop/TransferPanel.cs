@@ -89,7 +89,7 @@ public partial class MainWindow {
   var text=new TextBlock{Text=label,FontSize=12,VerticalAlignment=VerticalAlignment.Center,Foreground=accent?Accent:Muted};
   var button=SubtleButton(text,action,accent);AutomationProperties.SetName(button,label);return button;
  }
- void MountTransferHost(){transferHost=new ContentControl();Grid.SetRow(transferHost,2);layout.Children.Add(transferHost);terminalSignature="";UpdateTransfers();}
+ void MountTransferHost(){transferHost=new ContentControl();Grid.SetRow(transferHost,3);layout.Children.Add(transferHost);terminalSignature="";UpdateTransfers();}
  void BuildTransferHost(IReadOnlyList<TransferSnapshot> snapshots){
   transferRows.Clear();var outer=new StackPanel{Spacing=0};
   if(operationCancellation!=null)outer.Children.Add(OperationPanel());

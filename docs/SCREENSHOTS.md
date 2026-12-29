@@ -46,6 +46,12 @@ Panel kolejki po zakończonej kopii lokalnej: ścieżki źródła i celu, stan, 
 
 Formularz profilu SFTP: host, port, użytkownik, metoda uwierzytelniania i folder początkowy. Sekret podaje się przy połączeniu.
 
+### Wyszukiwanie w belce
+
+![Wyszukiwanie w belce](screenshots/09-search-open-dark.png)
+
+Pole szukania jest ukryte pod ikoną lupy (lub `Ctrl+F`) i filtruje listę aktywnego panelu.
+
 ### Start — motyw jasny
 
 ![Start w jasnym motywie](screenshots/08-start-light.png)

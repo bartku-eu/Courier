@@ -1,5 +1,12 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-29 · Nowy układ chromu (belka + karty + adres)
+
+- Belka: logo, akcje plikowe (Nowy jako menu folder/plik bez chevrona), lupa otwierająca pole szukania w belce (Ctrl+F), oko (ukryte pliki), ustawienia, przyciski okna.
+- Karty w osobnym pasku pod belką; pasek adresu z kompaktowym dyskiem pod kartami.
+- Usunięto wiersz filtrów i dolny pasek akcji; wyszukiwanie i ukryte działają na aktywnym panelu (w Split aktywny panel ma akcentową ramkę pola ścieżki).
+- Testy 67/67; zrzuty headless odświeżone (także `09-search-open-dark.png`).
+
 ## 2026-12-29 · Poprawki układu po nowym stylu
 
 - Karty w belce bez zaokrągleń (proste górne narożniki).

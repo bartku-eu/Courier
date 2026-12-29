@@ -2,6 +2,7 @@
 
 ## Niepublikowane
 
+- Nowy układ chromu: belka z logo i akcjami (Nowy bez chevrona — menu folder/plik), karty pod belką, pasek adresu pod kartami; wyszukiwanie rozwijane z belki (ikona lupy / Ctrl+F), ukryte pliki jako ikona oka; usunięto osobne wiersze filtrów i dolny pasek akcji.
 - Dopracowanie układu: karty bez zaokrągleń, eksplorator w trybie pojedynczym bez karty/ramki, Split z pojedynczą niebieską linią do zmiany proporcji paneli.
 - Nowy płaski styl: nieprzezroczysty pasek tytułu i dialogów (36 DIP, bez Acrylic/Mica/Glass), płaskie karty w górnej belce z akcentowym podkreśleniem, konturowy zestaw ikon w stylu Noteix, paleta bez zmian.
 - Nowy standard `Release.md`: numeryczny Build ID `YYMMDDNNN` dla każdej kompilacji, `build-state.json` i `tools/allocate_build_id.py`; usunięto wersjonowanie 0.x i starą paczkę z `Releases/`. Build ID widoczny w tytule i O aplikacji (`Beta · Build ...`). Platforma główna: Windows 11 desktop + Surface Go 2 150%; Linux odłożony po RTM.

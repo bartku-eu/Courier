@@ -44,6 +44,11 @@ internal static class Program
         dark = OpenWindow(sample, ThemeChoice.Dark, "dark");
         ShowExplorer(dark, sample, split: false);
         Capture(dark, output, "02-explorer-dark.png", darkTheme: true);
+        Call(dark, "ToggleTitleSearch");
+        var searchBox = Field<TextBox?>(dark, "titleSearchBox");
+        if (searchBox != null) searchBox.Text = "faktury";
+        Pump();
+        Capture(dark, output, "09-search-open-dark.png", darkTheme: true);
         dark.Close();
         Pump();
 
