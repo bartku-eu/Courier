@@ -1,5 +1,10 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-29 · Zamykanie sekcji w Split
+
+- W Split każda sekcja ma X („Zamknij tę sekcję”) zamykające dokładnie ten panel; drugi zajmuje całość. Pojedynczy widok: Split otwiera drugą sekcję.
+- Testy 67/67; zrzuty headless odświeżone.
+
 ## 2026-12-29 · Kompaktowy nagłówek eksploratora
 
 - Górny margines treści eksploratora 4 DIP (Start/Ustawienia bez zmian), dolny margines paska adresu 4 DIP, nagłówek listy bez górnego marginesu.
