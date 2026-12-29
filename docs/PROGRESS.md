@@ -1,5 +1,12 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-29 · Połączone pole adresu i delikatna linia Split
+
+- Dropdown dysku i breadcrumb w jednej ramce z separatorem; root (/ lub C:) nie jest powtarzany w ścieżce; w rootcie szare „Folder główny”.
+- Edycja pełnej ścieżki: dwuklik na polu lub Ctrl+L; Enter przechodzi, Esc wraca do breadcrumbów.
+- Linia Split: 1 px w kolorze `Line`, obszar chwytu nadal 32 px.
+- Testy 67/67; zrzuty headless odświeżone.
+
 ## 2026-12-29 · Ikona ukrytych plików
 
 - Oko przeniesione z belki do paska adresu każdego panelu (za ścieżką); aktywna wersja: niebieska z promieniami, nieaktywna: szara bez promieni. Działa niezależnie dla lewego i prawego panelu.

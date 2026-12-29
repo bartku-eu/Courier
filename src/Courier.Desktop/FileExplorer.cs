@@ -20,6 +20,7 @@ public partial class MainWindow {
  readonly Dictionary<PanelState,Border> panelFrames=new();
  readonly Dictionary<PanelState,Action> listUpdaters=new();
  readonly Dictionary<PanelState,Border> pathBoxes=new();
+ readonly Dictionary<PanelState,Action> pathEditActions=new();
  PanelState ActivePanel=>vm.Current.Active==1&&vm.Current.Split?vm.Current.Right:vm.Current.Left;
  async Task PickFolderAsync(PanelState? panel=null){
   if(operationCancellation!=null)return;
@@ -28,9 +29,9 @@ public partial class MainWindow {
  }
  async Task OpenLocalAsync(string path){if(operationCancellation!=null)return;UseLocal(vm.Current.Left);vm.Open(System.IO.Path.GetFileName(path.TrimEnd(System.IO.Path.DirectorySeparatorChar)));vm.Current.Split=splitDefault;ConfigureNewTab();await BrowseAsync(vm.Current.Left,path);}
  Control Explorer(){
-  panelFrames.Clear();listUpdaters.Clear();pathBoxes.Clear();
+  panelFrames.Clear();listUpdaters.Clear();pathBoxes.Clear();pathEditActions.Clear();
   var panels=new Grid{ColumnDefinitions=new ColumnDefinitions(vm.Current.Split?"*,12,*":"*")};panels.Children.Add(FilePanel(vm.Current.Left,0));
-  if(vm.Current.Split){var splitter=new GridSplitter{Width=32,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Stretch,Background=Brushes.Transparent};ToolTip.SetTip(splitter,T("Zmień szerokość paneli","Resize panes"));Grid.SetColumn(splitter,1);panels.Children.Add(splitter);var divider=new Border{Width=2,HorizontalAlignment=HorizontalAlignment.Center,Background=Accent,IsHitTestVisible=false};Grid.SetColumn(divider,1);panels.Children.Add(divider);AttachTouchSplitter(panels,splitter);var right=FilePanel(vm.Current.Right,1);Grid.SetColumn(right,2);panels.Children.Add(right);}
+  if(vm.Current.Split){var splitter=new GridSplitter{Width=32,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Stretch,Background=Brushes.Transparent};ToolTip.SetTip(splitter,T("Zmień szerokość paneli","Resize panes"));Grid.SetColumn(splitter,1);panels.Children.Add(splitter);var divider=new Border{Width=1,HorizontalAlignment=HorizontalAlignment.Center,Background=Line,IsHitTestVisible=false};Grid.SetColumn(divider,1);panels.Children.Add(divider);AttachTouchSplitter(panels,splitter);var right=FilePanel(vm.Current.Right,1);Grid.SetColumn(right,2);panels.Children.Add(right);}
   return panels;
  }
  Button PaneIcon(string icon,string label,Action action,IBrush? ink=null){var button=ChromeButton(icon,label,action,40,ink);button.Height=36;return button;}
@@ -46,60 +47,73 @@ public partial class MainWindow {
  }
  IBrush PanelPathBorder(PanelState state)=>vm.Current.Split&&ReferenceEquals(state,ActivePanel)?Brush.Parse(dark?"#446C99":"#9DBBE0"):Line;
  void Activate(PanelState panel,int index){vm.Current.Active=index;foreach(var (state,box) in pathBoxes)box.BorderBrush=PanelPathBorder(state);SyncTitleBarState();}
- Border PathBar(PanelState panel){
+ Border AddressBar(PanelState panel){
   var ep=Endpoint(panel);
+  var pathRoot=ep.IsRemote?"/":(System.IO.Path.GetPathRoot(panel.Path)??"");
+  var driveNames=ep.IsRemote?new List<string>{"/"}:System.IO.DriveInfo.GetDrives().Select(d=>d.Name).ToList();
+  if(!string.IsNullOrEmpty(pathRoot)&&!driveNames.Any(d=>string.Equals(d,pathRoot,LocalFileProvider.Comparison)))driveNames.Add(pathRoot);
+  var driveItems=driveNames.Select(d=>(Label:d=="/"?"/":d.TrimEnd('\\','/'),Target:d)).ToList();
+  var selected=driveItems.FirstOrDefault(x=>string.Equals(x.Target,pathRoot,LocalFileProvider.Comparison));
+  var selectedLabel=string.IsNullOrEmpty(selected.Label)?(pathRoot=="/"?"/":pathRoot.TrimEnd('\\','/')):selected.Label;
+  var driveContent=new StackPanel{Orientation=Orientation.Horizontal,Spacing=4,VerticalAlignment=VerticalAlignment.Center};
+  driveContent.Children.Add(Text(selectedLabel,12));driveContent.Children.Add(Glyph("chevron",12,IconInk));
+  var driveButton=SubtleButton(driveContent,()=>{});
+  driveButton.Padding=new Thickness(8,0);driveButton.MinHeight=32;driveButton.Height=32;driveButton.VerticalAlignment=VerticalAlignment.Center;
+  var driveMenu=new MenuFlyout();
+  foreach(var item in driveItems){var mi=new MenuItem{Header=item.Label};var target=item.Target;mi.Click+=(_,_)=>_ = BrowseAsync(panel,target);driveMenu.Items.Add(mi);}
+  driveButton.Flyout=driveMenu;
+  ToolTip.SetTip(driveButton,ep.IsRemote?T("SFTP — katalog główny","SFTP — root directory"):T("Dysk bieżącego folderu — wybierz, aby otworzyć katalog główny","Current folder drive — select to open its root"));
+  Avalonia.Automation.AutomationProperties.SetName(driveButton,T("Dysk","Drive")+" "+selectedLabel);
   var crumbs=new StackPanel{Orientation=Orientation.Horizontal,Spacing=0,VerticalAlignment=VerticalAlignment.Center};
   var scroll=new ScrollViewer{Content=crumbs,HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,VerticalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,VerticalAlignment=VerticalAlignment.Center};
   var editable=new TextBox{Text=panel.Path,CornerRadius=new CornerRadius(5),BorderThickness=new Thickness(0),Padding=new Thickness(10,0),MinHeight=32,VerticalContentAlignment=VerticalAlignment.Center,Background=Brushes.Transparent,FontSize=13,IsVisible=false};
-  editable.VerticalAlignment=VerticalAlignment.Center;
+  editable.Resources["TextControlBackground"]=Brushes.Transparent;editable.Resources["TextControlBackgroundPointerOver"]=Brushes.Transparent;editable.Resources["TextControlBackgroundFocused"]=Brushes.Transparent;
+  editable.Resources["TextControlBorderBrush"]=Brushes.Transparent;editable.Resources["TextControlBorderBrushPointerOver"]=Brushes.Transparent;editable.Resources["TextControlBorderBrushFocused"]=Brushes.Transparent;
+  editable.FocusAdorner=null;editable.VerticalAlignment=VerticalAlignment.Center;
   Border bar=null!;
   void Add(string label,string target){
    if(crumbs.Children.Count>0){var sep=Text("›",12,Muted);sep.Margin=new Thickness(1,0);crumbs.Children.Add(sep);}
-   var button=new Button{Content=Text(label,13),Background=Brushes.Transparent,BorderThickness=new Thickness(0),Padding=new Thickness(6,0),MinHeight=30,Height=30,CornerRadius=new CornerRadius(4),VerticalContentAlignment=VerticalAlignment.Center,HorizontalContentAlignment=HorizontalAlignment.Left};
-   button.Click+=(_,_)=>_ = BrowseAsync(panel,target);
+   var content=Text(label,13);content.VerticalAlignment=VerticalAlignment.Center;
+   var button=SubtleButton(content,()=>_ = BrowseAsync(panel,target));
+   button.Padding=new Thickness(6,0);button.MinHeight=30;button.Height=30;button.VerticalAlignment=VerticalAlignment.Center;
    crumbs.Children.Add(button);
   }
   void ShowCrumbs(){
    crumbs.Children.Clear();
-   var path=panel.Path;
-   var root=ep.IsRemote?"/":(System.IO.Path.GetPathRoot(path)??"");
-   var labelRoot=root.TrimEnd('\\','/');if(string.IsNullOrEmpty(labelRoot))labelRoot=root;
-   Add(labelRoot,root);
-   var current=root;
-   var rest=root.Length>0&&path.Length>=root.Length?path[root.Length..]:path;
+   var path=panel.Path;var rest=pathRoot.Length>0&&path.Length>=pathRoot.Length?path[pathRoot.Length..]:path;
+   var current=pathRoot;var added=false;
    foreach(var part in rest.Split(new[]{'\\','/'},StringSplitOptions.RemoveEmptyEntries)){
     current=ep.IsRemote?RemotePath.Child(current,part):System.IO.Path.Combine(current,part);
-    Add(part,current);
+    Add(part,current);added=true;
    }
+   if(!added){var rootText=Text(T("Folder główny","Root folder"),12,Muted);rootText.Margin=new Thickness(8,0);crumbs.Children.Add(rootText);}
    editable.IsVisible=false;scroll.IsVisible=true;
   }
-  void EditPath(){
-   editable.Text=panel.Path;scroll.IsVisible=false;editable.IsVisible=true;editable.Focus();editable.SelectAll();
-  }
-  bar=new Border{CornerRadius=new CornerRadius(6),BorderBrush=PanelPathBorder(panel),BorderThickness=new Thickness(1),Background=Surface,MinHeight=34,Margin=new Thickness(4,0),VerticalAlignment=VerticalAlignment.Center,ClipToBounds=true,Child=new Grid{Children={scroll,editable}}};
-  ToolTip.SetTip(bar,T("Kliknij element ścieżki, aby przejść; dwuklik edytuje ścieżkę","Click a path segment to navigate; double-click to edit path"));
+  void EditPath(){editable.Text=panel.Path;scroll.IsVisible=false;editable.IsVisible=true;editable.Focus();editable.SelectAll();}
+  var separator=new Border{Width=1,Background=Line,VerticalAlignment=VerticalAlignment.Stretch,Margin=new Thickness(0,6)};
+  var inner=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,Auto,*")};
+  Grid.SetColumn(driveButton,0);inner.Children.Add(driveButton);
+  Grid.SetColumn(separator,1);inner.Children.Add(separator);
+  var contentArea=new Grid{Children={scroll,editable}};Grid.SetColumn(contentArea,2);inner.Children.Add(contentArea);
+  bar=new Border{CornerRadius=new CornerRadius(6),BorderBrush=PanelPathBorder(panel),BorderThickness=new Thickness(1),Background=Surface,MinHeight=34,Margin=new Thickness(4,0),VerticalAlignment=VerticalAlignment.Center,ClipToBounds=true,Child=inner};
+  ToolTip.SetTip(bar,T("Kliknij element ścieżki, aby przejść; dwuklik lub Ctrl+L edytuje ścieżkę","Click a path segment to navigate; double-click or Ctrl+L edits the path"));
   bar.DoubleTapped+=(_,e)=>{if(e.Source is Visual v&&v.GetSelfAndVisualAncestors().OfType<Button>().Any())return;EditPath();};
-  editable.KeyDown+=(_,e)=>{if(e.Key==Key.Enter){e.Handled=true;var target=editable.Text??panel.Path;_ = BrowseAsync(panel,target);}else if(e.Key==Key.Escape){e.Handled=true;ShowCrumbs();}};
+  editable.GotFocus+=(_,_)=>bar.BorderBrush=Accent;editable.LostFocus+=(_,_)=>bar.BorderBrush=PanelPathBorder(panel);
+  editable.KeyDown+=(_,e)=>{if(e.Key==Key.Enter){e.Handled=true;_ = BrowseAsync(panel,editable.Text??panel.Path);}else if(e.Key==Key.Escape){e.Handled=true;ShowCrumbs();}};
+  pathEditActions[panel]=EditPath;
   ShowCrumbs();
   return bar;
  }
  Control FilePanel(PanelState panel,int index){
   var wrap=new Grid{RowDefinitions=new RowDefinitions("Auto,Auto,*,Auto")};
-  var nav=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,Auto,*,Auto,Auto,Auto"),Margin=new Thickness(0,0,0,8)};
+  var nav=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,*,Auto,Auto,Auto"),Margin=new Thickness(0,0,0,8)};
   var arrows=new StackPanel{Orientation=Orientation.Horizontal,Spacing=2};
   var back=PaneIcon("back",T("Wstecz","Back"),()=>{if(panel.Back.TryPeek(out var p))_ = BrowseAsync(panel,p,-1);});back.IsEnabled=panel.Back.Count>0;arrows.Children.Add(back);
   var forward=PaneIcon("forward",T("Dalej","Forward"),()=>{if(panel.Forward.TryPeek(out var p))_ = BrowseAsync(panel,p,1);});forward.IsEnabled=panel.Forward.Count>0;arrows.Children.Add(forward);
   arrows.Children.Add(PaneIcon("up",T("W górę","Up"),()=>{var parent=Endpoint(panel).ParentPath(panel.Path);if(parent!=null)_ = BrowseAsync(panel,parent);}));arrows.Children.Add(PaneIcon("refresh",T("Odśwież","Refresh"),()=>_ = RefreshPanelAsync(panel)));nav.Children.Add(arrows);
-  var driveNames=Endpoint(panel).IsRemote?new List<string>{"/"}:System.IO.DriveInfo.GetDrives().Select(d=>d.Name).ToList();
-  var currentRoot=Endpoint(panel).IsRemote?"/":System.IO.Path.GetPathRoot(panel.Path);
-  if(!string.IsNullOrEmpty(currentRoot)&&!driveNames.Any(d=>string.Equals(d,currentRoot,LocalFileProvider.Comparison)))driveNames.Add(currentRoot);
-  var selectedDrive=driveNames.FirstOrDefault(d=>string.Equals(d,currentRoot,LocalFileProvider.Comparison));
-  var drives=new ComboBox{CornerRadius=new CornerRadius(6),BorderBrush=Line,Background=Surface,MinHeight=34,Width=64,MaxWidth=72,Padding=new Thickness(8,0,4,0),VerticalContentAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Left,ItemsSource=driveNames,SelectedItem=selectedDrive,Margin=new Thickness(4,0,4,0)};
-  ToolTip.SetTip(drives,Endpoint(panel).IsRemote?T("SFTP — katalog główny","SFTP — root directory"):T("Dysk bieżącego folderu — wybierz, aby otworzyć katalog główny","Current folder drive — select to open its root"));
-  drives.SelectionChanged+=(_,_)=>{if(drives.SelectedItem is string d&&!string.Equals(d,panel.Path,LocalFileProvider.Comparison))_ = BrowseAsync(panel,d);};Grid.SetColumn(drives,1);nav.Children.Add(drives);
-  var pathBar=PathBar(panel);Grid.SetColumn(pathBar,2);nav.Children.Add(pathBar);pathBoxes[panel]=pathBar;
-  var hidden=PaneIcon(panel.ShowHidden?"eye-rays":"eye",panel.ShowHidden?T("Ukryte pliki: widoczne","Hidden files: shown"):T("Ukryte pliki: ukryte","Hidden files: hidden"),()=>{panel.ShowHidden=!panel.ShowHidden;Render();},panel.ShowHidden?Accent:IconInk);Grid.SetColumn(hidden,3);nav.Children.Add(hidden);
-  var pick=PaneIcon(panel.RemoteLocation==null?"folder":"server",T("Wybierz lokalizację","Choose location"),()=>{});AttachLocationMenu(pick,panel);Grid.SetColumn(pick,4);nav.Children.Add(pick);var split=PaneIcon(vm.Current.Split?"single":"split",vm.Current.Split?T("Jeden panel","Single pane"):T("Dwa panele","Split view"),ToggleSplitView);Grid.SetColumn(split,5);nav.Children.Add(split);wrap.Children.Add(nav);
+  var addressBar=AddressBar(panel);Grid.SetColumn(addressBar,1);nav.Children.Add(addressBar);pathBoxes[panel]=addressBar;
+  var hidden=PaneIcon(panel.ShowHidden?"eye-rays":"eye",panel.ShowHidden?T("Ukryte pliki: widoczne","Hidden files: shown"):T("Ukryte pliki: ukryte","Hidden files: hidden"),()=>{panel.ShowHidden=!panel.ShowHidden;Render();},panel.ShowHidden?Accent:IconInk);Grid.SetColumn(hidden,2);nav.Children.Add(hidden);
+  var pick=PaneIcon(panel.RemoteLocation==null?"folder":"server",T("Wybierz lokalizację","Choose location"),()=>{});AttachLocationMenu(pick,panel);Grid.SetColumn(pick,3);nav.Children.Add(pick);var split=PaneIcon(vm.Current.Split?"single":"split",vm.Current.Split?T("Jeden panel","Single pane"):T("Dwa panele","Split view"),ToggleSplitView);Grid.SetColumn(split,4);nav.Children.Add(split);wrap.Children.Add(nav);
   var message=Text(panel.Error??"",12,Brushes.Orange);message.TextWrapping=TextWrapping.Wrap;message.Margin=new Thickness(0,4);message.IsVisible=panel.Error!=null;Grid.SetRow(message,1);wrap.Children.Add(message);
   const string columns="28,*,80,90,140";
   var header=new Grid{ColumnDefinitions=new ColumnDefinitions(columns),Height=32,Background=Brush.Parse(dark?"#172332":"#EDF3FA"),Margin=new Thickness(0,2,0,4)};
