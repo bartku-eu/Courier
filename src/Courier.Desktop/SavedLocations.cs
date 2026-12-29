@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using Avalonia.Styling;
 using Courier.Core;
 namespace Courier;
@@ -62,20 +64,69 @@ public partial class MainWindow {
   var more=Btn("⋯",()=>{});var menu=new MenuFlyout();foreach(var (label,action) in new (string,Action)[]{(T("Edytuj","Edit"),()=>_ = EditLocationAsync(location)),(T("Duplikuj","Duplicate"),()=>_ = DuplicateLocationAsync(location)),(T("Usuń wpis…","Delete entry…"),()=>_ = DeleteLocationAsync(location))}){var item=new MenuItem{Header=label};item.Click+=(_,_)=>action();menu.Items.Add(item);}if(location.Kind==LocationKind.Sftp){var forget=new MenuItem{Header=T("Zapomnij zapamiętany sekret","Forget saved secret")};forget.Click+=(_,_)=>_ = ForgetSecretAsync(location);menu.Items.Add(forget);}more.Flyout=menu;actions.Children.Add(more);Grid.SetColumn(actions,2);row.Children.Add(actions);return Card(row,new Thickness(12));
  }
  Control Dashboard(){
-  var content=new StackPanel{Spacing=20,MaxWidth=940,Margin=new Thickness(22,18)};
-  var hero=new StackPanel{Orientation=Orientation.Horizontal,Spacing=18};hero.Children.Add(Logo(68));hero.Children.Add(Stack(Text("Courier",36),Text(T("Twoje pliki. Lokalnie i zdalnie.","Your files. Local and remote."),17,Muted)));content.Children.Add(hero);
-  var search=new TextBox{Watermark=T("Szukaj zapisanych lokalizacji…","Search saved locations…"),CornerRadius=new CornerRadius(9),Background=Surface,MinHeight=36};
-  var favorites=new StackPanel{Spacing=9};var recent=new StackPanel{Spacing=7};
-  void Fill(){favorites.Children.Clear();recent.Children.Clear();var q=search.Text??"";
-   foreach(var location in appState.Locations.Where(l=>(q.Length>0||l.Favorite)&&(l.Name+" "+LocationDetail(l)).Contains(q,StringComparison.OrdinalIgnoreCase)))favorites.Children.Add(LocationRow(location));
-   if(favorites.Children.Count==0)favorites.Children.Add(Text(T("Brak lokalizacji. Dodaj pierwszą przyciskiem +.","No locations. Add your first with +."),13,Muted));
-   foreach(var entry in appState.Recent.Where(r=>r.Path.Contains(q,StringComparison.OrdinalIgnoreCase)).Take(8)){
-    var row=new Grid{ColumnDefinitions=new ColumnDefinitions("*,Auto"),ColumnSpacing=10};var button=Btn(entry.Path,()=>_ = OpenLocalAsync(entry.Path));button.HorizontalContentAlignment=HorizontalAlignment.Left;button.HorizontalAlignment=HorizontalAlignment.Stretch;row.Children.Add(button);var time=Text(entry.OpenedUtc.ToLocalTime().ToString("dd.MM HH:mm"),12,Muted);Grid.SetColumn(time,1);row.Children.Add(time);recent.Children.Add(row);
-   }if(recent.Children.Count==0)recent.Children.Add(Text(T("Otwierane foldery pojawią się tutaj.","Opened folders will appear here."),13,Muted));
+  var content=new StackPanel{Spacing=16,Margin=new Thickness(24,16,24,20),MaxWidth=1060};
+  var toolbar=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,*,Auto"),ColumnSpacing=8};
+  var quick=new StackPanel{Orientation=Orientation.Horizontal,Spacing=4};
+  Button Ghost(string icon,string label,Action action){
+   var row=new StackPanel{Orientation=Orientation.Horizontal,Spacing=6,VerticalAlignment=VerticalAlignment.Center};
+   row.Children.Add(Glyph(icon,15,IconInk));row.Children.Add(Text(label,12,Muted));
+   var b=SubtleButton(row,action);b.Padding=new Thickness(8,0);b.Height=36;b.MinHeight=36;b.VerticalAlignment=VerticalAlignment.Center;return b;
   }
-  search.TextChanged+=(_,_)=>Fill();var sr=new Grid{ColumnDefinitions=new ColumnDefinitions("*,Auto"),ColumnSpacing=10};sr.Children.Add(search);var add=Btn("+",()=>_ = EditLocationAsync(),true);ToolTip.SetTip(add,T("Nowa lokalizacja","New location"));Grid.SetColumn(add,1);sr.Children.Add(add);content.Children.Add(sr);
-  var shortcuts=new WrapPanel{Orientation=Orientation.Horizontal};shortcuts.Children.Add(Btn(T("Wszystkie lokalizacje","All locations"),()=>OpenPage("Locations")));shortcuts.Children.Add(Btn(T("Otwórz folder…","Open folder…"),()=>_ = PickFolderAsync()));shortcuts.Children.Add(Btn(T("Folder użytkownika","Home folder"),()=>_ = OpenLocalAsync(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))));content.Children.Add(shortcuts);
-  content.Children.Add(Text(T("★ Ulubione","★ Favorites"),18));content.Children.Add(favorites);content.Children.Add(Text(T("◷ Ostatnio otwierane","◷ Recently opened"),18));content.Children.Add(recent);Fill();return new ScrollViewer{Content=content};
+  quick.Children.Add(Ghost("folder",T("Folder lokalny","Local folder"),()=>_ = PickFolderAsync()));
+  quick.Children.Add(Ghost("folder",T("Wszystkie lokalizacje","All locations"),()=>OpenPage("Locations")));
+  quick.Children.Add(Ghost("home",T("Folder użytkownika","Home folder"),()=>_ = OpenLocalAsync(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))));
+  toolbar.Children.Add(quick);
+  var search=new TextBox{Watermark=T("Szukaj zapisanych lokalizacji…","Search saved locations…"),CornerRadius=new CornerRadius(8),Background=Surface,BorderBrush=Line,MinHeight=36,VerticalContentAlignment=VerticalAlignment.Center,Margin=new Thickness(8,0)};
+  Grid.SetColumn(search,1);toolbar.Children.Add(search);
+  var add=Btn("+",()=>_ = EditLocationAsync(),true);add.Width=36;add.Height=36;add.MinHeight=36;add.Padding=new Thickness(0);add.CornerRadius=new CornerRadius(8);Grid.SetColumn(add,2);toolbar.Children.Add(add);
+  content.Children.Add(toolbar);
+  var favGrid=new ResponsiveGrid{MinColumnWidth=270,MaxColumnWidth=340,ColumnSpacing=20,RowSpacing=8,MaxColumns=3};
+  var recentList=new StackPanel{Spacing=0};
+  var favTitle=Text(T("★ Ulubione","★ Favorites"),15);favTitle.FontWeight=FontWeight.SemiBold;favTitle.Margin=new Thickness(2,2,0,0);
+  var recentTitle=Text(T("◷ Ostatnio otwierane","◷ Recently opened"),15);recentTitle.FontWeight=FontWeight.SemiBold;recentTitle.Margin=new Thickness(2,2,0,0);
+  content.Children.Add(new StackPanel{Spacing=6,Children={favTitle,favGrid}});
+  content.Children.Add(new StackPanel{Spacing=6,Children={recentTitle,recentList}});
+  void Fill(){
+   favGrid.Children.Clear();recentList.Children.Clear();
+   var q=search.Text??"";
+   var favorites=appState.Locations.Where(l=>(q.Length>0||l.Favorite)&&(l.Name+" "+LocationDetail(l)).Contains(q,StringComparison.OrdinalIgnoreCase)).ToList();
+   foreach(var location in favorites)favGrid.Children.Add(FavoriteTile(location));
+   if(favorites.Count==0){var empty=Text(T("Brak lokalizacji. Dodaj pierwszą przyciskiem +.","No locations. Add your first with +."),13,Muted);empty.Margin=new Thickness(2,4,0,6);favGrid.Children.Add(empty);}
+   var recent=appState.Recent.Where(r=>r.Path.Contains(q,StringComparison.OrdinalIgnoreCase)).Take(8).ToList();
+   foreach(var entry in recent)recentList.Children.Add(RecentRow(entry));
+   if(recent.Count==0){var empty=Text(T("Otwierane foldery pojawią się tutaj.","Opened folders will appear here."),13,Muted);empty.Margin=new Thickness(2,4,0,6);recentList.Children.Add(empty);}
+  }
+  search.TextChanged+=(_,_)=>Fill();Fill();
+  return new ScrollViewer{Content=content};
+ }
+ Control FavoriteTile(SavedLocation location){
+  var badge=new Border{Width=38,Height=38,CornerRadius=new CornerRadius(10),Background=TileBadge,VerticalAlignment=VerticalAlignment.Top,Child=Glyph(location.Kind==LocationKind.Sftp?"server":"folder",20,Accent)};
+  var name=Text(location.Name,14);name.FontWeight=FontWeight.SemiBold;name.TextTrimming=TextTrimming.CharacterEllipsis;
+  var sub=Text(LocationDetail(location),11,Muted);sub.TextWrapping=TextWrapping.Wrap;sub.MaxLines=2;sub.TextTrimming=TextTrimming.CharacterEllipsis;
+  var textStack=new StackPanel{Spacing=3,Children={name,sub}};
+  var main=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,*,26"),ColumnSpacing=10};
+  main.Children.Add(badge);Grid.SetColumn(textStack,1);main.Children.Add(textStack);
+  var menu=new MenuFlyout();
+  foreach(var (label,action) in new (string Label,Action Action)[]{(T("Edytuj","Edit"),()=>_ = EditLocationAsync(location)),(T("Duplikuj","Duplicate"),()=>_ = DuplicateLocationAsync(location)),(T("Usuń wpis…","Delete entry…"),()=>_ = DeleteLocationAsync(location))}){
+   var item=new MenuItem{Header=label};item.Click+=(_,_)=>action();menu.Items.Add(item);
+  }
+  var more=ChromeButton("more",T("Opcje","Options"),()=>{},26,Muted,15);more.Flyout=menu;more.IsVisible=false;more.HorizontalAlignment=HorizontalAlignment.Right;more.VerticalAlignment=VerticalAlignment.Top;Grid.SetColumn(more,2);main.Children.Add(more);
+  var tile=new Border{Background=Brushes.Transparent,CornerRadius=new CornerRadius(8),Padding=new Thickness(8,10,4,12),BorderBrush=Line,BorderThickness=new Thickness(0,0,0,1),Child=main,Cursor=new Cursor(StandardCursorType.Hand)};
+  tile.PointerEntered+=(_,_)=>{tile.Background=SoftHover;more.IsVisible=true;};
+  tile.PointerExited+=(_,_)=>{tile.Background=Brushes.Transparent;more.IsVisible=false;};
+  tile.PointerReleased+=(_,e)=>{if(e.InitialPressMouseButton!=MouseButton.Left)return;if(e.Source is Visual v&&v.GetSelfAndVisualAncestors().OfType<Button>().Any())return;_ = OpenSavedAsync(location);};
+  return tile;
+ }
+ Control RecentRow(RecentLocation entry){
+  var grid=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,*,Auto"),ColumnSpacing=10};
+  grid.Children.Add(Glyph("folder",16,IconInk));
+  var path=Text(entry.Path,13);path.TextTrimming=TextTrimming.CharacterEllipsis;Grid.SetColumn(path,1);grid.Children.Add(path);
+  var time=Text(entry.OpenedUtc.ToLocalTime().ToString("dd.MM HH:mm"),12,Muted);Grid.SetColumn(time,2);grid.Children.Add(time);
+  var row=new Border{Background=Brushes.Transparent,CornerRadius=new CornerRadius(6),Padding=new Thickness(8,0),Height=42,Child=grid,Cursor=new Cursor(StandardCursorType.Hand),BorderBrush=Line,BorderThickness=new Thickness(0,0,0,1)};
+  row.PointerEntered+=(_,_)=>row.Background=SoftHover;
+  row.PointerExited+=(_,_)=>row.Background=Brushes.Transparent;
+  row.PointerReleased+=(_,e)=>{if(e.InitialPressMouseButton==MouseButton.Left)_ = OpenLocalAsync(entry.Path);};
+  return row;
  }
  Control LocationsPage(){
   var page=new Grid{RowDefinitions=new RowDefinitions("Auto,Auto,*")};var heading=new Grid{ColumnDefinitions=new ColumnDefinitions("*,Auto"),Margin=new Thickness(0,0,0,15)};heading.Children.Add(Text(T("Zapisane lokalizacje","Saved locations"),26));var add=Btn(T("+ Nowa lokalizacja","+ New location"),()=>_ = EditLocationAsync(),true);Grid.SetColumn(add,1);heading.Children.Add(add);page.Children.Add(heading);

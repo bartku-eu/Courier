@@ -2,6 +2,8 @@
 
 ## Niepublikowane
 
+- Ekran Start: usunięty nagłówek z logo i nazwą; pasek akcji na górze (przyciski po lewej, szukajka po środku, „+” po prawej); Ulubione w responsywnej siatce 3/2/1 kolumn (kafle bez gwiazdek, „⋯” widoczne po najechaniu); Ostatnio otwierane jako czyste wiersze.
+- Popup wyboru lokalizacji w kolorach motywu (tło/ramka/hover z palety aplikacji zamiast domyślnej szarości).
 - Menu wyboru lokalizacji (ikona folderu/serwera): oznacza bieżącą lokalizację ✓, dodaje separator oraz akcje „Dodaj nową lokalizację…” i „Zarządzaj lokalizacjami…”.
 - Split: każda sekcja ma własny przycisk X zamykający dokładnie tę sekcję; druga zajmuje całą szerokość. W widoku pojedynczym ikona Split otwiera drugą sekcję.
 - Zmniejszono pustą przestrzeń nad listą w eksploratorze: górny margines treści 4 DIP, dolny margines paska adresu 4 DIP, nagłówek listy bez górnego marginesu.

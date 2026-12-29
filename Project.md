@@ -174,6 +174,7 @@ Etap 5 ukończony w fazie Beta (Build ID nadawany przy każdej kompilacji). Nast
 
 - Odchylenia Design (patrz 5.6) są wymuszone przez właściciela i udokumentowane.
 - Brak sidebara (górne karty) — decyzja właściciela.
+- Start: pasek akcji u góry (przyciski szybkie / szukajka / +), Ulubione w siatce 3/2/1 kolumn (kafle bez gwiazdek, ⋯ po najechaniu), Ostatnio otwierane jako wiersze bez paneli. Popup lokalizacji w kolorach motywu.
 - Styl 2026-12-29: płaski pasek tytułu i dialogów 36 DIP bez przezroczystości, karty płaskie o prostych narożnikach w górnej belce, konturowe ikony wielokolorowe tam gdzie to sensowne, paleta bez zmian.
 - W widoku Split każda sekcja ma przycisk X zamykający dokładnie tę sekcję (druga staje się jedyną na całą szerokość); pojedynczy widok ma ikonę Split otwierającą drugą sekcję.
 - Pojedynczy widok eksploratora bez karty/ramki — treść bezpośrednio na tle strony; Split bez kart, z pojedynczą niebieską linią (2 px, obszar chwytu 32 px) do zmiany proporcji.

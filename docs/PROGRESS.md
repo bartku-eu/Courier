@@ -1,5 +1,11 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-29 · Nowy Start i popup lokalizacji
+
+- Start: bez hero; pasek (przyciski | szukajka | +) na górze; Ulubione jako responsywne kafle 3/2/1 kolumn (`ResponsiveGrid`, min 270, max 340, odstęp 20); bez gwiazdek, „⋯” widoczne po najechaniu; Ostatnio otwierane jako czyste wiersze.
+- Menu lokalizacji: kolory z motywu przez zasoby `MenuFlyout*`; bieżąca lokalizacja tylko akcentem + ✓.
+- Testy 67/67; zrzuty 01, 08, 11, 12 odświeżone.
+
 ## 2026-12-29 · Menu lokalizacji i zrzuty nowej karty
 
 - Menu „Wybierz lokalizację” oznacza bieżącą lokalizację ✓ i ma akcje Dodaj nową lokalizację… / Zarządzaj lokalizacjami….
