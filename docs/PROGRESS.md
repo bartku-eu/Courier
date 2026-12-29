@@ -1,5 +1,10 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-29 · Przycisk Nowa lokalizacja
+
+- Na Start po prawej stronie paska: akcentowy „+ Nowa lokalizacja” (ikona + tekst, bez wypełnienia); poniżej 700 px szerokości zostaje sama ikona z tooltipem.
+- Testy 67/67; zrzuty headless odświeżone.
+
 ## 2026-12-29 · Nowy Start i popup lokalizacji
 
 - Start: bez hero; pasek (przyciski | szukajka | +) na górze; Ulubione jako responsywne kafle 3/2/1 kolumn (`ResponsiveGrid`, min 270, max 340, odstęp 20); bez gwiazdek, „⋯” widoczne po najechaniu; Ostatnio otwierane jako czyste wiersze.

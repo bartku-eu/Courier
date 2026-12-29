@@ -78,7 +78,14 @@ public partial class MainWindow {
   toolbar.Children.Add(quick);
   var search=new TextBox{Watermark=T("Szukaj zapisanych lokalizacji…","Search saved locations…"),CornerRadius=new CornerRadius(8),Background=Surface,BorderBrush=Line,MinHeight=36,VerticalContentAlignment=VerticalAlignment.Center,Margin=new Thickness(8,0)};
   Grid.SetColumn(search,1);toolbar.Children.Add(search);
-  var add=Btn("+",()=>_ = EditLocationAsync(),true);add.Width=36;add.Height=36;add.MinHeight=36;add.Padding=new Thickness(0);add.CornerRadius=new CornerRadius(8);Grid.SetColumn(add,2);toolbar.Children.Add(add);
+  var addContent=new StackPanel{Orientation=Orientation.Horizontal,Spacing=6,VerticalAlignment=VerticalAlignment.Center};
+  addContent.Children.Add(Glyph("plus",16,Accent));
+  var addLabel=Text(T("Nowa lokalizacja","New location"),12,Accent);addContent.Children.Add(addLabel);
+  var add=SubtleButton(addContent,()=>_ = EditLocationAsync());
+  add.Padding=new Thickness(10,0);add.Height=36;add.MinHeight=36;add.VerticalAlignment=VerticalAlignment.Center;
+  Avalonia.Automation.AutomationProperties.SetName(add,T("Nowa lokalizacja","New location"));ToolTip.SetTip(add,T("Nowa lokalizacja","New location"));
+  Grid.SetColumn(add,2);toolbar.Children.Add(add);
+  toolbar.SizeChanged+=(_,_)=>addLabel.IsVisible=toolbar.Bounds.Width>=700;
   content.Children.Add(toolbar);
   var favGrid=new ResponsiveGrid{MinColumnWidth=270,MaxColumnWidth=340,ColumnSpacing=20,RowSpacing=8,MaxColumns=3};
   var recentList=new StackPanel{Spacing=0};

@@ -2,6 +2,7 @@
 
 ## Niepublikowane
 
+- Start: przycisk dodawania zmieniony na akcentowy „+ Nowa lokalizacja” po prawej stronie paska (na wąskim oknie sam plus z tooltipem).
 - Ekran Start: usunięty nagłówek z logo i nazwą; pasek akcji na górze (przyciski po lewej, szukajka po środku, „+” po prawej); Ulubione w responsywnej siatce 3/2/1 kolumn (kafle bez gwiazdek, „⋯” widoczne po najechaniu); Ostatnio otwierane jako czyste wiersze.
 - Popup wyboru lokalizacji w kolorach motywu (tło/ramka/hover z palety aplikacji zamiast domyślnej szarości).
 - Menu wyboru lokalizacji (ikona folderu/serwera): oznacza bieżącą lokalizację ✓, dodaje separator oraz akcje „Dodaj nową lokalizację…” i „Zarządzaj lokalizacjami…”.
