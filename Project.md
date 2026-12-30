@@ -114,8 +114,12 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 
 ## 8. About and creator information
 
-- About: logo, „Courier”, faza i Build ID (`RC · Build YYMMDDNNN`), OS, ścieżka danych.
-- Brak linków social/support (placeholdery do dodania).
+- About (zgodnie z `Design.md §5.7` — wzorzec z `Design-5.7-About-panel.md`): jeden dwuczęściowy panel w karcie 4 DIP z separatorem 1 DIP; szeroko lewa część ~1.5×, prawa ~1×, poniżej 560 DIP układ pionowy z separatorem poziomym i paddingiem 16 DIP (szeroko 24/20 DIP).
+- Lewa część: logo 56 DIP, „Courier”, tagline, opis oraz dwa osobne pola **Wersja** (faza przed RTM / SemVer po RTM) i **Build** (9-cyfrowy Build ID) czytane z `BuildMetadata` (`InformationalVersion`), bez łączenia w jeden badge.
+- Prawa część: `TWÓRCA`/`CREATOR`, **BARTKU.EU**, linki w kolejności: **Strona internetowa** (`https://bartku.eu`, aktywny), **GitHub** (`https://github.bartku.eu`, aktywny), **Facebook** i **X** (nieaktywne sloty `wkrótce`/`Coming soon`, bez adresów URL), oraz `© {rok} BARTKU.EU` na dole.
+- Aktywne linki: ikona, tooltip pełnego URL, nazwa dostępności, widoczny focus i otwieranie w systemowej przeglądarce.
+- Poniżej panelu: przyciszone informacje techniczne **System** i **Dane aplikacji** (zachowane).
+- Brak nazwy BARTKU DEV STUDIO i starych placeholderów Instagram/Wsparcie.
 
 ## 9. Technology and architecture
 

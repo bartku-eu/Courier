@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230048</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150%); first RTM: <strong>1.0.0</strong>
+  Status: <strong>RC</strong> · Build <strong>261230056</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150%); first RTM: <strong>1.0.0</strong>
 </p>
 
 <p align="center">
@@ -30,14 +30,14 @@
 | --- | --- |
 | ![Settings](docs/screenshots/05-settings-dark.png) | ![Settings appearance](docs/screenshots/14-settings-appearance-dark.png) |
 
-More: [saved locations](docs/screenshots/04-locations-dark.png) · [settings — shortcuts](docs/screenshots/15-settings-shortcuts-dark.png) · [settings — connections](docs/screenshots/16-settings-connections-dark.png) · [settings — about](docs/screenshots/17-settings-about-dark.png) · [settings — light](docs/screenshots/18-settings-light.png) · [new SFTP location](docs/screenshots/07-new-location-sftp-dark.png) · [new tab](docs/screenshots/12-new-tab-dark.png) · [many tabs / overflow arrows](docs/screenshots/13-many-tabs-dark.png) · [split — per-pane tabs](docs/screenshots/19-split-tabs-dark.png) · [light theme](docs/screenshots/08-start-light.png). How they are generated and rendering limitations: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+More: [saved locations](docs/screenshots/04-locations-dark.png) · [settings — shortcuts](docs/screenshots/15-settings-shortcuts-dark.png) · [settings — connections](docs/screenshots/16-settings-connections-dark.png) · [settings — about](docs/screenshots/17-settings-about-dark.png) · [settings — about (light)](docs/screenshots/20-settings-about-light.png) · [settings — light](docs/screenshots/18-settings-light.png) · [new SFTP location](docs/screenshots/07-new-location-sftp-dark.png) · [new tab](docs/screenshots/12-new-tab-dark.png) · [many tabs / overflow arrows](docs/screenshots/13-many-tabs-dark.png) · [split — per-pane tabs](docs/screenshots/19-split-tabs-dark.png) · [light theme](docs/screenshots/08-start-light.png). How they are generated and rendering limitations: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 ## Features
 
 - **Two independent panes:** each with its own tab strip (own tabs, active tab, overflow scrolling and `+`), history, filter, sort order, hidden-file setting and selection; drag a tab to the right half of the tab bar or use the tab context menu to split; closing the last right-pane tab collapses the split; supports local disks/folders and SFTP.
 - **File operations:** create folders, copy files and folders, move, rename, delete to the Windows Recycle Bin; conflict handling (ask, skip, new name, overwrite file).
 - **Tabs and shortcuts:** fixed 180×36 DIP tabs with an accent underline, overflow arrows that step by 180 DIP (disabled at the ends), mouse-wheel and horizontal-gesture scrolling, and automatic scrolling to the active tab; `Ctrl+T` / `Ctrl+W` / `Ctrl+Tab`, internal clipboard `Ctrl+C/X/V`, `F2` rename, `Delete` to trash, `F5` refresh.
-- **Appearance and settings:** flat non-transparent title bar with native Windows 11 DWM rounded window and dialog corners (drag, resize, snap, shadow and maximize/restore preserved), plus 1 DIP hairline radii on tabs, menus, popups and tooltips; 4 DIP cards with 16 DIP padding; redesigned settings with cards, custom 44×24 DIP switches, theme preview tiles and six sections (General, Appearance, Transfers, Connections, Shortcuts, About); Polish/English UI with light, dark and system themes.
+- **Appearance and settings:** flat non-transparent title bar with native Windows 11 DWM rounded window and dialog corners (drag, resize, snap, shadow and maximize/restore preserved), plus 1 DIP hairline radii on tabs, menus, popups and tooltips; 4 DIP cards with 16 DIP padding; redesigned settings with cards, custom 44×24 DIP switches, theme preview tiles and six sections (General, Appearance, Transfers, Connections, Shortcuts, About); the two-pane About panel shows separate Version and Build fields, creator BARTKU.EU and website/GitHub links (Facebook/X coming soon); Polish/English UI with light, dark and system themes.
 - **Drag and drop:** drag selected files to the other pane (copies into the folder shown in its path bar, including SFTP↔local and SFTP↔SFTP); local files use native Windows drag and drop to/from Explorer.
 - **SFTP:** saved profiles, password or key authentication, host-key verification on first connection (a changed key blocks the connection), a separate session per pane and reconnect/disconnect.
 - **Transfer queue:** shared FIFO queue with actual bytes, average speed, phase, source/destination and errors; cancel individual items or the whole queue.
@@ -50,7 +50,7 @@ More: [saved locations](docs/screenshots/04-locations-dark.png) · [settings —
 | Language | C# / .NET 10 |
 | UI | Avalonia 11.3.22, Windows 11 x64 |
 | SFTP | SSH.NET, Windows Credential Manager |
-| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230048`; first RTM `1.0.0` |
+| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230056`; first RTM `1.0.0` |
 
 ## Getting started
 

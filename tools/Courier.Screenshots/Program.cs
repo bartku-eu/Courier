@@ -138,6 +138,8 @@ internal static class Program
         Capture(light, output, "08-start-light.png", darkTheme: false);
         Call(light, "OpenPage", "Settings"); Pump();
         Capture(light, output, "18-settings-light.png", darkTheme: false);
+        SetField(light, "section", "O aplikacji"); Call(light, "Render"); Pump();
+        Capture(light, output, "20-settings-about-light.png", darkTheme: false);
         light.Close();
         Pump();
 

@@ -317,29 +317,122 @@ public partial class MainWindow {
  }
  void BuildSettingsAbout(StackPanel content){
   content.Children.Add(SettingsHeader(T("O aplikacji","About"),T("Informacje o wersji i danych aplikacji.","Version and application data information.")));
-  var hero=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,*"),ColumnSpacing=16};
-  var logo=Logo(56);logo.VerticalAlignment=VerticalAlignment.Center;hero.Children.Add(logo);
-  var info=new StackPanel{Spacing=4,VerticalAlignment=VerticalAlignment.Center};
-  info.Children.Add(Text("Courier",20,Ink,FontWeight.SemiBold));
-  info.Children.Add(Text(T("Menedżer plików dwupanelowy","Dual-pane file manager"),13,Muted));
-  var badge=new Border{Background=TileBadge,CornerRadius=new CornerRadius(UiTokens.PanelRadius),Padding=new Thickness(8,3),HorizontalAlignment=HorizontalAlignment.Left,Child=Text(BuildMetadata.Display,12,Accent,FontWeight.SemiBold)};
-  info.Children.Add(badge);Grid.SetColumn(info,1);hero.Children.Add(info);
-  content.Children.Add(Card(hero));
-  var details=new StackPanel{Spacing=0};
-  details.Children.Add(SettingsCardHeader(T("Informacje","Information")));
-  details.Children.Add(AboutRow(T("Wersja","Version"),BuildMetadata.Display));
-  details.Children.Add(SettingsDivider());
-  details.Children.Add(AboutRow(T("System","System"),System.Runtime.InteropServices.RuntimeInformation.OSDescription));
-  details.Children.Add(SettingsDivider());
-  details.Children.Add(AboutRow(T("Dane aplikacji","Application data"),stateStore.FilePath));
-  content.Children.Add(Card(details));
-  content.Children.Add(SettingsNote("info",T("Ustawienia, ulubione i ostatnio otwierane foldery są zapisywane lokalnie.","Settings, favourites and recently opened folders are stored locally.")));
+  var appPane=BuildAboutAppPane();
+  var creatorPane=BuildAboutCreatorPane();
+  var leftHost=new Border{Name="AboutAppPane",Padding=new Thickness(24,20,24,20),Child=appPane};
+  var separator=new Border{Name="AboutSeparator",Background=Line};
+  var rightHost=new Border{Name="AboutCreatorPane",Padding=new Thickness(24,20,24,20),Child=creatorPane};
+  var grid=new Grid{Name="AboutPanel"};
+  grid.Children.Add(leftHost);grid.Children.Add(separator);grid.Children.Add(rightHost);
+  var card=new Border{Name="AboutCard",Background=Surface,BorderBrush=Line,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(UiTokens.PanelRadius),ClipToBounds=true,Child=grid};
+  bool? narrowState=null;
+  void ApplyAboutLayout(double width){
+   var narrow=width>0&&width<560;
+   if(narrowState==narrow)return;
+   narrowState=narrow;
+   if(narrow){
+    grid.ColumnDefinitions=new ColumnDefinitions("*");
+    grid.RowDefinitions=new RowDefinitions("Auto,1,Auto");
+    leftHost.Padding=new Thickness(16);rightHost.Padding=new Thickness(16);
+    Grid.SetRow(leftHost,0);Grid.SetColumn(leftHost,0);
+    Grid.SetRow(separator,1);Grid.SetColumn(separator,0);separator.Width=double.NaN;separator.Height=1;separator.HorizontalAlignment=HorizontalAlignment.Stretch;separator.VerticalAlignment=VerticalAlignment.Stretch;
+    Grid.SetRow(rightHost,2);Grid.SetColumn(rightHost,0);
+   }else{
+    grid.ColumnDefinitions=new ColumnDefinitions("1.5*,1,1*");
+    grid.RowDefinitions=new RowDefinitions("*");
+    leftHost.Padding=new Thickness(24,20,24,20);rightHost.Padding=new Thickness(24,20,24,20);
+    Grid.SetRow(leftHost,0);Grid.SetColumn(leftHost,0);
+    Grid.SetRow(separator,0);Grid.SetColumn(separator,1);separator.Width=1;separator.Height=double.NaN;separator.HorizontalAlignment=HorizontalAlignment.Stretch;separator.VerticalAlignment=VerticalAlignment.Stretch;
+    Grid.SetRow(rightHost,0);Grid.SetColumn(rightHost,2);
+   }
+  }
+  grid.SizeChanged+=(_,e)=>{if(e.NewSize.Width>0)ApplyAboutLayout(e.NewSize.Width);};
+  ApplyAboutLayout(800);
+  content.Children.Add(card);
+  var tech=new WrapPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(2,14,0,0)};
+  void TechItem(string label,string value){
+   var line=new StackPanel{Orientation=Orientation.Horizontal,Spacing=4,Margin=new Thickness(0,0,22,2),VerticalAlignment=VerticalAlignment.Center};
+   line.Children.Add(Text(label,11.5,Muted,FontWeight.SemiBold));
+   var text=WrappedText(value,11.5,Muted);text.MaxWidth=380;line.Children.Add(text);
+   tech.Children.Add(line);
+  }
+  TechItem(T("System:","System:"),System.Runtime.InteropServices.RuntimeInformation.OSDescription);
+  TechItem(T("Dane aplikacji:","Application data:"),stateStore.FilePath);
+  content.Children.Add(tech);
  }
- Control AboutRow(string label,string value){
-  var grid=new Grid{ColumnDefinitions=new ColumnDefinitions("170,*"),ColumnSpacing=16};
-  grid.Children.Add(Text(label,13,Muted));
-  var text=WrappedText(value,13,Ink);Grid.SetColumn(text,1);grid.Children.Add(text);
-  return new Border{Padding=new Thickness(0,11),Child=grid};
+ Control BuildAboutAppPane(){
+  var pane=new Grid{RowDefinitions=new RowDefinitions("Auto,*,Auto")};
+  var top=new StackPanel{Spacing=14};
+  var head=new StackPanel{Orientation=Orientation.Horizontal,Spacing=16,VerticalAlignment=VerticalAlignment.Center};
+  var logo=Logo(56);logo.VerticalAlignment=VerticalAlignment.Center;head.Children.Add(logo);
+  var info=new StackPanel{Spacing=3,VerticalAlignment=VerticalAlignment.Center};
+  info.Children.Add(Text("Courier",21,Ink,FontWeight.SemiBold));
+  info.Children.Add(Text(T("Menedżer plików dwupanelowy","Dual-pane file manager"),13,Muted));
+  head.Children.Add(info);top.Children.Add(head);
+  var description=WrappedText(T("Wielokartowy menedżer plików lokalnych i SFTP z widokiem dwóch niezależnych paneli.","A multi-tab local and SFTP file manager with two independent panes."),13,Brush.Parse(dark?"#C6D0E0":"#3E4960"));
+  description.MaxWidth=420;top.Children.Add(description);
+  pane.Children.Add(top);
+  var meta=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,Auto"),ColumnSpacing=34};
+  void Field(string label,string value,int column){
+   var field=new StackPanel{Spacing=3};
+   field.Children.Add(Text(label,10.5,Muted,FontWeight.SemiBold));
+   field.Children.Add(Text(value,14,Ink,FontWeight.SemiBold));
+   AutomationProperties.SetName(field,label);
+   Grid.SetColumn(field,column);meta.Children.Add(field);
+  }
+  Field(T("WERSJA","VERSION"),BuildMetadata.Version,0);
+  Field("BUILD",BuildMetadata.BuildId,1);
+  var metaBorder=new Border{BorderBrush=Line,BorderThickness=new Thickness(0,1,0,0),Padding=new Thickness(0,13,0,0),Margin=new Thickness(0,14,0,0),VerticalAlignment=VerticalAlignment.Bottom,Child=meta};
+  Grid.SetRow(metaBorder,2);pane.Children.Add(metaBorder);
+  return pane;
+ }
+ Control BuildAboutCreatorPane(){
+  var pane=new Grid{RowDefinitions=new RowDefinitions("Auto,*,Auto")};
+  var top=new StackPanel{Spacing=4};
+  top.Children.Add(Text(T("TWÓRCA","CREATOR"),11,Muted,FontWeight.SemiBold));
+  top.Children.Add(Text("BARTKU.EU",19,Ink,FontWeight.SemiBold));
+  var links=new StackPanel{Spacing=6,Margin=new Thickness(0,14,0,0)};
+  links.Children.Add(AboutActiveLink(T("Strona internetowa","Website"),"globe","https://bartku.eu"));
+  links.Children.Add(AboutActiveLink("GitHub","github","https://github.bartku.eu"));
+  links.Children.Add(AboutInactiveSlot("AboutInactiveFacebook","Facebook","facebook",T("wkrótce","Coming soon")));
+  links.Children.Add(AboutInactiveSlot("AboutInactiveX","X","x",T("wkrótce","Coming soon")));
+  top.Children.Add(links);pane.Children.Add(top);
+  var copyright=new Border{BorderBrush=Line,BorderThickness=new Thickness(0,1,0,0),Padding=new Thickness(0,13,0,0),Margin=new Thickness(0,14,0,0),VerticalAlignment=VerticalAlignment.Bottom,Child=Text($"© {DateTime.Now.Year} BARTKU.EU",11.5,Muted)};
+  Grid.SetRow(copyright,2);pane.Children.Add(copyright);
+  return pane;
+ }
+ Control AboutIcon(string name,double size,IBrush ink)=>name=="globe"?Glyph("globe",size,ink):FilledGlyph(name,size,ink);
+ Button AboutActiveLink(string label,string icon,string url){
+  var row=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,*,Auto"),ColumnSpacing=8};
+  row.Children.Add(AboutIcon(icon,15,Accent));
+  var text=Text(label,12.5,Ink);Grid.SetColumn(text,1);row.Children.Add(text);
+  var external=Glyph("external",12,IconInk);Grid.SetColumn(external,2);row.Children.Add(external);
+  var button=new Button{Content=row,Height=34,MinHeight=34,Padding=new Thickness(10,0,9,0),Background=Brushes.Transparent,BorderThickness=new Thickness(0),HorizontalAlignment=HorizontalAlignment.Stretch,HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Center,VerticalAlignment=VerticalAlignment.Center,Cursor=new Cursor(StandardCursorType.Hand)};
+  AutomationProperties.SetName(button,label+" — "+url);AutomationProperties.SetHelpText(button,url);ToolTip.SetTip(button,url);
+  button.Template=new FuncControlTemplate<Button>((owner,_)=>{
+   var presenter=new ContentPresenter{Content=owner.Content,HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Center};
+   var surface=new Border{CornerRadius=new CornerRadius(UiTokens.PanelRadius),BorderBrush=Line,BorderThickness=new Thickness(1),Background=TitleSurface,Padding=owner.Padding,Child=presenter};
+   void Update(){
+    surface.Opacity=owner.IsEnabled?1:.4;
+    surface.Background=owner.IsPressed||owner.IsPointerOver?SoftHover:TitleSurface;
+    surface.BorderBrush=owner.IsFocused?Accent:Line;
+   }
+   owner.PropertyChanged+=(_,e)=>{if(e.Property==IsPointerOverProperty||e.Property==IsFocusedProperty||e.Property==IsEnabledProperty||e.Property?.Name=="IsPressed")Update();};
+   Update();return surface;
+  });
+  button.Click+=(_,_)=>_=OpenExternalAsync(url);return button;
+ }
+ Border AboutInactiveSlot(string name,string label,string icon,string soon){
+  var row=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,*,Auto"),ColumnSpacing=8};
+  row.Children.Add(AboutIcon(icon,15,Muted));
+  var text=Text(label,12.5,Muted);Grid.SetColumn(text,1);row.Children.Add(text);
+  var tag=Text(soon,10.5,Muted);Grid.SetColumn(tag,2);row.Children.Add(tag);
+  var slot=new Border{Name=name,Height=34,CornerRadius=new CornerRadius(UiTokens.PanelRadius),Background=Brushes.Transparent,BorderBrush=Line,BorderThickness=new Thickness(1),Padding=new Thickness(10,0,9,0),Child=row,IsHitTestVisible=false};
+  AutomationProperties.SetName(slot,label+" — "+soon);return slot;
+ }
+ async Task OpenExternalAsync(string url){
+  try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url){UseShellExecute=true});}
+  catch(Exception ex){await MessageAsync(T("Nie można otworzyć linku: ","Could not open link: ")+url+Environment.NewLine+ex.Message);}
  }
  Control SettingsNote(string icon,string text){
   var row=new StackPanel{Orientation=Orientation.Horizontal,Spacing=6,Margin=new Thickness(2,0,0,0)};

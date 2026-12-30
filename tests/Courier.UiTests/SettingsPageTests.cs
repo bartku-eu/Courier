@@ -205,4 +205,85 @@ public sealed class SettingsPageTests : IDisposable
 
         window.Close();
     }
+
+    [AvaloniaFact]
+    public void AboutPanelShowsSeparateVersionBuildCreatorLinksAndPlaceholders()
+    {
+        var window = OpenSettings();
+        Click(NamedButton(window, "O aplikacji"));
+        Pump();
+        var card = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "AboutCard");
+        Assert.Equal(new CornerRadius(4), card.CornerRadius);
+        var texts = card.GetVisualDescendants().OfType<TextBlock>()
+            .Select(t => t.Text).Where(t => t != null).Cast<string>().ToArray();
+        Assert.Contains("WERSJA", texts);
+        Assert.Contains("BUILD", texts);
+        Assert.Contains(BuildMetadata.Version, texts);
+        Assert.Contains(BuildMetadata.BuildId, texts);
+        Assert.Contains("TWÓRCA", texts);
+        Assert.Contains("BARTKU.EU", texts);
+        Assert.Contains($"© {DateTime.Now.Year} BARTKU.EU", texts);
+        Assert.Contains("Strona internetowa", texts);
+        Assert.Contains("GitHub", texts);
+        Assert.Contains("Facebook", texts);
+        Assert.Contains("X", texts);
+        Assert.Equal(2, texts.Count(t => t == "wkrótce"));
+        Assert.DoesNotContain(texts, t => t.Contains("DEV STUDIO"));
+        Assert.DoesNotContain(texts, t => t.Contains("· Build"));
+        Assert.DoesNotContain(texts, t => t.Contains("Wkrótce — brak"));
+        Assert.DoesNotContain(texts, t => t.Contains("facebook.com") || t.Contains("x.com"));
+
+        var links = card.GetVisualDescendants().OfType<Button>().ToArray();
+        Assert.Equal(2, links.Length);
+        Assert.Equal("Strona internetowa — https://bartku.eu", AutomationProperties.GetName(links[0]));
+        Assert.Equal("https://bartku.eu", ToolTip.GetTip(links[0])?.ToString());
+        Assert.Equal("GitHub — https://github.bartku.eu", AutomationProperties.GetName(links[1]));
+        Assert.Equal("https://github.bartku.eu", ToolTip.GetTip(links[1])?.ToString());
+        var facebook = card.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "AboutInactiveFacebook");
+        var x = card.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "AboutInactiveX");
+        Assert.False(facebook.IsHitTestVisible);
+        Assert.False(x.IsHitTestVisible);
+
+        var all = window.GetVisualDescendants().OfType<TextBlock>()
+            .Select(t => t.Text).Where(t => t != null).Cast<string>().ToArray();
+        Assert.Contains("System:", all);
+        Assert.Contains(System.Runtime.InteropServices.RuntimeInformation.OSDescription, all);
+        Assert.Contains("Dane aplikacji:", all);
+        Assert.Contains(Path.Combine(root, "state.json"), all);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void AboutPanelStacksVerticallyBelow560Dip()
+    {
+        var window = OpenSettings();
+        Click(NamedButton(window, "O aplikacji"));
+        Pump();
+        var grid = window.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "AboutPanel");
+        var left = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "AboutAppPane");
+        var right = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "AboutCreatorPane");
+        var sep = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "AboutSeparator");
+        Assert.Equal(3, grid.ColumnDefinitions.Count);
+        Assert.Single(grid.RowDefinitions);
+        Assert.Equal(24, left.Padding.Left);
+        Assert.Equal(1, sep.Width);
+
+        window.MinWidth = 400;
+        window.Width = 520;
+        WaitUntil(() => grid.ColumnDefinitions.Count == 1 && grid.RowDefinitions.Count == 3);
+        Pump();
+        Assert.Equal(0, Grid.GetRow(left));
+        Assert.Equal(1, Grid.GetRow(sep));
+        Assert.Equal(2, Grid.GetRow(right));
+        Assert.Equal(1, sep.Height);
+        Assert.Equal(16, left.Padding.Left);
+        Assert.Equal(16, right.Padding.Left);
+
+        window.Width = 1120;
+        WaitUntil(() => grid.ColumnDefinitions.Count == 3 && grid.RowDefinitions.Count == 1);
+        Pump();
+        Assert.Equal(24, left.Padding.Left);
+        Assert.Equal(1, sep.Width);
+        window.Close();
+    }
 }

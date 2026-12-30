@@ -1,5 +1,13 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-30 · Panel O aplikacji (Design §5.7)
+
+- Zastąpiono wcześniejsze karty jednym dwuczęściowym panelem 4 DIP z separatorem 1 DIP: lewa — logo 56, Courier, opis, osobne pola Wersja (`BuildMetadata.Version`, np. RC) i Build (9-cyfrowy ID); prawa — Twórca BARTKU.EU, aktywne linki Strona internetowa (`https://bartku.eu`) i GitHub (`https://github.bartku.eu`) z ikonami, tooltipami i nazwami dostępności, nieaktywne sloty Facebook/X „wkrótce”/„Coming soon”, `© rok BARTKU.EU`.
+- Poniżej panelu przyciszone informacje System i Dane aplikacji; poniżej 560 DIP panel układa się pionowo z separatorem poziomym (padding 16 DIP).
+- `Design.md` nie zawiera sekcji 5.7 — implementację oparto na `/workspace/Projects/mockups/about/rollout/Design-5.7-About-panel.md` i mockupie `courier.html`/`courier.png`; nie modyfikowano `Design.md`.
+- Testy UI: `AboutPanelShowsSeparateVersionBuildCreatorLinksAndPlaceholders`, `AboutPanelStacksVerticallyBelow560Dip`; razem 75 testów jednostkowych + 23 UI headless (98).
+- Zrzuty: `17-settings-about-dark.png` (odświeżony) i nowy `20-settings-about-light.png`; Build ID `261230056`.
+
 ## 2026-12-30 · RC · Build 261230048
 
 - Faza zmieniona na **RC** (domyślna w `Courier.Desktop.csproj` i `tools/publish_windows.py`); `build-state.json`: `RC-261230048`.

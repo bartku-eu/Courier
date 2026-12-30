@@ -56,7 +56,13 @@ Zarządzanie lokalizacjami oraz informacje o bezpieczeństwie SFTP.
 
 ![Ustawienia — o aplikacji](screenshots/17-settings-about-dark.png)
 
-Logo, wersja z Build ID, system i ścieżka danych aplikacji.
+Dwuczęściowy panel: logo, nazwa, opis, osobne pola Wersja i Build; po prawej Twórca BARTKU.EU z linkami Strona internetowa/GitHub i nieaktywnymi slotami Facebook/X; pod panelem System i Dane aplikacji.
+
+### Ustawienia — o aplikacji (motyw jasny)
+
+![Ustawienia — o aplikacji (jasny)](screenshots/20-settings-about-light.png)
+
+Panel O aplikacji w jasnym motywie.
 
 ### Ustawienia — motyw jasny
 

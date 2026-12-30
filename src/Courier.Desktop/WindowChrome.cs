@@ -69,6 +69,8 @@ public partial class MainWindow
             "keyboard"=>"M3,6 L21,6 L21,18 L3,18 Z M7,10 L8,10 M11,10 L12,10 M15,10 L16,10 M7,14 L17,14",
             "info"=>"M12,3 A9,9 0 1 1 12,21 A9,9 0 1 1 12,3 Z M12,11 L12,16 M12,7.7 L12,8",
             "check"=>"M5,12 L10,17 L19,7",
+            "external"=>"M14,4 L20,4 L20,10 M20,4 L10,14 M9,6 L5,6 L5,19 L18,19 L18,15",
+            "globe"=>"M12,3 A9,9 0 1 1 12,21 A9,9 0 1 1 12,3 Z M3.2,12 L20.8,12 M12,3 C14.4,5.5 15.6,8.5 15.6,12 C15.6,15.5 14.4,18.5 12,21 C9.6,18.5 8.4,15.5 8.4,12 C8.4,8.5 9.6,5.5 12,3 Z",
             "shield"=>"M12,3 L20,6 L20,12 C20,17 16.5,20 12,21.5 C7.5,20 4,17 4,12 L4,6 Z M8.5,12 L11,14.5 L15.5,9.5",
             "more"=>"M6,12 L6.01,12 M12,12 L12.01,12 M18,12 L18.01,12",
             "search"=>"M10.5,4 A6.5,6.5 0 1 1 10.5,17 A6.5,6.5 0 1 1 10.5,4 Z M15.5,15.5 L20.5,20.5",
@@ -85,6 +87,16 @@ public partial class MainWindow
             data="M"+string.Join(" L",points)+" Z M15.5,12 A3.5,3.5 0 1 1 8.5,12 A3.5,3.5 0 1 1 15.5,12";
         }
         return new Viewbox { Width=size,Height=size,VerticalAlignment=VerticalAlignment.Center,Child=new Canvas { Width=24,Height=24,Children={new Avalonia.Controls.Shapes.Path { Data=Geometry.Parse(data),Stroke=ink??IconInk,StrokeThickness=1.6,StrokeLineCap=PenLineCap.Round,StrokeJoin=PenLineJoin.Round }} } };
+    }
+    Control FilledGlyph(string name,double size,IBrush? ink=null)
+    {
+        var data=name switch {
+            "github"=>"M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z",
+            "facebook"=>"M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12Z",
+            "x"=>"M18.9 1.2h3.7l-8.1 9.2L24 22.9h-7.4l-5.8-7.6-6.6 7.6H.4l8.6-9.8L0 1.2h7.6l5.2 6.9 6.1-6.9Zm-1.3 19.5h2L6.5 3.2H4.3l13.3 17.5Z",
+            _=>""
+        };
+        return new Viewbox { Width=size,Height=size,VerticalAlignment=VerticalAlignment.Center,Child=new Canvas { Width=24,Height=24,Children={new Avalonia.Controls.Shapes.Path { Data=Geometry.Parse(data),Fill=ink??IconInk }} } };
     }
     Button ChromeButton(string icon,string label,Action action,double width=40,IBrush? ink=null,double glyphSize=18)
     {
