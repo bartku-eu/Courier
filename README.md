@@ -64,8 +64,10 @@ Current RC candidate: **RC · Build 261230057** — [GitHub Releases](https://gi
 
 | Package | Platform | Deployment | Requirements |
 | --- | --- | --- | --- |
-| `Courier-RC-261230057-windows-x64-framework-dependent.zip` | Windows 11 x64 | Framework-dependent | Requires .NET 10 Desktop Runtime (x64) |
-| `Courier-RC-261230057-windows-x64-self-contained.zip` | Windows 11 x64 | Self-contained | No .NET runtime installation required |
+| [`Courier-RC-261230057-windows-x64-framework-dependent.zip`](https://github.com/bartku-eu/Courier/releases/download/rc-261230057/Courier-RC-261230057-windows-x64-framework-dependent.zip) | Windows 11 x64 | Framework-dependent | Requires .NET 10 Desktop Runtime (x64) |
+| [`Courier-RC-261230057-windows-x64-self-contained.zip`](https://github.com/bartku-eu/Courier/releases/download/rc-261230057/Courier-RC-261230057-windows-x64-self-contained.zip) | Windows 11 x64 | Self-contained | No .NET runtime installation required |
+
+Checksums: [`SHA256SUMS.txt`](https://github.com/bartku-eu/Courier/releases/download/rc-261230057/SHA256SUMS.txt). All packages are attached to the [GitHub Release](https://github.com/bartku-eu/Courier/releases/tag/rc-261230057).
 
 Extract the ZIP and run `Courier.Desktop.exe`. These are RC test packages: no installer and no code signing yet. RC is a candidate and does not replace the future 1.0.0 RTM release.
 
