@@ -36,12 +36,13 @@ public partial class MainWindow {
   english=appState.Preferences.Language=="en";splitDefault=appState.Preferences.DefaultSplit;
   Application.Current!.RequestedThemeVariant=appState.Preferences.Theme switch{ThemeChoice.Light=>ThemeVariant.Light,ThemeChoice.Dark=>ThemeVariant.Dark,_=>ThemeVariant.Default};
   dark=Application.Current.ActualThemeVariant!=ThemeVariant.Light;
-  foreach(var tab in vm.Tabs)if(tab.View=="Settings")tab.Title=T("Ustawienia","Settings");else if(tab.View=="Locations")tab.Title=T("Lokalizacje","Locations");
+  foreach(var tab in vm.AllTabs)if(tab.View=="Settings")tab.Title=T("Ustawienia","Settings");else if(tab.View=="Locations")tab.Title=T("Lokalizacje","Locations");
  }
- void ConfigureNewTab(){vm.Current.Left.ShowHidden=appState.Preferences.ShowHidden;vm.Current.Right.ShowHidden=appState.Preferences.ShowHidden;}
+ void ConfigureNewTab(TabState tab){tab.Panel.ShowHidden=appState.Preferences.ShowHidden;}
+ void ConfigureNewTab(){foreach(var tab in vm.AllTabs)ConfigureNewTab(tab);}
  void OpenPage(string view){
-  var tab=vm.Tabs.FirstOrDefault(t=>t.View==view);
-  if(tab==null){vm.Add();tab=vm.Current;tab.IsStart=false;tab.View=view;}else vm.Select(tab);
+  var tab=vm.AllTabs.FirstOrDefault(t=>t.View==view);
+  if(tab==null){tab=vm.Add();tab.IsStart=false;tab.View=view;}else vm.Select(tab);
   tab.Title=view=="Settings"?T("Ustawienia","Settings"):T("Lokalizacje","Locations");Render();
  }
  async Task OpenSavedAsync(SavedLocation location){

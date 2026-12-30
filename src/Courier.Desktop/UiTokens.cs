@@ -1,10 +1,12 @@
 namespace Courier;
-/// <summary>Square, restrained geometry shared by the flat chrome, cards and dialogs.</summary>
+/// <summary>Restrained geometry shared by the flat chrome, cards, tabs and overlays.</summary>
 public static class UiTokens
 {
+    // The outer window is rounded natively by Windows 11 DWM; Avalonia does not clip the window frame.
     public const double WindowRadius = 0;
-    public const double DialogRadius = 0;
-    public const double TabRadius = 0;
+    public const double HairlineRadius = 1;
+    public const double DialogRadius = HairlineRadius;
+    public const double TabRadius = HairlineRadius;
     public const double PanelRadius = 4;
     public const double CardPadding = 16;
     public const double CompactCardPadding = 12;

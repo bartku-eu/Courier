@@ -1,6 +1,6 @@
 # Zrzuty ekranu
 
-Obrazy w katalogu `docs/screenshots` zostały wyrenderowane poza ekranem przez **Avalonia Headless** (Skia, skala 100%) w fazie Beta (Build ID `YYMMDDNNN`). W oknach znajdują się wyłącznie dane syntetyczne — żadne pliki ani profile użytkownika nie są używane.
+Obrazy w katalogu `docs/screenshots` zostały wyrenderowane poza ekranem przez **Avalonia Headless** (Skia, skala 100%) w fazie RC (Build ID `YYMMDDNNN`). W oknach znajdują się wyłącznie dane syntetyczne — żadne pliki ani profile użytkownika nie są używane.
 
 ## Galeria
 
@@ -20,7 +20,7 @@ Pasek ścieżki, wybór dysku, filtr, ukryte pliki, pasek operacji na ikonach or
 
 ![Split](screenshots/03-split-dark.png)
 
-Dwa panele z własną ścieżką, historią i zaznaczeniem; aktywny panel ma niebieską ramkę, uchwyt ma 15 px.
+Dwa panele z własną ścieżką, historią i zaznaczeniem; każdy panel ma osobny pasek zakładek, aktywny panel ma niebieski akcent, uchwyt ma 15 px.
 
 ### Zapisane lokalizacje
 
@@ -104,6 +104,12 @@ Menu folderu/serwera: bieżąca lokalizacja oznaczona ✓, dodawanie i zarządza
 
 Stałe karty 180×36 DIP; strzałki pojawiają się po prawej tylko przy nadmiarze.
 
+### Split — osobne zakładki paneli
+
+![Split — osobne zakładki](screenshots/19-split-tabs-dark.png)
+
+Dwa niezależne paski zakładek 180×36 DIP wyrównane do paneli; aktywny panel ma akcent.
+
 ### Start — motyw jasny
 
 ![Start w jasnym motywie](screenshots/08-start-light.png)
@@ -128,7 +134,7 @@ Narzędzie `tools/Courier.Screenshots`:
 ## Ograniczenia renderowania
 
 - Belka i dialogi są płaskie i nieprzezroczyste (bez Acrylic/Mica/Glass); zrzut pokazuje kolory i układ, ale nie weryfikuje efektów pulpitu.
-- Headless renderuje samą zawartość okna: brak natywnej ramki, cienia i systemowego zaokrąglenia DWM (wyłączanego przez `WindowCorners` na Windows 11).
+- Headless renderuje samą zawartość okna: brak natywnej ramki, cienia i systemowego zaokrąglenia DWM (na Windows 11 okna zaokrągla DWM natywnie, jak w Noteixie).
 - Obrazy powstały na Linuksie z czcionką DejaVu Sans (brak Segoe UI), więc metryki tekstu różnią się nieznacznie od Windows.
 - Skala 100%. Macierz DPI 125–200%, dotyk, czytnik ekranu i okno 600×440 nadal wymagają ręcznej weryfikacji na Windows.
 - Zrzuty nie zastępują testów manualnych opisanych w [TEST_PLAN.md](TEST_PLAN.md).

@@ -44,9 +44,9 @@ internal static class Program
         Pump();
         Capture(dark, output, "12-new-tab-dark.png", darkTheme: true);
         var manyVm = Field<ShellViewModel>(dark, "vm");
-        for (var i = 0; i < 7; i++) { manyVm.Add(); Call(dark, "ConfigureNewTab"); }
-        for (var i = 0; i < manyVm.Tabs.Count; i++) manyVm.Tabs[i].Title = i == 0 ? "Start" : "Dokumenty " + i;
-        manyVm.Select(manyVm.Tabs[0]);
+        for (var i = 0; i < 7; i++) { var added = manyVm.Add(); Call(dark, "ConfigureNewTab", added); }
+        for (var i = 0; i < manyVm.Left.Tabs.Count; i++) manyVm.Left.Tabs[i].Title = i == 0 ? "Start" : "Dokumenty " + i;
+        manyVm.Select(manyVm.Left.Tabs[0]);
         Call(dark, "Render");
         Pump();
         Capture(dark, output, "13-many-tabs-dark.png", darkTheme: true);
@@ -64,7 +64,7 @@ internal static class Program
         Capture(dark, output, "09-search-open-dark.png", darkTheme: true);
         Call(dark, "CloseTitleSearch");
         var explorerVm = Field<ShellViewModel>(dark, "vm");
-        explorerVm.Current.Left.ShowHidden = true;
+        explorerVm.Current.Panel.ShowHidden = true;
         Call(dark, "Render");
         Pump();
         Capture(dark, output, "10-hidden-files-dark.png", darkTheme: true);
@@ -78,6 +78,19 @@ internal static class Program
         Resize(dark, 1280, 820);
         ShowExplorer(dark, sample, split: true);
         Capture(dark, output, "03-split-dark.png", darkTheme: true);
+        var splitVm = Field<ShellViewModel>(dark, "vm");
+        var leftActive = splitVm.Left.Current;
+        var leftExtra = splitVm.Left.Add();
+        leftExtra.Title = "Start";
+        splitVm.Left.Select(leftActive);
+        var rightActive = splitVm.Right!.Current;
+        var rightExtra = new TabState { Title = "Start" };
+        splitVm.Right.Tabs.Add(rightExtra);
+        splitVm.Right.Select(rightActive);
+        splitVm.SelectGroup(true);
+        Call(dark, "Render");
+        Pump();
+        Capture(dark, output, "19-split-tabs-dark.png", darkTheme: true);
         dark.Close();
         Pump();
 
@@ -156,18 +169,24 @@ internal static class Program
         var tab = vm.Current;
         tab.IsStart = false;
         tab.View = "Files";
-        tab.Split = split;
-        tab.Active = 0;
         tab.Title = "Dokumenty";
-        ConfigurePanel(tab.Left, sample.Documents);
-        if (split) ConfigurePanel(tab.Right, sample.Projects);
+        ConfigurePanel(tab.Panel, sample.Documents);
+        if (split)
+        {
+            var rightGroup = new PaneGroup(false);
+            var rightTab = new TabState { View = "Files", IsStart = false, Title = "Projekty" };
+            ConfigurePanel(rightTab.Panel, sample.Projects);
+            rightGroup.Tabs.Add(rightTab);
+            rightGroup.Select(rightTab);
+            vm.AttachRight(rightGroup, false);
+        }
 
         Call(window, "Render");
-        PumpUntil(() => tab.Left.Loaded && (!split || tab.Right.Loaded), 15000);
+        PumpUntil(() => tab.Panel.Loaded && (!split || vm.Right!.Current.Panel.Loaded), 15000);
 
-        tab.Left.Selected.Add(Path.Combine(sample.Documents, "Prezentacja firmy.pptx"));
-        tab.Left.Selected.Add(Path.Combine(sample.Documents, "Notatki ze spotkania.txt"));
-        if (split) tab.Right.Selected.Add(Path.Combine(sample.Projects, "Budżet 2026.xlsx"));
+        tab.Panel.Selected.Add(Path.Combine(sample.Documents, "Prezentacja firmy.pptx"));
+        tab.Panel.Selected.Add(Path.Combine(sample.Documents, "Notatki ze spotkania.txt"));
+        if (split) vm.Right!.Current.Panel.Selected.Add(Path.Combine(sample.Projects, "Budżet 2026.xlsx"));
         Call(window, "Render");
         Pump();
     }
@@ -191,6 +210,7 @@ internal static class Program
             new TransferRequest(files, Path.Combine(sample.Documents, "Prezentacja firmy.pptx"), files, sample.Projects)
         });
         PumpUntil(() => queue.Snapshot().Any(s => s.State is TransferState.Completed or TransferState.Failed), 20000);
+        Call(window, "UpdateTransfers");
         PumpUntil(() => window.GetVisualDescendants().OfType<ProgressBar>().Any(), 5000);
         Pump();
     }

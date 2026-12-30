@@ -1,7 +1,19 @@
 # Historia zmian
 
-## Niepublikowane
+## RC · Build 261230048 — 2026-12-30 (RC, Windows x64)
 
+- Pierwszy kandydat RC (Windows 11 x64): lokalne pakiety `Releases/Courier-RC-261230048/framework-dependent` i `Releases/Courier-RC-261230048/self-contained`, testy 75/75 + 21/21 UI (96/96), odświeżone zrzuty; bez instalatora, podpisu i publicznego GitHub Release.
+- Zamykanie ostatniej karty: jeśli jedyną kartą jest lokalizacja/folder, zamyka ją i otwiera Start; jeśli jedyną kartą jest Start, zamknięcie karty zamyka aplikację (z zachowaniem standardowej obsługi trwających transferów i zapisu stanu).
+- Ikony „kopiuj/przenieś do drugiego panelu” w belce pokazują kierunek: strzałki w prawo, gdy aktywny jest lewy panel, i w lewo, gdy aktywny jest prawy; tooltipy i menu kontekstowe mówią wprost „do prawego/lewego panelu”.
+- `artifacts/` zachowuje maksymalnie 3 najnowsze buildy (najnowszy + 2 starsze); starsze są automatycznie usuwane przez `tools/publish_windows.py`.
+- Split: przycisk w pasku adresu zmienia się w X i zamyka wybrany panel (prawy zwija Split, lewy promuje prawy panel); proporcje paneli startują 50/50 i są zachowywane po nawigacji oraz ponownym renderze; zakładki prawego panelu przylegają do linii podziału bez marginesu.
+- Po połączeniu z lokalizacją SFTP nazwa zakładki aktualizuje się od razu (np. Homeport), bez konieczności wejścia w folder.
+- Widoczny przycisk Split (ikona dwóch paneli) w pasku adresu aktywnego panelu po prawej, jak wcześniej — widoczny w trybie pojedynczego panelu; tworzy prawy panel z własną zakładką i osobnym paskiem zakładek, po podziale przycisk znika.
+- Split tworzy drugą zakładkę w prawym panelu (również przy wariancie `DefaultSplit`); panele mają osobne paski zakładek, a stary podział z jednej wspólnej karty nie jest już używany.
+- Nazwa „Courier” obok logo w górnej belce na stronach bez akcji plikowych (Start, Ustawienia, Lokalizacje); w eksploratorze plików znika, gdy pojawiają się przyciski „Nowy” i operacje na plikach.
+- Delikatny 1-pikselowy separator (linia `Line` z przezroczystością 45%) pod górną belką okna i dialogów, oddzielający belkę od paska zakładek i treści.
+- Panele mają osobne paski zakładek: w trybie pojedynczym jeden pasek, w Split dwa niezależne paski z własnym „+”, strzałkami overflow, przewijaniem kółkiem/gestem i drag & drop. Podział tworzy się przez przeciągnięcie zakładki na prawą połowę paska lub z menu kontekstowego; przeciąganie między paskami przenosi zakładkę, a zamknięcie ostatniej zakładki prawego panelu zwija Split. Aktywny panel jest wyróżniony akcentem; usunięto ikony Split/Zamknij z pasków adresu.
+- Natywne zaokrąglenie okien i dialogów przez DWM Windows 11 (jak w Noteixie — usunięto wymuszanie 0 DIP); zakładki, menu, popupy i tooltipy mają 1 DIP hairline. Poprawiono aktualizację `OffScreenMargin` przy maksymalizacji (belka nie jest ucinana).
 - Panel ustawień przeprojektowany w stylu technicznym: karty 4 DIP (padding 16), lewa nawigacja z akcentowym zaznaczeniem, własne pola i przełączniki 44×24 DIP bez `On/Off`, kafelki motywu z podglądem, sekcje Ogólne/Wygląd/Transfery/Połączenia/Skróty/O aplikacji rozdzielone i responsywne poniżej 800 DIP. Polskie/angielskie teksty i wszystkie dotychczasowe ustawienia zachowane; nowe testy headless (`SettingsPageTests`).
 - Zakładki o stałej szerokości 180×36 DIP; pasek kart z przewijaniem strzałkami (tylko przy nadmiarze, 180 DIP, nieaktywne na krańcach), obsługą kółka myszy/gestu poziomego i automatycznym przewijaniem aktywnej karty. Nowe testy headless `tests/Courier.UiTests`.
 - Styl techniczny (wzór Termsy): kwadratowe narożniki okna i dialogów 0 DIP (DWM bez zaokrąglania, z zachowaniem ramki/snap/cień), karty i panele 4 DIP, padding kart 16 DIP (kompakt 12), belka i zakładki 36/0 DIP.

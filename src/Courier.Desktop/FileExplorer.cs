@@ -21,17 +21,62 @@ public partial class MainWindow {
  readonly Dictionary<PanelState,Action> listUpdaters=new();
  readonly Dictionary<PanelState,Border> pathBoxes=new();
  readonly Dictionary<PanelState,Action> pathEditActions=new();
- PanelState ActivePanel=>vm.Current.Active==1&&vm.Current.Split?vm.Current.Right:vm.Current.Left;
+ PanelState ActivePanel=>vm.ActiveGroup.Current.Panel;
+ PanelState? OtherPanel(PanelState panel){
+  var group=vm.GroupOf(panel);if(group==null||vm.Right==null)return null;
+  var other=ReferenceEquals(group,vm.Left)?vm.Right:vm.Left;
+  return other.Current.IsStart||other.Current.View!="Files"?null:other.Current.Panel;
+ }
+ string LocalTitle(string path){var name=System.IO.Path.GetFileName(path.TrimEnd(System.IO.Path.DirectorySeparatorChar,System.IO.Path.AltDirectorySeparatorChar));return string.IsNullOrEmpty(name)?path:name;}
+ TabState CreateHomeTab(){
+  var home=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+  var tab=new TabState{View="Files",IsStart=false,Title=LocalTitle(home)};
+  tab.Panel.Path=home;tab.Panel.Loaded=false;tab.Panel.ShowHidden=appState.Preferences.ShowHidden;
+  return tab;
+ }
+ void EnsureDefaultSplitFor(TabState tab){
+  if(!splitDefault||vm.Right!=null||!ReferenceEquals(vm.GroupOf(tab),vm.Left))return;
+  var right=new PaneGroup(false);var home=CreateHomeTab();right.Tabs.Add(home);right.Select(home);vm.AttachRight(right,false);
+ }
+ void SplitWithHomePane(){
+  if(vm.Split)return;
+  var right=new PaneGroup(false);var home=CreateHomeTab();right.Tabs.Add(home);right.Select(home);
+  vm.AttachRight(right,false);vm.SelectGroup(false);Render();
+ }
+ void ClosePaneGroup(PaneGroup? group){
+  if(group==null||!vm.Split)return;
+  if(operationCancellation!=null){operationCancellation.Cancel();return;}
+  if(ReferenceEquals(group,vm.Right)){
+   foreach(var tab in vm.Right.Tabs.ToArray())DisposePanel(tab.Panel);
+   vm.CloseRightGroup();
+  }else if(ReferenceEquals(group,vm.Left)){
+   foreach(var tab in vm.Left.Tabs.ToArray())DisposePanel(tab.Panel);
+   vm.PromoteRightGroup();
+  }
+  Render();
+ }
  async Task PickFolderAsync(PanelState? panel=null){
   if(operationCancellation!=null)return;
-  try {var chosen=await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions{Title=T("Wybierz folder lokalny","Choose a local folder"),AllowMultiple=false});var path=chosen.FirstOrDefault()?.TryGetLocalPath();if(path!=null){if(panel==null){vm.Open(System.IO.Path.GetFileName(path));vm.Current.Split=splitDefault;ConfigureNewTab();panel=vm.Current.Left;}UseLocal(panel);await BrowseAsync(panel,path);}}
-  catch(Exception ex){await MessageAsync(ex.Message);}
+  try{
+   var chosen=await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions{Title=T("Wybierz folder lokalny","Choose a local folder"),AllowMultiple=false});
+   var path=chosen.FirstOrDefault()?.TryGetLocalPath();if(path==null)return;
+   if(panel==null){
+    var tab=vm.ActiveGroup.Current;panel=tab.Panel;UseLocal(panel);
+    tab.View="Files";tab.IsStart=false;tab.Title=LocalTitle(path);panel.Location=T("Lokalny","Local");
+    EnsureDefaultSplitFor(tab);ConfigureNewTab(tab);
+   }
+   UseLocal(panel);await BrowseAsync(panel,path);
+  }catch(Exception ex){await MessageAsync(ex.Message);}
  }
- async Task OpenLocalAsync(string path){if(operationCancellation!=null)return;UseLocal(vm.Current.Left);vm.Open(System.IO.Path.GetFileName(path.TrimEnd(System.IO.Path.DirectorySeparatorChar)));vm.Current.Split=splitDefault;ConfigureNewTab();await BrowseAsync(vm.Current.Left,path);}
- Control Explorer(){
-  panelFrames.Clear();listUpdaters.Clear();pathBoxes.Clear();pathEditActions.Clear();
-  var panels=new Grid{ColumnDefinitions=new ColumnDefinitions(vm.Current.Split?"*,12,*":"*")};panels.Children.Add(FilePanel(vm.Current.Left,0));
-  if(vm.Current.Split){var splitter=new GridSplitter{Width=32,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Stretch,Background=Brushes.Transparent};ToolTip.SetTip(splitter,T("Zmień szerokość paneli","Resize panes"));Grid.SetColumn(splitter,1);panels.Children.Add(splitter);var divider=new Border{Width=1,HorizontalAlignment=HorizontalAlignment.Center,Background=Line,IsHitTestVisible=false};Grid.SetColumn(divider,1);panels.Children.Add(divider);AttachTouchSplitter(panels,splitter);var right=FilePanel(vm.Current.Right,1);Grid.SetColumn(right,2);panels.Children.Add(right);}
+ async Task OpenLocalAsync(string path){
+  if(operationCancellation!=null)return;
+  var tab=vm.ActiveGroup.Current;var panel=tab.Panel;UseLocal(panel);
+  tab.View="Files";tab.IsStart=false;tab.Title=LocalTitle(path);panel.Location=T("Lokalny","Local");
+  EnsureDefaultSplitFor(tab);ConfigureNewTab(tab);await BrowseAsync(panel,path);
+ }
+ Control Explorer(PaneGroup group){
+  var panels=new Grid{ColumnDefinitions=new ColumnDefinitions("*")};
+  panels.Children.Add(FilePanel(group.Current.Panel));
   return panels;
  }
  Button PaneIcon(string icon,string label,Action action,IBrush? ink=null){var button=ChromeButton(icon,label,action,40,ink);button.Height=36;return button;}
@@ -41,12 +86,12 @@ public partial class MainWindow {
    var normalized=endpoint.NormalizePath(path);var entries=await endpoint.ListAsync(normalized,lifetime.Token);
    if(lifetime.IsCancellationRequested||version!=panel.LoadVersion)return;
    if(history<0)panel.GoBack();else if(history>0)panel.GoForward();else if(normalized!=panel.Path)panel.Navigate(normalized);
-   var remember=panel.Path!=normalized||!panel.Loaded&&panel.Entries.Count==0;panel.Path=normalized;if(vm.Current.Left==panel&&!vm.Current.IsStart&&vm.Current.View=="Files")vm.Current.Title=panel.RemoteLocation?.Name??(endpoint.NameOf(normalized) is {Length:>0} folder?folder:normalized);panel.Entries=entries;panel.Error=null;panel.Loaded=true;if(remember&&stateInitialized&&!endpoint.IsRemote)await UpdateStateAsync(s=>s.Remember(normalized,DateTimeOffset.UtcNow),false);
+   var remember=panel.Path!=normalized||!panel.Loaded&&panel.Entries.Count==0;panel.Path=normalized;var ownerTab=vm.TabOf(panel);if(ownerTab!=null&&!ownerTab.IsStart&&ownerTab.View=="Files"&&ReferenceEquals(ownerTab.Panel,panel))ownerTab.Title=panel.RemoteLocation?.Name??(endpoint.NameOf(normalized) is {Length:>0} folder?folder:normalized);panel.Entries=entries;panel.Error=null;panel.Loaded=true;if(remember&&stateInitialized&&!endpoint.IsRemote)await UpdateStateAsync(s=>s.Remember(normalized,DateTimeOffset.UtcNow),false);
   }catch(OperationCanceledException){return;}catch(Exception ex){if(version!=panel.LoadVersion)return;panel.Error=ex.Message;panel.Loaded=true;}
   if(!lifetime.IsCancellationRequested)Render();
  }
- IBrush PanelPathBorder(PanelState state)=>vm.Current.Split&&ReferenceEquals(state,ActivePanel)?Brush.Parse(dark?"#446C99":"#9DBBE0"):Line;
- void Activate(PanelState panel,int index){vm.Current.Active=index;foreach(var (state,box) in pathBoxes)box.BorderBrush=PanelPathBorder(state);SyncTitleBarState();}
+ IBrush PanelPathBorder(PanelState state){var group=vm.GroupOf(state);return vm.Split&&group!=null&&ReferenceEquals(group,vm.ActiveGroup)?Brush.Parse(dark?"#446C99":"#9DBBE0"):Line;}
+ void Activate(PanelState panel){var group=vm.GroupOf(panel);if(group!=null)ActivateGroup(group);}
  Border AddressBar(PanelState panel){
   var ep=Endpoint(panel);
   var pathRoot=ep.IsRemote?"/":(System.IO.Path.GetPathRoot(panel.Path)??"");
@@ -104,7 +149,7 @@ public partial class MainWindow {
   ShowCrumbs();
   return bar;
  }
- Control FilePanel(PanelState panel,int index){
+ Control FilePanel(PanelState panel){
   var wrap=new Grid{RowDefinitions=new RowDefinitions("Auto,Auto,*,Auto")};
   var nav=new Grid{ColumnDefinitions=new ColumnDefinitions("Auto,*,Auto,Auto,Auto"),Margin=new Thickness(0,0,0,4)};
   var arrows=new StackPanel{Orientation=Orientation.Horizontal,Spacing=2};
@@ -113,7 +158,16 @@ public partial class MainWindow {
   arrows.Children.Add(PaneIcon("up",T("W górę","Up"),()=>{var parent=Endpoint(panel).ParentPath(panel.Path);if(parent!=null)_ = BrowseAsync(panel,parent);}));arrows.Children.Add(PaneIcon("refresh",T("Odśwież","Refresh"),()=>_ = RefreshPanelAsync(panel)));nav.Children.Add(arrows);
   var addressBar=AddressBar(panel);Grid.SetColumn(addressBar,1);nav.Children.Add(addressBar);pathBoxes[panel]=addressBar;
   var hidden=PaneIcon(panel.ShowHidden?"eye-rays":"eye",panel.ShowHidden?T("Ukryte pliki: widoczne","Hidden files: shown"):T("Ukryte pliki: ukryte","Hidden files: hidden"),()=>{panel.ShowHidden=!panel.ShowHidden;Render();},panel.ShowHidden?Accent:IconInk);Grid.SetColumn(hidden,2);nav.Children.Add(hidden);
-  var pick=PaneIcon(panel.RemoteLocation==null?"folder":"server",T("Wybierz lokalizację","Choose location"),()=>{});AttachLocationMenu(pick,panel);Grid.SetColumn(pick,3);nav.Children.Add(pick);var split=vm.Current.Split?PaneIcon("close",T("Zamknij tę sekcję","Close this section"),()=>ClosePane(panel)):PaneIcon("split",T("Dwa panele","Split view"),ToggleSplitView);Grid.SetColumn(split,4);nav.Children.Add(split);wrap.Children.Add(nav);
+  var pick=PaneIcon(panel.RemoteLocation==null?"folder":"server",T("Wybierz lokalizację","Choose location"),()=>{});AttachLocationMenu(pick,panel);Grid.SetColumn(pick,3);nav.Children.Add(pick);
+  if(vm.Split){
+   var group=vm.GroupOf(panel);
+   var close=PaneIcon("close",T("Zamknij ten panel","Close this pane"),()=>ClosePaneGroup(group),IconInk);
+   close.Name="ClosePaneButton";Grid.SetColumn(close,4);nav.Children.Add(close);
+  }else{
+   var split=PaneIcon("split",T("Podziel na dwa panele","Split into two panes"),SplitWithHomePane,IconInk);
+   split.Name="SplitPaneButton";Grid.SetColumn(split,4);nav.Children.Add(split);
+  }
+  wrap.Children.Add(nav);
   var message=Text(panel.Error??"",12,Brushes.Orange);message.TextWrapping=TextWrapping.Wrap;message.Margin=new Thickness(0,4);message.IsVisible=panel.Error!=null;Grid.SetRow(message,1);wrap.Children.Add(message);
   const string columns="28,*,80,90,140";
   var header=new Grid{ColumnDefinitions=new ColumnDefinitions(columns),Height=32,Background=Brush.Parse(dark?"#172332":"#EDF3FA"),Margin=new Thickness(0,0,0,4)};
@@ -133,9 +187,9 @@ public partial class MainWindow {
   list.SelectionChanged+=(_,_)=>{if(filling)return;panel.Selected.Clear();foreach(var i in list.SelectedItems?.OfType<ListBoxItem>()??Enumerable.Empty<ListBoxItem>())if(i.Tag is FileEntry entry)panel.Selected.Add(entry.FullPath);status.Text=$"{list.ItemCount} / {panel.Entries.Count} · "+T("Zaznaczono: ","Selected: ")+panel.Selected.Count;};
   list.DoubleTapped+=(_,_)=>{if(list.SelectedItem is ListBoxItem{Tag:FileEntry e}&&e.IsDirectory)_ = BrowseAsync(panel,e.FullPath);};
   list.KeyDown+=(_,e)=>{if(e.Key==Key.F5){e.Handled=true;_ = RefreshPanelAsync(panel);return;}if(e.KeyModifiers.HasFlag(KeyModifiers.Control)&&e.Key==Key.A){list.SelectAll();e.Handled=true;return;}string? cmd=null;if(e.KeyModifiers.HasFlag(KeyModifiers.Control))cmd=e.Key switch{Key.C=>"copy",Key.X=>"cut",Key.V=>"paste",Key.F=>"focus-search",_=>null};else cmd=e.Key switch{Key.F2=>"rename",Key.Delete=>"delete",Key.Enter=>"open",_=>null};if(cmd=="focus-search"){e.Handled=true;ToggleTitleSearch();return;}if(cmd!=null){e.Handled=true;_ = ExecuteAsync(cmd,panel);}};
-  var context=new ContextMenu();var contextCommands=new List<(string Label,string Command)>{(T("Kopiuj","Copy"),"copy"),(T("Wytnij","Cut"),"cut"),(T("Wklej","Paste"),"paste"),(T("Zmień nazwę","Rename"),"rename"),(Endpoint(panel).IsRemote?T("Usuń TRWALE z SFTP…","Delete PERMANENTLY from SFTP…"):T("Do kosza…","Recycle…"),"delete"),(T("Nowy folder…","New folder…"),"new"),(T("Nowy plik…","New file…"),"new-file")};if(!Endpoint(panel).IsRemote){contextCommands.Add((T("Kopiuj ścieżkę","Copy path"),"copy-path"));contextCommands.Add((T("Pokaż w Eksploratorze","Show in Explorer"),"reveal"));}if(vm.Current.Split){contextCommands.Add((T("Kopiuj do drugiego panelu","Copy to other pane"),"other-copy"));contextCommands.Add((T("Przenieś do drugiego panelu","Move to other pane"),"other-move"));}foreach(var (label,cmd) in contextCommands){var item=new MenuItem{Header=label};item.Click+=(_,_)=>_ = ExecuteAsync(cmd,panel);context.Items.Add(item);}list.ContextMenu=context;AttachLongPressMenu(list,context);
+  var context=new ContextMenu();var contextCommands=new List<(string Label,string Command)>{(T("Kopiuj","Copy"),"copy"),(T("Wytnij","Cut"),"cut"),(T("Wklej","Paste"),"paste"),(T("Zmień nazwę","Rename"),"rename"),(Endpoint(panel).IsRemote?T("Usuń TRWALE z SFTP…","Delete PERMANENTLY from SFTP…"):T("Do kosza…","Recycle…"),"delete"),(T("Nowy folder…","New folder…"),"new"),(T("Nowy plik…","New file…"),"new-file")};if(!Endpoint(panel).IsRemote){contextCommands.Add((T("Kopiuj ścieżkę","Copy path"),"copy-path"));contextCommands.Add((T("Pokaż w Eksploratorze","Show in Explorer"),"reveal"));}if(OtherPanel(panel)!=null){var otherLeft=ReferenceEquals(vm.GroupOf(panel),vm.Right);contextCommands.Add((otherLeft?T("Kopiuj do lewego panelu","Copy to left pane"):T("Kopiuj do prawego panelu","Copy to right pane"),"other-copy"));contextCommands.Add((otherLeft?T("Przenieś do lewego panelu","Move to left pane"):T("Przenieś do prawego panelu","Move to right pane"),"other-move"));}foreach(var (label,cmd) in contextCommands){var item=new MenuItem{Header=label};item.Click+=(_,_)=>_ = ExecuteAsync(cmd,panel);context.Items.Add(item);}list.ContextMenu=context;AttachLongPressMenu(list,context);
   var table=new Grid{RowDefinitions=new RowDefinitions("Auto,*"),MinWidth=580};table.Children.Add(header);Grid.SetRow(list,1);table.Children.Add(list);var tableScroll=new ScrollViewer{Content=table,HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,VerticalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled};Grid.SetRow(tableScroll,2);wrap.Children.Add(tableScroll);
-  Fill();var frame=new Border{Background=Brushes.Transparent,BorderThickness=new Thickness(0),Padding=new Thickness(0),Child=wrap};panelFrames[panel]=frame;AttachFileDragDrop(list,frame,panel);frame.AddHandler(PointerPressedEvent,(_,_)=>Activate(panel,index),RoutingStrategies.Tunnel,true);frame.GotFocus+=(_,_)=>Activate(panel,index);
+  Fill();var frame=new Border{Background=Brushes.Transparent,BorderThickness=new Thickness(0),Padding=new Thickness(0),Child=wrap};panelFrames[panel]=frame;AttachFileDragDrop(list,frame,panel);frame.AddHandler(PointerPressedEvent,(_,_)=>Activate(panel),RoutingStrategies.Tunnel,true);frame.GotFocus+=(_,_)=>Activate(panel);
   if(!panel.Loaded)Dispatcher.UIThread.Post(()=>_ = BrowseAsync(panel,panel.Path));return frame;
  }
 
@@ -149,9 +203,9 @@ public partial class MainWindow {
   if(command=="reveal"){var path=selected.Length>0?selected[0]:panel.Path;if(source.IsRemote){await MessageAsync(T("Pokaż w Eksploratorze jest dostępne tylko dla plików lokalnych.","Show in Explorer is available for local files only."));return;}if(!OperatingSystem.IsWindows()){await MessageAsync(T("Pokaż w Eksploratorze jest dostępne tylko na Windows.","Show in Explorer is available on Windows only."));return;}try{if(Directory.Exists(path))System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe","\""+path+"\""){UseShellExecute=true});else if(File.Exists(path))System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe","/select,\""+path+"\""){UseShellExecute=true});}catch(Exception ex){await MessageAsync(ex.Message);}return;}
   if(command is "copy" or "cut"){if(selected.Length>0)clipboard=(source,selected,command=="cut");return;}
   if(command=="open"){if(selected.Length==1&&panel.Entries.Any(e=>e.FullPath==selected[0]&&e.IsDirectory))await BrowseAsync(panel,selected[0]);return;}
-  var sourceTab=vm.Current;var other=ReferenceEquals(sourceTab.Left,panel)?sourceTab.Right:sourceTab.Left;
+  var other=OtherPanel(panel);
   if(command is "delete" or "rename" or "other-copy" or "other-move" && selected.Length==0)return;
-  if(command is "paste" or "other-copy" or "other-move"){await QueueCommandAsync(command,panel,other);return;}
+  if(command is "paste" or "other-copy" or "other-move"){if(command!="paste"&&other==null)return;await QueueCommandAsync(command,panel,other);return;}
   if(transfers.Uses(source)){await MessageAsync(T("Poczekaj na transfery korzystające z tej lokalizacji.","Wait for transfers using this location."));return;}
   using var cancellation=CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);operationCancellation=cancellation;operationStatus=T("Operacja na plikach…","File operation…");
   try{
@@ -164,7 +218,7 @@ public partial class MainWindow {
    }
   }catch(OperationCanceledException){if(!lifetime.IsCancellationRequested)await MessageAsync(T("Operacja anulowana. Ukończone elementy pozostają w celu.","Operation cancelled. Completed items remain at the destination."));}
    catch(Exception ex){if(!lifetime.IsCancellationRequested)await MessageAsync(ex.Message);}
-  finally{operationCancellation=null;foreach(var tab in vm.Tabs){tab.Left.Loaded=false;tab.Right.Loaded=false;}if(!lifetime.IsCancellationRequested)Render();}
+  finally{operationCancellation=null;foreach(var tab in vm.AllTabs)tab.Panel.Loaded=false;if(!lifetime.IsCancellationRequested)Render();}
  }
  Window Dialog(string title,Control content){var w=new Window{Title=title,Width=500,Height=410,MinWidth=360,MinHeight=230,WindowStartupLocation=WindowStartupLocation.CenterOwner,Foreground=Ink};ApplyDialogChrome(w,new ScrollViewer{Content=new Border{Padding=new Thickness(22),Child=content}});return w;}
  async Task MessageAsync(string message){var text=Text(message);text.TextWrapping=TextWrapping.Wrap;var content=Stack(text);var w=Dialog(T("Courier — informacja","Courier — message"),content);content.Children.Add(Btn("OK",w.Close,true));await w.ShowDialog(this);}

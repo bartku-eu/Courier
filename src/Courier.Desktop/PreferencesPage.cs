@@ -18,18 +18,6 @@ public partial class MainWindow {
  async Task ChangePreferencesAsync(Func<UserPreferences,UserPreferences> update){
   if(await UpdateStateAsync(s=>s with{Preferences=update(s.Preferences)},false)){ApplyPreferences();}Render();
  }
- void ClosePane(PanelState panel){
-  if(operationCancellation!=null)return;var tab=vm.Current;if(!tab.Split)return;
-  if(ReferenceEquals(panel,tab.Left)){
-   var remaining=tab.Right;DisposePanel(tab.Left);tab.Left=remaining;tab.Right=new();tab.Active=0;tab.Split=false;
-  }else if(ReferenceEquals(panel,tab.Right)){
-   DisposePanel(tab.Right);tab.Right=new();tab.Active=0;tab.Split=false;
-  }else return;
-  tab.Title=tab.Left.RemoteLocation?.Name??(Endpoint(tab.Left).NameOf(tab.Left.Path) is {Length:>0} name?name:tab.Left.Path);
-  tab.Left.Loaded=false;Render();
- }
- void ToggleSplitView(){if(operationCancellation!=null||vm.Current.Split)return;vm.ToggleSplit();vm.Current.Right.ShowHidden=appState.Preferences.ShowHidden;Render();}
-
  static Control Centered(Control child){
   child.HorizontalAlignment=HorizontalAlignment.Center;child.VerticalAlignment=VerticalAlignment.Center;return child;
  }
@@ -141,7 +129,7 @@ public partial class MainWindow {
   return root;
  }
  Control ThemePreview(ThemeChoice choice){
-  var border=new Border{Height=72,CornerRadius=new CornerRadius(0),ClipToBounds=true,BorderThickness=new Thickness(1)};
+  var border=new Border{Height=72,CornerRadius=new CornerRadius(UiTokens.HairlineRadius),ClipToBounds=true,BorderThickness=new Thickness(1)};
   if(choice==ThemeChoice.System){
    border.BorderBrush=Line;
    var split=new Grid{ColumnDefinitions=new ColumnDefinitions("*,*")};

@@ -11,7 +11,7 @@
 - **Problem being solved:** Brak lekkiego, wielokartowego menedżera plików z SFTP i własnym, spójnym UI w stylu Windows 11.
 - **Target users:** Użytkownicy Windows potrzebujący pracy z plikami lokalnymi i serwerami SFTP.
 - **Owner's intended use:** Narzędzie osobiste/do testów produkcyjnych; rozwój etapowy z akceptacją właściciela.
-- **Starting version:** Build ID `YYMMDDNNN` (faza Beta). Pierwszy RTM: `1.0.0`; brak wersji 0.x dla faz przed RTM.
+- **Starting version:** Build ID `YYMMDDNNN` (faza RC). Pierwszy RTM: `1.0.0`; brak wersji 0.x dla faz przed RTM.
 - **Branding/logo supplied:** `courier.ico`, `courier.png` (zestaw w `Icons/`), makieta Courier i styl Termsy.
 - **Reference applications/products:** Termsy (wspólny język wizualny), makieta Courier.
 
@@ -78,20 +78,23 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 ## 5. UI and visual specification
 
 - Motyw: ciemny niebieski `#218BEE`, jasny/systemowy.
-- Płaska, nieprzezroczysta belka (36 DIP) i kwadratowe narożniki okna/dialogów (0 DIP), zakładki kwadratowe, ukrywane scrollbary.
-- Karty w belce o stałej szerokości 180×36 DIP (bez zależności od długości tytułu); przy nadmiarze strzałki przewijania (180 DIP, widoczne tylko przy overflow), koło myszy i gest poziomy, aktywna karta automatycznie w widoku. Split z pojedynczą linią, marginesy/odstęp 15 px.
+- Płaska, nieprzezroczysta belka (36 DIP); okna i dialogi mają natywne zaokrąglenie Windows 11 DWM (jak w Noteixie), a zakładki, menu, popupy i tooltipy subtelne 1 DIP; ukrywane scrollbary.
+- Ikony „kopiuj/przenieś do drugiego panelu” w belce zmieniają kierunek strzałek zależnie od aktywnego panelu (lewy → strzałki w prawo, prawy → w lewo) wraz z tooltipami i menu kontekstowym.
+- Osobne paski zakładek dla paneli: tryb pojedynczy ma jeden pasek, a Split dwa niezależne paski (180×36 DIP) wyrównane do kolumn paneli. Każdy pasek ma własne „+”, strzałki przewijania (180 DIP, tylko przy nadmiarze), koło myszy/gest poziomy i auto-przewijanie aktywnej karty. Podział tworzy się w belce zakładek przez przycisk Split po prawej stronie paska adresu aktywnego panelu (widoczny w trybie pojedynczego panelu), przeciągnięcie karty na prawą połowę lub menu kontekstowe; przeciąganie między paskami przenosi kartę. Split z pojedynczą linią, marginesy/odstęp 15 px.
 - DPI 100–200% do weryfikacji.
 
 ### 5.6 Project-specific design exceptions
 - Min okno 600×440 (standard 640×420) — wymuszone przez właściciela.
-- Title bar 36 DIP (płaski, nieprzezroczysty, bez Acrylic/Mica/Glass); karty w tej samej belce, spłaszczone, z akcentowym podkreśleniem.
+- Title bar 36 DIP (płaski, nieprzezroczysty, bez Acrylic/Mica/Glass) z delikatnym 1 px separatorem (`Line` @ 45%) pod spodem; karty w tej samej belce, spłaszczone, z akcentowym podkreśleniem. Nazwa „Courier” obok logo jest widoczna, gdy w belce nie ma przycisków plikowych (Start/Ustawienia/Lokalizacje); w eksploratorze plików znika na rzecz „Nowy” i akcji na plikach.
 - Padding strony 15 px; padding kart standardowy 16 DIP, kompaktowy 12 DIP.
-- Promienie: okno i dialogi 0 DIP (systemowe zaokrąglanie wyłączone przez DWM), zakładki 0 DIP, karty/panele 4 DIP; kontrolki bez zmian.
+- Promienie: okna i dialogi — natywne DWM Windows 11 (na maksymalizacji bez zaokrąglenia); zakładki, menu, popupy i tooltipy — 1 DIP hairline; karty/panele 4 DIP; kontrolki bez zmian.
 - Typografia 36/20/14/13/12 (standard 22/16/14/13/12/11).
 - Tokeny semantyczne zastąpione brushami zależnymi od `dark`.
-- Brak sidebara (górne karty).
-- Karty stałe 180×36 DIP; pasek kart przewijany strzałkami tylko przy nadmiarze; testy headless w `tests/Courier.UiTests`.
-- Styl techniczny 2026-12-29 (wzór: Termsy): kwadratowe okno i dialogi z zachowanym drag/resize/snap/cieniem/max-restore; belka 36 DIP; karty/panele 4 DIP; padding kart 16 DIP (kompakt 12); bez zmian kontrolek i funkcji.
+- Brak sidebara (górne karty); panele mają niezależne paski zakładek zamiast jednego wspólnego paska.
+- Zamknięcie jedynej karty-lokalizacji otwiera Start; zamknięcie jedynej karty Start zamyka aplikację. W wielu kartach lub Split zamknięcie wybiera sąsiednią kartę / zwija bądź promuje panel.
+- Karty stałe 180×36 DIP w paskach paneli; każdy panel ma własne przewijanie i overflow (180 DIP, nieaktywne na krańcach), obsługę kółka myszy, gestu poziomego i przeciągania (w obrębie paska reorder, między paskami przeniesienie, na prawą połowę — utworzenie Split). Zamknięcie ostatniej karty prawego panelu zwija Split; zamknięcie ostatniej karty lewego promuje prawy panel lub odtwarza Start. Aktywny panel ma akcent na zakładce i pasku adresu. Pasek adresu panelu ma po prawej przycisk Split w trybie pojedynczym, który w trybie Split zmienia się w X zamykający dany panel. Panele startują z równymi szerokościami 50/50, a proporcja ustawiona separatorem jest zachowywana po nawigacji. Zakładki prawego panelu przylegają do linii podziału bez marginesu.
+- Styl techniczny (wzór: Termsy + Noteix, 2026-12-30): natywne zaokrąglenie okien/dialogów DWM (drag/resize/snap/cień/max-restore zachowane), 1 DIP hairline na zakładkach i popupach, belka 36 DIP, karty/panele 4 DIP, padding kart 16 DIP (kompakt 12); bez zmian funkcji.
+- Maksymalizacja: `OffScreenMargin` aktualizowany przez `Dispatcher.UIThread.Post` po zmianie `WindowState`, `RenderScaling` i `PositionChanged` (okno główne i dialogi), żeby górna belka nie była ucinana.
 - Panel ustawień (2026-12-29): lewa nawigacja w karcie 4 DIP (224 DIP, elementy 42 DIP, aktywny z akcentowym paskiem); treść w kartach 4 DIP z paddingiem 16 DIP; pola i przyciski panelu 36 DIP z promieniem 4 DIP; własny przełącznik 44×24 DIP (bez napisów On/Off); kafelki motywu z podglądem. Sekcje rozdzielone: Ogólne (język, zachowanie, konflikty nazw), Wygląd (motyw), Transfery, Połączenia, Skróty, O aplikacji. Poniżej 800 DIP nawigacja przenosi się nad treść, a wiersze z kontrolkami układają się pionowo. Testy headless w `tests/Courier.UiTests`.
 
 ## 6. Data, storage and integrations
@@ -111,7 +114,7 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 
 ## 8. About and creator information
 
-- About: logo, „Courier”, faza i Build ID (`Beta · Build YYMMDDNNN`), OS, ścieżka danych.
+- About: logo, „Courier”, faza i Build ID (`RC · Build YYMMDDNNN`), OS, ścieżka danych.
 - Brak linków social/support (placeholdery do dodania).
 
 ## 9. Technology and architecture
@@ -129,6 +132,7 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 - Linux: całkowicie odłożony na dalszy plan (możliwy jako aktualizacja po RTM). Brak buildów, testów i paczek Linux w cyklu 1.0.
 - Kosz i Credential Manager: Windows.
 - Buildy zwykłe: wyłącznie standardowe `bin/` i `obj/` (opcjonalnie lokalne `artifacts/` do testów); bez kopiowania każdego buildu do `Releases/` i bez ZIP. Paczki milestonowe dopiero po jawnej akceptacji właściciela, nazewnictwo wg `Release.md`.
+- W `artifacts/` trzymamy maksymalnie 3 najnowsze buildy (najnowszy + 2 starsze); starsze katalogi `build-*` są usuwane przy nowym publishu przez `tools/publish_windows.py`.
 
 ## 11. Supplied assets and references
 
@@ -150,7 +154,7 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 | 5 | Beta | kolejka FIFO, ergonomia, DnD, ikony |
 | 6 | Beta/RC | hardening Windows 11, DPI 150% (Surface Go 2), dotyk, dostępność |
 
-Etap 5 ukończony w fazie Beta (Build ID nadawany przy każdej kompilacji). Następny: stabilizacja RC/RTM na Windows 11.
+Etap 5 ukończony w fazie Beta. Faza RC rozpoczęta (Build ID nadawany przy każdej kompilacji); następny: weryfikacja RC na Windows 11 i przygotowanie RTM.
 
 ## 13. Acceptance criteria
 
@@ -184,10 +188,10 @@ Etap 5 ukończony w fazie Beta (Build ID nadawany przy każdej kompilacji). Nast
 - Pasek adresu: połączone pole (dropdown dysku/root + separator + breadcrumb) bez powtarzania roota; klikalne segmenty, dwuklik lub Ctrl+L edytuje pełną ścieżkę. W katalogu głównym szary napis „Folder główny”. Nagłówek listy 32 DIP z wyśrodkowanym tekstem. Linia Split 1 px w kolorze `Line` (jak ramka pod paskiem kart), obszar chwytu 32 px.
 - Układ 2026-12-29: w belce okna tylko logo + akcje plikowe (Nowy — menu folder/plik bez chevrona, wytnij/kopiuj/wklej/zmień/usuń, w Split kopiuj/przenieś do drugiego panelu); po prawej lupa (rozwija pole szukania w belce, Ctrl+F), ustawienia i przyciski okna. Ikona oka jest w pasku adresu każdego panelu (za ścieżką): aktywna niebieska z promieniami, nieaktywna szara bez promieni; przełącza ukryte pliki tego panelu. Karty w osobnym pasku pod belką; pasek adresu (z kompaktowym dyskiem) pod kartami. Brak osobnych wierszy filtrów i paska akcji.
 - Windows 11 x64 (desktop + Surface Go 2 150%) jest głównym celem; Linux odłożony na po RTM (decyzja 2026-12-25).
-- Numeracja: Build ID `YYMMDDNNN` dla każdej kompilacji, faza Beta; pierwszy RTM 1.0.0; brak `0.x` (decyzja 2026-12-25).
+- Numeracja: Build ID `YYMMDDNNN` dla każdej kompilacji, faza RC; pierwszy RTM 1.0.0; brak `0.x` (decyzja 2026-12-25).
 - Zwykłe buildy w `bin/`/`obj/`; brak folderu `Releases/` dla zwykłych buildów i brak paczek bez akceptacji.
 - Marginesy 15 px — decyzja właściciela.
 - Ikona aplikacji odświeżona z zestawu `Icons` (2026-12-04).
-- Stara paczka `Releases/Courier-0.5.0-beta.1-...zip` usunięta; nowe paczki milestonowe dopiero po akceptacji, z nazwą `Courier-Beta-<BuildID>`.
+- Stara paczka `Releases/Courier-0.5.0-beta.1-...zip` usunięta; nowe paczki milestonowe dopiero po akceptacji, z nazwą `Courier-<Phase>-<BuildID>` (dla RC: `Courier-RC-<BuildID>`).
 - AGENTS.md Courier: zapytanie o GitHub po każdym etapie; brak artefaktów/sekretów w Git.
 - Approval required before: push, tag, release, package, real server use, destructive ops outside fixture.

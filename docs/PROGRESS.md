@@ -1,5 +1,32 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-30 · RC · Build 261230048
+
+- Faza zmieniona na **RC** (domyślna w `Courier.Desktop.csproj` i `tools/publish_windows.py`); `build-state.json`: `RC-261230048`.
+- Zbudowano lokalne pakiety RC Windows x64:
+  - `Releases/Courier-RC-261230048/framework-dependent/` — wymaga .NET 10 Desktop Runtime x64,
+  - `Releases/Courier-RC-261230048/self-contained/` — zawiera runtime .NET, bez wymagania instalacji.
+- Artefakt deweloperski: `artifacts/build-261230048/` (w `artifacts/` utrzymywane maks. 3 buildy: `261230043`, `261230046`, `261230048`).
+- Testy: **75/75** jednostkowych + **21/21** UI headless = **96/96**. Zrzuty odświeżone w fazie RC (`17-settings-about-dark.png` pokazuje `RC · Build 261230048`).
+- Status: kandydat RC gotowy do weryfikacji właściciela na Windows 11 / Surface Go 2; nie oznaczono akceptacji ani RTM. Bez instalatora, podpisu i publicznego GitHub Release.
+
+## 2026-12-30 · Osobne zakładki paneli, zaokrąglone okna i 1 DIP na popupach
+
+- Model: `PaneGroup` po lewej i opcjonalny po prawej; `TabState` to pojedynczy panel (`PanelState`). `ShellViewModel` prowadzi aktywne karty obu grup, aktywną stronę, przenoszenie i zamykanie zakładek (ostatnia karta prawego panelu zwija Split; ostatnia karta lewego promuje prawy panel albo odtwarza Start).
+- UI: w trybie pojedynczym jeden pasek zakładek, w Split dwa niezależne paski 180×36 DIP wyrównane do kolumn paneli. Każdy pasek ma własne „+”, strzałki overflow (180 DIP, nieaktywne na krańcach), kółko myszy, gest poziomy i auto-przewijanie aktywnej karty. Przeciągnięcie zakładki na prawą połowę belki (z podpowiedzią) lub menu kontekstowe tworzy Split; przeciąganie między paskami przenosi zakładkę; aktywny panel ma akcent na zakładce i pasku adresu. Usunięto ikony Split/Zamknij sekcję z pasków adresu paneli.
+- Przeniesiono `Copy/Move to other pane` i menu kontekstowe plików na aktywną zakładkę drugiego panelu; transfery, SFTP, wyszukiwarka i skróty działają na aktywnym panelu.
+- Okna i dialogi: usunięto `WindowCorners.cs` (`DWMWCP_DONOTROUND`); Windows 11 DWM natywnie zaokrągla okna jak w Noteixie. Poprawiono aktualizację `OffScreenMargin` przez `Dispatcher.UIThread.Post` na zmianę `WindowState`, `RenderScaling` i `PositionChanged` (okno główne i dialogi) — belka nie jest ucinana przy maksymalizacji.
+- 1 DIP hairline: `UiTokens.HairlineRadius=1` dla zakładek, `OverlayCornerRadius=1` dla menu, popupów, list ComboBox i tooltipów, ramki dialogów; karty pozostają 4 DIP.
+- Domyślny Split tworzy drugi panel z własną zakładką (test `DefaultSplitOpensSecondPaneWithItsOwnTab`).
+- Przycisk Split wrócił na prawo paska adresu aktywnego panelu (tryb pojedynczy); tworzy prawy panel z własną zakładką, a w Split zmienia się w X zamykający dany panel (prawy zwija Split, lewy promuje prawy panel); testy `SplitButtonAppearsInSingleModeAndOpensSecondPaneWithOwnTab`, `SplitCloseButtonsCloseTheChosenPane`.
+- Panele startują 50/50, a proporcja ustawiona separatorem jest zachowywana po nawigacji (test `SplitPanesStartEqualKeepResizedRatioAndRightTabsTouchDivider`); zakładki prawego panelu bez marginesu od linii podziału.
+- Po połączeniu SFTP nazwa zakładki aktualizuje się od razu, bez wchodzenia do folderu.
+- Zamknięcie jedynej karty-lokalizacji otwiera Start, a zamknięcie jedynej karty Start zamyka aplikację; test `ClosingOnlyLocationTabOpensStartWhileClosingOnlyStartClosesApplication`.
+- Ikony kopiuj/przenieś do drugiego panelu pokazują kierunek strzałkami w prawo (aktywny lewy panel) lub w lewo (aktywny prawy panel); test `OtherPaneToolbarIconsPointTowardTheOtherPanel`.
+- Nazwa „Courier” obok logo w belce na Start/Ustawieniach/Lokalizacjach; w eksploratorze plików ukryta, gdy pojawiają się przyciski plikowe.
+- Delikatny separator 1 px (`Line` @ 45%) pod górną belką okna głównego i dialogów; dodany test UI `TitleBarHasDelicateBottomDivider`. Razem 75 testów jednostkowych + 21 UI (96).
+- Testy: `75` jednostkowych + `14` UI headless (`TabStripTests`, w tym przeciąganie zakładki na prawą połowę; `SettingsPageTests`). Zrzuty odświeżone; nowy `19-split-tabs-dark.png`.
+
 ## 2026-12-29 · Nowy panel ustawień
 
 - Lewa nawigacja w karcie 4 DIP (224 DIP, elementy 42 DIP, aktywny z akcentowym paskiem); treść w kartach 4 DIP z paddingiem 16 DIP.

@@ -12,7 +12,16 @@ public partial class MainWindow {
  IFileEndpoint Endpoint(PanelState panel)=>panel.Endpoint??(IFileEndpoint)files;
  string ConnectionLabel(PanelState panel)=>panel.RemoteLocation==null?"":$" · {panel.RemoteLocation.Name} · SFTP · "+(panel.Endpoint is SftpFileProvider{IsConnected:true}?T("połączono","connected"):T("rozłączono — odśwież, aby połączyć","disconnected — refresh to reconnect"));
  void DisposePanel(PanelState panel){if(clipboard?.Endpoint==panel.Endpoint)clipboard=null;ReleaseSession(panel.Endpoint);panel.Endpoint=null;}
- void CloseTab(TabState tab){if(operationCancellation!=null){operationCancellation.Cancel();return;}DisposePanel(tab.Left);DisposePanel(tab.Right);vm.Close(tab);Render();}
+ void CloseTab(TabState tab){
+  if(operationCancellation!=null){operationCancellation.Cancel();return;}
+  var group=vm.GroupOf(tab);if(group==null)return;
+  var singleTab=!vm.Split&&ReferenceEquals(group,vm.Left)&&vm.Left.Tabs.Count==1;
+  if(singleTab&&tab.IsStart){Close();return;}
+  var wasOnlyLocation=singleTab&&!tab.IsStart;
+  DisposePanel(tab.Panel);vm.Close(tab);
+  if(wasOnlyLocation)ConfigureNewTab(vm.Current);
+  Render();
+ }
  void UseLocal(PanelState panel){if(panel.RemoteLocation==null)return;DisposePanel(panel);panel.RemoteLocation=null;panel.Location=T("Lokalny","Local");panel.Path=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);panel.Back.Clear();panel.Forward.Clear();panel.Entries=Array.Empty<FileEntry>();panel.Selected.Clear();panel.Loaded=false;panel.Error=null;panel.LoadVersion++;}
  async Task OpenSavedInPanelAsync(SavedLocation location,PanelState panel){if(location.Kind==LocationKind.Sftp)await OpenSftpAsync(location,panel);else{UseLocal(panel);await BrowseAsync(panel,location.LocalPath);}}
  void AttachLocationMenu(Button button,PanelState panel){
@@ -54,8 +63,10 @@ public partial class MainWindow {
  }
  async Task OpenSftpAsync(SavedLocation location,PanelState? panel=null){
   if(operationCancellation!=null)return;
-  var tab=vm.Current;var destination=panel??tab.Left;if(transfers.Uses(Endpoint(destination)))return;
-  // Capture the target before awaiting any dialogs; never attach a session to a different tab.
+  var targetGroup=panel!=null?vm.GroupOf(panel):vm.ActiveGroup;var targetTab=panel!=null?vm.TabOf(panel):targetGroup?.Current;
+  if(targetGroup==null||targetTab==null)return;
+  var destination=panel??targetTab.Panel;if(transfers.Uses(Endpoint(destination)))return;
+  // Capture the target tab before awaiting any dialogs; never attach a session to a different tab.
   using var cancellation=CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);operationCancellation=cancellation;operationStatus=T("Łączenie SFTP…","Connecting SFTP…");SftpFileProvider? session=null;
   try{
    var credentials=await GetSecretAsync(location);if(credentials==null)return;cancellation.Token.ThrowIfCancellationRequested();Render();
@@ -63,9 +74,10 @@ public partial class MainWindow {
    session=await SftpFileProvider.ConnectAsync(location,credentials.Value.Secret,hostStore,ConfirmHostAsync,cancellation.Token);
    var initial=string.IsNullOrWhiteSpace(location.RemotePath)?session.WorkingDirectory:location.RemotePath;
    var entries=await session.ListAsync(initial,cancellation.Token);
-   if(!vm.Tabs.Contains(tab)||lifetime.IsCancellationRequested)return;
+   if(!vm.AllTabs.Contains(targetTab)||lifetime.IsCancellationRequested)return;
    DisposePanel(destination);destination.Endpoint=session;destination.RemoteLocation=location;destination.Location=location.Name;destination.Path=RemotePath.Normalize(initial);destination.Back.Clear();destination.Forward.Clear();destination.Entries=entries;destination.Selected.Clear();destination.Filter="";destination.Error=null;destination.Loaded=true;destination.LoadVersion++;session=null;
-   if(panel==null){tab.View="Files";tab.IsStart=false;tab.Title=location.Name;if(!splitDefault)DisposePanel(tab.Right);tab.Split=splitDefault;destination.ShowHidden=appState.Preferences.ShowHidden;tab.Right.ShowHidden=appState.Preferences.ShowHidden;}
+   if(panel==null){targetTab.View="Files";targetTab.IsStart=false;EnsureDefaultSplitFor(targetTab);ConfigureNewTab(targetTab);}
+   targetTab.Title=location.Name;
    if(credentials.Value.Remember)try{await Task.Run(()=>vault.Save(CredentialVault.Target(location),location.Username,credentials.Value.Secret));}catch{await MessageAsync(T("Połączono, ale magazyn systemowy odmówił zapisu sekretu. Sekret nie został zapisany w pliku.","Connected, but the system vault refused to save the secret. No file fallback was used."));}
   }catch(OperationCanceledException){if(!lifetime.IsCancellationRequested)await MessageAsync(T("Połączenie anulowane.","Connection cancelled."));}
   catch(Exception ex){cancellation.Cancel();if(!lifetime.IsCancellationRequested)await MessageAsync(T("Nie udało się połączyć SFTP: ","SFTP connection failed: ")+ex.Message);}

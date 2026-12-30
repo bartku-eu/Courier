@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>Beta</strong> · Build <strong>261229052</strong> · Windows 11 x64 (desktop + Surface Go 2 przy 150%); pierwszy RTM: <strong>1.0.0</strong>
+  Status: <strong>RC</strong> · Build <strong>261230048</strong> · Windows 11 x64 (desktop + Surface Go 2 przy 150%); pierwszy RTM: <strong>1.0.0</strong>
 </p>
 
 <p align="center">
@@ -30,14 +30,14 @@
 | --- | --- |
 | ![Ustawienia](docs/screenshots/05-settings-dark.png) | ![Ustawienia — wygląd](docs/screenshots/14-settings-appearance-dark.png) |
 
-Pozostałe: [zapisane lokalizacje](docs/screenshots/04-locations-dark.png) · [ustawienia — skróty](docs/screenshots/15-settings-shortcuts-dark.png) · [ustawienia — połączenia](docs/screenshots/16-settings-connections-dark.png) · [ustawienia — o aplikacji](docs/screenshots/17-settings-about-dark.png) · [ustawienia — motyw jasny](docs/screenshots/18-settings-light.png) · [nowa lokalizacja SFTP](docs/screenshots/07-new-location-sftp-dark.png) · [nowa karta](docs/screenshots/12-new-tab-dark.png) · [wiele kart / strzałki przewijania](docs/screenshots/13-many-tabs-dark.png) · [motyw jasny](docs/screenshots/08-start-light.png). Sposób generowania i ograniczenia renderowania: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+Pozostałe: [zapisane lokalizacje](docs/screenshots/04-locations-dark.png) · [ustawienia — skróty](docs/screenshots/15-settings-shortcuts-dark.png) · [ustawienia — połączenia](docs/screenshots/16-settings-connections-dark.png) · [ustawienia — o aplikacji](docs/screenshots/17-settings-about-dark.png) · [ustawienia — motyw jasny](docs/screenshots/18-settings-light.png) · [nowa lokalizacja SFTP](docs/screenshots/07-new-location-sftp-dark.png) · [nowa karta](docs/screenshots/12-new-tab-dark.png) · [wiele kart / strzałki przewijania](docs/screenshots/13-many-tabs-dark.png) · [split — zakładki paneli](docs/screenshots/19-split-tabs-dark.png) · [motyw jasny](docs/screenshots/08-start-light.png). Sposób generowania i ograniczenia renderowania: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 ## Funkcje
 
-- **Dwa niezależne panele:** każdy ma własną historię, filtr, sortowanie, ukryte pliki i zaznaczenie; obsługa lokalnych dysków i folderów oraz SFTP.
+- **Dwa niezależne panele:** każdy ma własny pasek zakładek (własne karty, aktywną kartę, przewijanie overflow i „+”), historię, filtr, sortowanie, ukryte pliki i zaznaczenie; przeciągnięcie karty na prawą połowę belki lub menu kontekstowe tworzy Split, a zamknięcie ostatniej karty prawego panelu zwija podział; obsługa lokalnych dysków i folderów oraz SFTP.
 - **Operacje plikowe:** tworzenie folderów, kopiowanie plików i folderów, przenoszenie, zmiana nazwy, usuwanie do Kosza Windows; rozwiązywanie konfliktów (pytaj, pomiń, nowa nazwa, nadpisz plik).
 - **Karty i skróty:** stałe karty 180×36 DIP z akcentowym podkreśleniem, strzałki przewijania o 180 DIP (nieaktywne na krańcach), przewijanie kółkiem myszy i gestem poziomym oraz automatyczne przewijanie do aktywnej karty; `Ctrl+T` / `Ctrl+W` / `Ctrl+Tab`, wewnętrzny schowek `Ctrl+C/X/V`, `F2` zmiana nazwy, `Delete` do kosza, `F5` odświeżenie.
-- **Wygląd i ustawienia:** płaska, nieprzezroczysta belka i kwadratowe narożniki okna/dialogów (systemowe zaokrąglanie DWM wyłączone na Windows 11 z zachowaniem przeciągania, zmiany rozmiaru, snapu, cienia i maksymalizacji/przywrócenia); karty 4 DIP z paddingiem 16 DIP; przeprojektowany panel ustawień z kartami, własnymi przełącznikami 44×24 DIP, kafelkami motywu i sześcioma sekcjami (Ogólne, Wygląd, Transfery, Połączenia, Skróty, O aplikacji); interfejs PL/EN z motywem jasnym, ciemnym i systemowym.
+- **Wygląd i ustawienia:** płaska, nieprzezroczysta belka z natywnie zaokrąglonymi oknami i dialogami przez DWM Windows 11 (przeciąganie, zmiana rozmiaru, snap, cień i maksymalizacja/przywrócenie zachowane) oraz 1 DIP hairline na zakładkach, menu, popupach i tooltipach; karty 4 DIP z paddingiem 16 DIP; przeprojektowany panel ustawień z kartami, własnymi przełącznikami 44×24 DIP, kafelkami motywu i sześcioma sekcjami (Ogólne, Wygląd, Transfery, Połączenia, Skróty, O aplikacji); interfejs PL/EN z motywem jasnym, ciemnym i systemowym.
 - **Przeciąganie:** przenoszenie zaznaczonych plików do drugiego panelu (kopia do folderu z paska ścieżki, także SFTP↔lokalny i SFTP↔SFTP); lokalne pliki korzystają z natywnego przeciągania Windows do/z Eksploratora.
 - **SFTP:** zapisane profile, połączenia z hasłem lub kluczem, weryfikacja klucza hosta przy pierwszym połączeniu (zmiana klucza blokuje połączenie), osobna sesja dla każdego panelu, rozłączanie i ponowne łączenie.
 - **Kolejka transferów:** wspólna kolejka FIFO z rzeczywistymi bajtami, średnią prędkością, fazą, źródłem/celem i błędami; możliwość anulowania pojedynczych zadań lub całej kolejki.
@@ -50,17 +50,17 @@ Pozostałe: [zapisane lokalizacje](docs/screenshots/04-locations-dark.png) · [u
 | Język | C# / .NET 10 |
 | UI | Avalonia 11.3.22, Windows 11 x64 |
 | SFTP | SSH.NET, Windows Credential Manager |
-| Build | `YYMMDDNNN` w `build-state.json`; obecnie `Beta · Build 261229052`; pierwszy RTM `1.0.0` |
+| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230048`; pierwszy RTM `1.0.0` |
 
 ## Uruchomienie
 
 Wymagany .NET 10 SDK. `dotnet restore`, `dotnet build -c Release`, `dotnet test -c Release` (testy jednostkowe oraz testy UI headless Avalonia w `tests/Courier.UiTests`) i `dotnet run --project src/Courier.Desktop`. Build automatycznie przydziela nowy Build ID. W aplikacji wybierz folder, dysk lub wpisz ścieżkę; pliki można też przeciągać między panelami. Zrzuty ekranu do dokumentacji: `dotnet run --project tools/Courier.Screenshots -c Release -- docs/screenshots`.
 
-Ręczna alokacja: `python3 tools/allocate_build_id.py --phase Beta`. Izolowany profil testowy: `Courier.Desktop.exe --data-dir <folder>`.
+Ręczna alokacja: `python3 tools/allocate_build_id.py --phase RC`. Izolowany profil testowy: `Courier.Desktop.exe --data-dir <folder>`.
 
 ## Ograniczenia
 
-- Rozwijane wyłącznie Windows 11 x64; Linux odłożony do czasu po RTM. Integracja z osobnym oknem Eksploratora wymaga jeszcze ręcznej weryfikacji. Automatyczne testy UI działają w trybie headless; rzeczywiste renderowanie na Windows 11, kwadratowe narożniki DWM, dotyk, czytnik ekranu i skalowanie 125–200% na Surface Go 2 wymagają jeszcze ręcznej weryfikacji. SFTP nie ma kosza, pauzy, wznawiania ani automatycznego ponawiania; nadpisywanie pliku zdalnego wymaga rozszerzenia `posix-rename@openssh.com`. Foldery nie są scalane ani nadpisywane. Paczki milestonowe dopiero po akceptacji właściciela; brak instalatora i podpisu.
+- Rozwijane wyłącznie Windows 11 x64; Linux odłożony do czasu po RTM. Integracja z osobnym oknem Eksploratora wymaga jeszcze ręcznej weryfikacji. Automatyczne testy UI działają w trybie headless; rzeczywiste renderowanie na Windows 11, zaokrąglone narożniki DWM, dotyk, czytnik ekranu i skalowanie 125–200% na Surface Go 2 wymagają jeszcze ręcznej weryfikacji. SFTP nie ma kosza, pauzy, wznawiania ani automatycznego ponawiania; nadpisywanie pliku zdalnego wymaga rozszerzenia `posix-rename@openssh.com`. Foldery nie są scalane ani nadpisywane. To kandydat RC (Windows 11 x64) z lokalnymi paczkami framework-dependent i self-contained; brak instalatora, podpisu i publicznego GitHub Release.
 
 ## Dokumentacja
 

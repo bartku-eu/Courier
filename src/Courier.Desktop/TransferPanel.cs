@@ -48,7 +48,7 @@ public partial class MainWindow {
   SweepSessions();var snapshots=transfers.Snapshot();var busy=transfers.IsBusy;
   if(wasTransferring&&!busy&&!draggingFiles&&operationCancellation==null){
    conflictBatchChoice=null;
-   foreach(var tab in vm.Tabs){tab.Left.Loaded=false;tab.Right.Loaded=false;}
+   foreach(var tab in vm.AllTabs)tab.Panel.Loaded=false;
    wasTransferring=false;Render();
    if(closeAfterTransfers){closeAfterTransfers=false;if(!snapshots.Any(s=>s.State==TransferState.Failed)){Close();return;}}
   }
@@ -89,7 +89,7 @@ public partial class MainWindow {
   var text=new TextBlock{Text=label,FontSize=12,VerticalAlignment=VerticalAlignment.Center,Foreground=accent?Accent:Muted};
   var button=SubtleButton(text,action,accent);AutomationProperties.SetName(button,label);return button;
  }
- void MountTransferHost(){transferHost=new ContentControl();Grid.SetRow(transferHost,3);layout.Children.Add(transferHost);terminalSignature="";UpdateTransfers();}
+ void MountTransferHost(){transferHost=new ContentControl();Grid.SetRow(transferHost,2);layout.Children.Add(transferHost);terminalSignature="";UpdateTransfers();}
  void BuildTransferHost(IReadOnlyList<TransferSnapshot> snapshots){
   transferRows.Clear();var outer=new StackPanel{Spacing=0};
   if(operationCancellation!=null)outer.Children.Add(OperationPanel());
@@ -141,10 +141,10 @@ public partial class MainWindow {
    foreach(var t in transfers.Snapshot())await writer.WriteLineAsync(string.Join(';',t.Id,t.State,t.Phase,Q(EndpointDescription(t.Request.Source)),Q(t.Request.Path),Q(EndpointDescription(t.Request.Destination)),Q(t.Request.Folder),t.Request.Move,t.Bytes,t.Total,Q(t.Error)));
   }catch(Exception ex){await MessageAsync(ex.Message);}
  }
- async Task QueueCommandAsync(string command,PanelState panel,PanelState other){
-  var source=Endpoint(panel);var paths=panel.Selected.ToArray();var target=Endpoint(other);var folder=other.Path;var move=command=="other-move";
+ async Task QueueCommandAsync(string command,PanelState panel,PanelState? other){
+  var source=Endpoint(panel);var paths=panel.Selected.ToArray();var target=Endpoint(panel);var folder=panel.Path;var move=command=="other-move";
   if(command=="paste"){if(clipboard is not {} clip)return;source=clip.Endpoint;paths=clip.Paths;move=clip.Move;target=Endpoint(panel);folder=panel.Path;}
-  else if(!vm.Current.Split)return;
+  else {if(!vm.Split||other==null)return;target=Endpoint(other);folder=other.Path;}
   if(paths.Length==0)return;
   if(move&&!await ConfirmAsync(T("Przenieść elementy?","Move items?"),(source.IsRemote?T("SFTP nie ma kosza. Przeniesienia nie można cofnąć.\n","SFTP has no Recycle Bin. This move cannot be undone.\n"):"")+string.Join(Environment.NewLine,paths)+"\n→ "+EndpointDescription(target)+": "+folder,T("Przenieś","Move")))return;
   try{transfers.Enqueue(paths.Select(path=>new TransferRequest(source,path,target,folder,move)));if(command=="paste"&&move)clipboard=null;wasTransferring=true;transferExpanded=true;UpdateTransfers();}
