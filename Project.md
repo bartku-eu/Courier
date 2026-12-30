@@ -137,6 +137,7 @@ Global behaviour: startup ładuje stan w `Opened`; ostatnia karta odtwarza Start
 - Kosz i Credential Manager: Windows.
 - Buildy zwykłe: wyłącznie standardowe `bin/` i `obj/` (opcjonalnie lokalne `artifacts/` do testów); bez kopiowania każdego buildu do `Releases/` i bez ZIP. Paczki milestonowe dopiero po jawnej akceptacji właściciela, nazewnictwo wg `Release.md`.
 - W `artifacts/` trzymamy maksymalnie 3 najnowsze buildy (najnowszy + 2 starsze); starsze katalogi `build-*` są usuwane przy nowym publishu przez `tools/publish_windows.py`.
+- Publiczny GitHub Release RC (2026-12-30, Build `261230057`): repozytorium publiczne na polecenie właściciela; paczki ZIP `Courier-RC-261230057-windows-x64-framework-dependent.zip` i `Courier-RC-261230057-windows-x64-self-contained.zip`; RC publikowane jako prerelease. Kolejne kandydaty RC otrzymują nowe Build ID i osobne paczki.
 
 ## 11. Supplied assets and references
 
@@ -196,6 +197,6 @@ Etap 5 ukończony w fazie Beta. Faza RC rozpoczęta (Build ID nadawany przy każ
 - Zwykłe buildy w `bin/`/`obj/`; brak folderu `Releases/` dla zwykłych buildów i brak paczek bez akceptacji.
 - Marginesy 15 px — decyzja właściciela.
 - Ikona aplikacji odświeżona z zestawu `Icons` (2026-12-04).
-- Stara paczka `Releases/Courier-0.5.0-beta.1-...zip` usunięta; nowe paczki milestonowe dopiero po akceptacji, z nazwą `Courier-<Phase>-<BuildID>` (dla RC: `Courier-RC-<BuildID>`).
+- Stara paczka `Releases/Courier-0.5.0-beta.1-...zip` usunięta; paczki milestonowe po akceptacji, z nazwą `Courier-<Phase>-<BuildID>`; paczki RC publikowane jako ZIP `Courier-RC-<BuildID>-windows-x64-<tryb>.zip`.
 - AGENTS.md Courier: zapytanie o GitHub po każdym etapie; brak artefaktów/sekretów w Git.
 - Approval required before: push, tag, release, package, real server use, destructive ops outside fixture.

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230056</strong> · Windows 11 x64 (desktop + Surface Go 2 przy 150%); pierwszy RTM: <strong>1.0.0</strong>
+  Status: <strong>RC</strong> · Build <strong>261230057</strong> · Windows 11 x64 (desktop + Surface Go 2 przy 150%); pierwszy RTM: <strong>1.0.0</strong>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@ Pozostałe: [zapisane lokalizacje](docs/screenshots/04-locations-dark.png) · [u
 | Język | C# / .NET 10 |
 | UI | Avalonia 11.3.22, Windows 11 x64 |
 | SFTP | SSH.NET, Windows Credential Manager |
-| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230056`; pierwszy RTM `1.0.0` |
+| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230057`; pierwszy RTM `1.0.0` |
 
 ## Uruchomienie
 
@@ -58,9 +58,20 @@ Wymagany .NET 10 SDK. `dotnet restore`, `dotnet build -c Release`, `dotnet test 
 
 Ręczna alokacja: `python3 tools/allocate_build_id.py --phase RC`. Izolowany profil testowy: `Courier.Desktop.exe --data-dir <folder>`.
 
+## Wydania
+
+Aktualny kandydat RC: **RC · Build 261230057** — [GitHub Releases](https://github.com/bartku-eu/Courier/releases/tag/rc-261230057).
+
+| Paczka | Platforma | Tryb | Wymagania |
+| --- | --- | --- | --- |
+| `Courier-RC-261230057-windows-x64-framework-dependent.zip` | Windows 11 x64 | Framework-dependent | Wymaga .NET 10 Desktop Runtime (x64) |
+| `Courier-RC-261230057-windows-x64-self-contained.zip` | Windows 11 x64 | Self-contained | Nie wymaga instalacji .NET |
+
+Rozpakuj ZIP i uruchom `Courier.Desktop.exe`. To testowe paczki RC: bez instalatora i bez podpisu kodu. RC jest kandydatem i nie zastępuje przyszłego wydania RTM 1.0.0.
+
 ## Ograniczenia
 
-- Rozwijane wyłącznie Windows 11 x64; Linux odłożony do czasu po RTM. Integracja z osobnym oknem Eksploratora wymaga jeszcze ręcznej weryfikacji. Automatyczne testy UI działają w trybie headless; rzeczywiste renderowanie na Windows 11, zaokrąglone narożniki DWM, dotyk, czytnik ekranu i skalowanie 125–200% na Surface Go 2 wymagają jeszcze ręcznej weryfikacji. SFTP nie ma kosza, pauzy, wznawiania ani automatycznego ponawiania; nadpisywanie pliku zdalnego wymaga rozszerzenia `posix-rename@openssh.com`. Foldery nie są scalane ani nadpisywane. To kandydat RC (Windows 11 x64) z lokalnymi paczkami framework-dependent i self-contained; brak instalatora, podpisu i publicznego GitHub Release.
+- Rozwijane wyłącznie Windows 11 x64; Linux odłożony do czasu po RTM. Integracja z osobnym oknem Eksploratora wymaga jeszcze ręcznej weryfikacji. Automatyczne testy UI działają w trybie headless; rzeczywiste renderowanie na Windows 11, zaokrąglone narożniki DWM, dotyk, czytnik ekranu i skalowanie 125–200% na Surface Go 2 wymagają jeszcze ręcznej weryfikacji. SFTP nie ma kosza, pauzy, wznawiania ani automatycznego ponawiania; nadpisywanie pliku zdalnego wymaga rozszerzenia `posix-rename@openssh.com`. Foldery nie są scalane ani nadpisywane. To kandydat RC (Windows 11 x64) opublikowany jako paczki ZIP framework-dependent i self-contained w GitHub Releases; brak instalatora i podpisu kodu.
 
 ## Dokumentacja
 

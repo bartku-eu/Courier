@@ -1,7 +1,8 @@
 # Historia zmian
 
-## Niepublikowane
+## RC · Build 261230057 — 2026-12-30 (RC, Windows x64)
 
+- Publiczny GitHub Release RC: repozytorium publiczne; paczki ZIP `Courier-RC-261230057-windows-x64-framework-dependent.zip` i `Courier-RC-261230057-windows-x64-self-contained.zip` (z `SHA256SUMS.txt`), testy 75/75 + 23/23 UI (98/98), Build ID `261230057`.
 - Sekcja O aplikacji zgodnie z Design.md §5.7: jeden dwuczęściowy panel (karta 4 DIP) z separatorem 1 DIP — po lewej logo, nazwa, opis i osobne pola **Wersja** (faza) oraz **Build** (Build ID z metadanych), po prawej **Twórca**, **BARTKU.EU**, aktywne linki **Strona internetowa** (`https://bartku.eu`) i **GitHub** (`https://github.bartku.eu`) z ikonami, tooltipami i nazwami dostępności, nieaktywne sloty **Facebook** i **X** „wkrótce”/„Coming soon” oraz `© rok BARTKU.EU`. Poniżej panelu przyciszone informacje System i Dane aplikacji; układ pionowy poniżej 560 DIP; nowy zrzut jasny `20-settings-about-light.png`.
 
 ## RC · Build 261230048 — 2026-12-30 (RC, Windows x64)

@@ -1,5 +1,15 @@
 # Courier — stan projektu 2026-12-25
 
+## 2026-12-30 · Publiczny GitHub Release RC · Build 261230057
+
+- Faza **RC**, Build ID `261230057`; repozytorium GitHub zmienione na **publiczne** na polecenie właściciela.
+- Zbudowano paczki ZIP Windows x64:
+  - `Courier-RC-261230057-windows-x64-framework-dependent.zip` — wymaga .NET 10 Desktop Runtime x64 (40 plików, ~13 MB),
+  - `Courier-RC-261230057-windows-x64-self-contained.zip` — zawiera runtime (227 plików, ~49 MB),
+  - `SHA256SUMS.txt` z sumami kontrolnymi.
+- Testy: **75/75** jednostkowych + **23/23** UI headless = **98/98**.
+- Opublikowano GitHub Release (prerelease) z tagiem `rc-261230057` i załącznikami ZIP + `SHA256SUMS.txt`; zaktualizowano README/README.pl o sekcję Releases.
+
 ## 2026-12-30 · Panel O aplikacji (Design §5.7)
 
 - Zastąpiono wcześniejsze karty jednym dwuczęściowym panelem 4 DIP z separatorem 1 DIP: lewa — logo 56, Courier, opis, osobne pola Wersja (`BuildMetadata.Version`, np. RC) i Build (9-cyfrowy ID); prawa — Twórca BARTKU.EU, aktywne linki Strona internetowa (`https://bartku.eu`) i GitHub (`https://github.bartku.eu`) z ikonami, tooltipami i nazwami dostępności, nieaktywne sloty Facebook/X „wkrótce”/„Coming soon”, `© rok BARTKU.EU`.

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230056</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150%); first RTM: <strong>1.0.0</strong>
+  Status: <strong>RC</strong> · Build <strong>261230057</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150%); first RTM: <strong>1.0.0</strong>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@ More: [saved locations](docs/screenshots/04-locations-dark.png) · [settings —
 | Language | C# / .NET 10 |
 | UI | Avalonia 11.3.22, Windows 11 x64 |
 | SFTP | SSH.NET, Windows Credential Manager |
-| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230056`; first RTM `1.0.0` |
+| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230057`; first RTM `1.0.0` |
 
 ## Getting started
 
@@ -58,9 +58,20 @@ Requires the .NET 10 SDK. Run `dotnet restore`, `dotnet build -c Release`, `dotn
 
 Manual allocation: `python3 tools/allocate_build_id.py --phase RC`. Isolated test profile: `Courier.Desktop.exe --data-dir <folder>`.
 
+## Releases
+
+Current RC candidate: **RC · Build 261230057** — [GitHub Releases](https://github.com/bartku-eu/Courier/releases/tag/rc-261230057).
+
+| Package | Platform | Deployment | Requirements |
+| --- | --- | --- | --- |
+| `Courier-RC-261230057-windows-x64-framework-dependent.zip` | Windows 11 x64 | Framework-dependent | Requires .NET 10 Desktop Runtime (x64) |
+| `Courier-RC-261230057-windows-x64-self-contained.zip` | Windows 11 x64 | Self-contained | No .NET runtime installation required |
+
+Extract the ZIP and run `Courier.Desktop.exe`. These are RC test packages: no installer and no code signing yet. RC is a candidate and does not replace the future 1.0.0 RTM release.
+
 ## Limitations
 
-- Windows 11 x64 only; Linux is deferred until after RTM. Native drag and drop with a separate Explorer window still needs manual verification. Automated UI checks are headless; real Windows 11 rendering, DWM corners, touch, screen reader and 125–200% DPI scaling on the Surface Go 2 still require manual verification. SFTP has no trash, pause, resume or automatic retry; overwriting a remote file requires `posix-rename@openssh.com`. Folders are never merged or overwritten. This is an RC candidate (Windows 11 x64) with local framework-dependent and self-contained packages; no installer, code signing or public GitHub Release yet.
+- Windows 11 x64 only; Linux is deferred until after RTM. Native drag and drop with a separate Explorer window still needs manual verification. Automated UI checks are headless; real Windows 11 rendering, DWM corners, touch, screen reader and 125–200% DPI scaling on the Surface Go 2 still require manual verification. SFTP has no trash, pause, resume or automatic retry; overwriting a remote file requires `posix-rename@openssh.com`. Folders are never merged or overwritten. This is an RC candidate (Windows 11 x64) published as framework-dependent and self-contained ZIP packages in GitHub Releases; no installer or code signing yet.
 
 ## Documentation
 
